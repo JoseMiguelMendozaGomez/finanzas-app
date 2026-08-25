@@ -2,6 +2,7 @@
 
 import { randomBytes } from "crypto";
 import { AuthError } from "next-auth";
+import { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma/client";
 import { hashPassword } from "@/lib/auth/password";
 import { signIn, signOut } from "@/lib/auth/config";
@@ -44,19 +45,33 @@ export async function registerAction(
   }
 
   const hashedPassword = await hashPassword(parsed.data.password);
-  await prisma.user.create({
-    data: {
-      name: parsed.data.name,
-      email: parsed.data.email,
-      hashedPassword,
-    },
-  });
+  try {
+    await prisma.user.create({
+      data: {
+        name: parsed.data.name,
+        email: parsed.data.email,
+        hashedPassword,
+      },
+    });
+  } catch (error) {
+    // Dos registros casi simultáneos con el mismo correo pueden pasar el
+    // chequeo de "existing" de arriba antes de que el otro termine de
+    // crear la cuenta — la restricción única de la base es la última
+    // línea de defensa real contra esa carrera.
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return { errors: { email: ["Ya existe una cuenta con este correo"] } };
+    }
+    throw error;
+  }
 
   try {
     await signIn("credentials", {
       email: parsed.data.email,
       password: parsed.data.password,
-      redirectTo: "/home",
+      redirectTo: "/dashboard",
     });
   } catch (error) {
     if (error instanceof AuthError) {
@@ -110,7 +125,7 @@ export async function loginAction(
       email: parsed.data.email,
       password: parsed.data.password,
       rememberMe: rememberMe ? "true" : "false",
-      redirectTo: "/home",
+      redirectTo: "/dashboard",
     });
   } catch (error) {
     if (error instanceof AuthError) {

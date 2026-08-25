@@ -1,4 +1,4 @@
-import { daysInMonth } from "@/lib/utils/dates";
+import { addPeriod } from "@/lib/utils/recurrence";
 import type { getAllTransactions } from "./queries";
 
 type Transactions = Awaited<ReturnType<typeof getAllTransactions>>;
@@ -32,38 +32,6 @@ export function isHiddenRecurrenceTemplate<
 }
 
 const MAX_ITERATIONS = 500;
-
-function addPeriod(date: Date, frequency: string): Date {
-  const d = new Date(date);
-  switch (frequency) {
-    case "WEEKLY":
-      d.setUTCDate(d.getUTCDate() + 7);
-      return d;
-    case "BIWEEKLY":
-      d.setUTCDate(d.getUTCDate() + 14);
-      return d;
-    case "MONTHLY": {
-      const day = d.getUTCDate();
-      d.setUTCDate(1);
-      d.setUTCMonth(d.getUTCMonth() + 1);
-      const lastDay = daysInMonth(d.getUTCFullYear(), d.getUTCMonth());
-      d.setUTCDate(Math.min(day, lastDay));
-      return d;
-    }
-    case "ANNUAL": {
-      const day = d.getUTCDate();
-      const month = d.getUTCMonth();
-      d.setUTCDate(1);
-      d.setUTCFullYear(d.getUTCFullYear() + 1);
-      d.setUTCMonth(month);
-      const lastDay = daysInMonth(d.getUTCFullYear(), month);
-      d.setUTCDate(Math.min(day, lastDay));
-      return d;
-    }
-    default:
-      return d;
-  }
-}
 
 function getRecurringOccurrencesInMonth(
   origin: Date,
@@ -131,4 +99,62 @@ export function getMonthOccurrences(
   }
 
   return result;
+}
+
+/**
+ * Total acumulado "hasta hoy" de un tipo (ingreso o gasto), incluyendo las
+ * ocurrencias ya pasadas de las transacciones recurrentes — no solo su fila
+ * de origen. Un sueldo mensual de $1000 que empezó hace 3 meses suma $3000
+ * acá, aunque en la base solo exista una fila real.
+ *
+ * No proyecta hacia el futuro: se corta en el mes actual, igual que
+ * cualquier "total ganado hasta la fecha" tendría sentido.
+ */
+export function getAllTimeTotal(
+  transactions: Transactions,
+  type: "INCOME" | "EXPENSE",
+  today: Date = new Date()
+): number {
+  let total = 0;
+  const recurring: TransactionItem[] = [];
+
+  for (const t of transactions) {
+    if (t.type !== type) continue;
+    if (isHiddenRecurrenceTemplate(t)) continue;
+    if (t.isRecurring && t.recurrenceFrequency) {
+      recurring.push(t);
+    } else {
+      total += t.amount;
+    }
+  }
+
+  if (recurring.length === 0) return total;
+
+  const nowYear = today.getUTCFullYear();
+  const nowMonth = today.getUTCMonth();
+
+  let year = nowYear;
+  let month = nowMonth;
+  for (const t of recurring) {
+    const d = new Date(t.date);
+    const dYear = d.getUTCFullYear();
+    const dMonth = d.getUTCMonth();
+    if (dYear < year || (dYear === year && dMonth < month)) {
+      year = dYear;
+      month = dMonth;
+    }
+  }
+
+  while (year < nowYear || (year === nowYear && month <= nowMonth)) {
+    for (const occ of getMonthOccurrences(recurring, year, month)) {
+      total += occ.transaction.amount;
+    }
+    month++;
+    if (month > 11) {
+      month = 0;
+      year++;
+    }
+  }
+
+  return total;
 }

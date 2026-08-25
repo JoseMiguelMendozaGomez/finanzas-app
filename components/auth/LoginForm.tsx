@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import FormField from "@/components/ui/FormField";
 import { loginAction, type ActionState } from "@/features/auth/actions";
+import { useFormFields } from "@/lib/hooks/useFormFields";
 
 const initialState: ActionState = {};
 
@@ -12,6 +13,7 @@ export default function LoginForm() {
     loginAction,
     initialState
   );
+  const [values, handleChange] = useFormFields({ email: "", password: "" });
 
   return (
     <>
@@ -22,6 +24,8 @@ export default function LoginForm() {
           type="email"
           placeholder="tu@correo.com"
           autoComplete="email"
+          value={values.email}
+          onChange={handleChange}
           error={state.errors?.email?.[0]}
         />
 
@@ -31,11 +35,13 @@ export default function LoginForm() {
           type="password"
           placeholder="••••••••"
           autoComplete="current-password"
+          value={values.password}
+          onChange={handleChange}
           error={state.errors?.password?.[0]}
           labelSuffix={
             <Link
               href="/forgot-password"
-              className="text-xs text-blue-600 hover:text-blue-700 transition-colors duration-200"
+              className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors duration-200"
             >
               ¿Olvidaste tu contraseña?
             </Link>
@@ -46,15 +52,15 @@ export default function LoginForm() {
           <input
             type="checkbox"
             name="rememberMe"
-            className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+            className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-blue-600 dark:text-blue-400 focus:ring-blue-500"
           />
-          <span className="text-sm text-slate-600">
+          <span className="text-sm text-slate-600 dark:text-slate-400">
             Recordarme en este dispositivo
           </span>
         </label>
 
         {state.message && (
-          <p className="text-sm text-red-600" role="alert">
+          <p className="text-sm text-red-600 dark:text-red-400" role="alert">
             {state.message}
           </p>
         )}
@@ -69,12 +75,12 @@ export default function LoginForm() {
       </form>
 
       {/* Footer del card */}
-      <div className="mt-6 pt-6 border-t border-slate-200 text-center">
-        <p className="text-slate-400 text-sm">
+      <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-700 text-center">
+        <p className="text-slate-400 dark:text-slate-500 text-sm">
           ¿No tienes una cuenta?{" "}
           <Link
             href="/registro"
-            className="text-blue-600 hover:text-blue-700 font-medium transition-colors duration-200"
+            className="text-blue-600 dark:text-blue-400 hover:text-blue-700 font-medium transition-colors duration-200"
           >
             Crear una cuenta
           </Link>

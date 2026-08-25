@@ -26,7 +26,7 @@ export default function Sidebar({ mobileOpen, onClose, user }: SidebarProps) {
   const navContent = (
     <nav className="flex flex-col h-full" aria-label="Navegación principal">
       {/* Logo */}
-      <div className="px-5 py-5 border-b border-slate-100">
+      <div className="px-5 py-5 border-b border-slate-100 dark:border-slate-800">
         <AppLogo href="/dashboard" size="sm" />
       </div>
 
@@ -43,15 +43,15 @@ export default function Sidebar({ mobileOpen, onClose, user }: SidebarProps) {
                   "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium",
                   "transition-all duration-150",
                   active
-                    ? "bg-blue-50 text-blue-700"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
+                    ? "bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400"
+                    : "text-slate-600 dark:text-slate-400 hover:bg-slate-50 hover:text-slate-900",
                 ].join(" ")}
                 aria-current={active ? "page" : undefined}
               >
                 <span
                   className={[
                     "shrink-0",
-                    active ? "text-blue-600" : "text-slate-400",
+                    active ? "text-blue-600 dark:text-blue-400" : "text-slate-400 dark:text-slate-500",
                   ].join(" ")}
                 >
                   <NavIcon name={item.icon} />
@@ -69,7 +69,7 @@ export default function Sidebar({ mobileOpen, onClose, user }: SidebarProps) {
       </ul>
 
       {/* Footer del sidebar */}
-      <div className="px-4 py-4 border-t border-slate-100">
+      <div className="px-4 py-4 border-t border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-3 px-2 py-2">
           <UserAvatarImage
             userId={user?.id}
@@ -79,17 +79,17 @@ export default function Sidebar({ mobileOpen, onClose, user }: SidebarProps) {
             size="sm"
           />
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-slate-800 truncate">
+            <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
               {user?.name || "Usuario"}
             </p>
-            <p className="text-xs text-slate-400 truncate">
+            <p className="text-xs text-slate-400 dark:text-slate-500 truncate">
               {user?.email || "—"}
             </p>
           </div>
           <form action={logoutAction} className="shrink-0">
             <button
               type="submit"
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50 hover:text-red-500 transition-colors"
+              className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-red-500 transition-colors"
               aria-label="Cerrar sesión"
               title="Cerrar sesión"
             >
@@ -117,7 +117,7 @@ export default function Sidebar({ mobileOpen, onClose, user }: SidebarProps) {
   return (
     <>
       {/* ── Desktop: sidebar fijo ── */}
-      <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-white border-r border-slate-100 h-screen sticky top-0">
+      <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-white dark:bg-slate-800 border-r border-slate-100 dark:border-slate-800 h-screen sticky top-0">
         {navContent}
       </aside>
 
@@ -131,11 +131,11 @@ export default function Sidebar({ mobileOpen, onClose, user }: SidebarProps) {
             aria-hidden="true"
           />
           {/* Drawer */}
-          <aside className="fixed inset-y-0 left-0 z-40 w-72 bg-white shadow-2xl lg:hidden flex flex-col animate-in slide-in-from-left duration-200">
+          <aside className="fixed inset-y-0 left-0 z-40 w-72 bg-white dark:bg-slate-800 shadow-2xl lg:hidden flex flex-col animate-in slide-in-from-left duration-200">
             {/* Botón cerrar */}
             <button
               onClick={onClose}
-              className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+              className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
               aria-label="Cerrar menú"
             >
               <svg

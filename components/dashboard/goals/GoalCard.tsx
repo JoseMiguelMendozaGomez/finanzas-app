@@ -10,6 +10,7 @@ import {
   type ActionState,
 } from "@/features/goals/actions";
 import type { getGoals } from "@/features/goals/queries";
+import { useFormFields } from "@/lib/hooks/useFormFields";
 
 type Goal = Awaited<ReturnType<typeof getGoals>>[number];
 
@@ -70,6 +71,15 @@ export default function GoalCard({ goal }: GoalCardProps) {
     await deleteGoalAction(goal.id);
   }
 
+  const [editValues, handleEditChange] = useFormFields({
+    name: goal.name,
+    targetAmount: goal.targetAmount.toFixed(2),
+    deadline: goal.deadline
+      ? new Date(goal.deadline).toISOString().slice(0, 10)
+      : "",
+  });
+  const [amountValues, handleAmountChange] = useFormFields({ amount: "" });
+
   const deadlineLabel = goal.deadline
     ? new Date(goal.deadline).toLocaleDateString("es-PA", {
         day: "2-digit",
@@ -81,14 +91,15 @@ export default function GoalCard({ goal }: GoalCardProps) {
 
   if (mode === "edit") {
     return (
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6">
         <form action={editAction} className="space-y-3">
           <input type="hidden" name="id" value={goal.id} />
           <Input
             id={`edit-goal-name-${goal.id}`}
             name="name"
             label="Nombre de la meta"
-            defaultValue={goal.name}
+            value={editValues.name}
+            onChange={handleEditChange}
             error={editState.errors?.name?.[0]}
           />
           <Input
@@ -98,7 +109,8 @@ export default function GoalCard({ goal }: GoalCardProps) {
             type="text"
             inputMode="decimal"
             pattern="^[0-9]+([.,][0-9]{1,2})?$"
-            defaultValue={goal.targetAmount.toFixed(2)}
+            value={editValues.targetAmount}
+            onChange={handleEditChange}
             error={editState.errors?.targetAmount?.[0]}
           />
           <Input
@@ -106,14 +118,11 @@ export default function GoalCard({ goal }: GoalCardProps) {
             name="deadline"
             label="Fecha límite (opcional)"
             type="date"
-            defaultValue={
-              goal.deadline
-                ? new Date(goal.deadline).toISOString().slice(0, 10)
-                : ""
-            }
+            value={editValues.deadline}
+            onChange={handleEditChange}
           />
           {editState.message && (
-            <p className="text-sm text-red-600" role="alert">
+            <p className="text-sm text-red-600 dark:text-red-400" role="alert">
               {editState.message}
             </p>
           )}
@@ -128,7 +137,7 @@ export default function GoalCard({ goal }: GoalCardProps) {
             <button
               type="button"
               onClick={() => setMode("view")}
-              className="py-2 px-4 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-sm font-medium rounded-xl transition-colors"
+              className="py-2 px-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 text-sm font-medium rounded-xl transition-colors"
             >
               Cancelar
             </button>
@@ -139,27 +148,27 @@ export default function GoalCard({ goal }: GoalCardProps) {
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+    <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6">
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-slate-800 truncate">
+          <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
             {goal.name}
           </p>
           {deadlineLabel && (
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
               Fecha límite: {deadlineLabel}
             </p>
           )}
         </div>
         {achieved && (
-          <span className="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full shrink-0">
+          <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-1 rounded-full shrink-0">
             Completada
           </span>
         )}
       </div>
 
       <div className="mb-2">
-        <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+        <div className="h-2.5 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
           <div
             className={`h-full rounded-full transition-all ${
               achieved ? "bg-emerald-500" : "bg-blue-600"
@@ -170,13 +179,13 @@ export default function GoalCard({ goal }: GoalCardProps) {
       </div>
 
       <div className="flex items-baseline justify-between mb-4">
-        <p className="text-sm text-slate-600">
-          <span className="font-semibold text-slate-900">
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          <span className="font-semibold text-slate-900 dark:text-slate-50">
             ${goal.currentAmount.toFixed(2)}
           </span>{" "}
           de ${goal.targetAmount.toFixed(2)}
         </p>
-        <p className="text-xs text-slate-400">{progress}%</p>
+        <p className="text-xs text-slate-400 dark:text-slate-500">{progress}%</p>
       </div>
 
       {mode === "contribute" || mode === "withdraw" ? (
@@ -194,6 +203,8 @@ export default function GoalCard({ goal }: GoalCardProps) {
             pattern="^[0-9]+([.,][0-9]{1,2})?$"
             placeholder="0.00"
             size="sm"
+            value={amountValues.amount}
+            onChange={handleAmountChange}
             error={
               mode === "contribute"
                 ? contribState.errors?.amount?.[0]
@@ -201,10 +212,10 @@ export default function GoalCard({ goal }: GoalCardProps) {
             }
           />
           {mode === "contribute" && contribState.message && (
-            <p className="text-xs text-red-600">{contribState.message}</p>
+            <p className="text-xs text-red-600 dark:text-red-400">{contribState.message}</p>
           )}
           {mode === "withdraw" && withdrawState.message && (
-            <p className="text-xs text-red-600">{withdrawState.message}</p>
+            <p className="text-xs text-red-600 dark:text-red-400">{withdrawState.message}</p>
           )}
           <div className="flex items-center gap-2">
             <button
@@ -223,7 +234,7 @@ export default function GoalCard({ goal }: GoalCardProps) {
             <button
               type="button"
               onClick={() => setMode("view")}
-              className="py-2 px-4 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-sm font-medium rounded-xl transition-colors"
+              className="py-2 px-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 text-sm font-medium rounded-xl transition-colors"
             >
               Cancelar
             </button>
@@ -234,7 +245,7 @@ export default function GoalCard({ goal }: GoalCardProps) {
           <button
             type="button"
             onClick={() => setMode("contribute")}
-            className="py-1.5 px-3 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded-lg transition-colors"
+            className="py-1.5 px-3 bg-blue-50 dark:bg-blue-500/10 hover:bg-blue-100 text-blue-700 dark:text-blue-400 text-xs font-semibold rounded-lg transition-colors"
           >
             + Agregar fondos
           </button>
@@ -242,14 +253,14 @@ export default function GoalCard({ goal }: GoalCardProps) {
             type="button"
             onClick={() => setMode("withdraw")}
             disabled={goal.currentAmount <= 0}
-            className="py-1.5 px-3 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-semibold rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="py-1.5 px-3 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 text-xs font-semibold rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             − Retirar fondos
           </button>
           <button
             type="button"
             onClick={() => setMode("edit")}
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
             aria-label="Editar meta"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -259,7 +270,7 @@ export default function GoalCard({ goal }: GoalCardProps) {
           <button
             type="button"
             onClick={() => setConfirmDeleteOpen(true)}
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors"
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-red-50 hover:text-red-500 transition-colors"
             aria-label="Eliminar meta"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

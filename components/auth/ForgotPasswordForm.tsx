@@ -7,6 +7,7 @@ import {
   requestPasswordResetAction,
   type ActionState,
 } from "@/features/auth/actions";
+import { useFormFields } from "@/lib/hooks/useFormFields";
 
 const initialState: ActionState = {};
 
@@ -15,19 +16,20 @@ export default function ForgotPasswordForm() {
     requestPasswordResetAction,
     initialState
   );
+  const [values, handleChange] = useFormFields({ email: "" });
 
   if (state.success) {
     return (
       <div className="text-center space-y-4">
-        <div className="w-12 h-12 mx-auto bg-emerald-50 rounded-full flex items-center justify-center">
-          <svg className="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <div className="w-12 h-12 mx-auto bg-emerald-50 dark:bg-emerald-500/10 rounded-full flex items-center justify-center">
+          <svg className="w-6 h-6 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
         </div>
-        <p className="text-sm text-slate-600">{state.message}</p>
+        <p className="text-sm text-slate-600 dark:text-slate-400">{state.message}</p>
         <Link
           href="/login"
-          className="inline-block text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
+          className="inline-block text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 font-medium transition-colors"
         >
           Volver a iniciar sesión
         </Link>
@@ -43,11 +45,13 @@ export default function ForgotPasswordForm() {
         type="email"
         placeholder="tu@correo.com"
         autoComplete="email"
+        value={values.email}
+        onChange={handleChange}
         error={state.errors?.email?.[0]}
       />
 
       {state.message && (
-        <p className="text-sm text-red-600" role="alert">
+        <p className="text-sm text-red-600 dark:text-red-400" role="alert">
           {state.message}
         </p>
       )}
@@ -63,7 +67,7 @@ export default function ForgotPasswordForm() {
       <div className="text-center pt-2">
         <Link
           href="/login"
-          className="text-sm text-slate-500 hover:text-slate-700 transition-colors"
+          className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
         >
           Volver a iniciar sesión
         </Link>

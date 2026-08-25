@@ -8,6 +8,8 @@ import {
 } from "@/features/reminders/actions";
 import ReminderRow from "./ReminderRow";
 import type { getReminders } from "@/features/reminders/queries";
+import { FREQUENCY_LABELS } from "@/lib/utils/recurrence";
+import { useFormFields } from "@/lib/hooks/useFormFields";
 
 interface RemindersViewProps {
   reminders: Awaited<ReturnType<typeof getReminders>>;
@@ -21,6 +23,12 @@ export default function RemindersView({ reminders }: RemindersViewProps) {
     initialState
   );
   const [creating, setCreating] = useState(false);
+  const [isRecurring, setIsRecurring] = useState(false);
+  const [values, handleChange] = useFormFields({
+    title: "",
+    description: "",
+    dueDate: "",
+  });
 
   const [handledState, setHandledState] = useState(state);
   if (state !== handledState) {
@@ -48,13 +56,15 @@ export default function RemindersView({ reminders }: RemindersViewProps) {
       />
 
       {creating && (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8">
           <form action={formAction} className="space-y-4">
             <Input
               id="reminder-title"
               name="title"
               label="Título"
               placeholder="Ej: Pago de tarjeta de crédito"
+              value={values.title}
+              onChange={handleChange}
               error={state.errors?.title?.[0]}
             />
             <Input
@@ -62,16 +72,64 @@ export default function RemindersView({ reminders }: RemindersViewProps) {
               name="description"
               label="Descripción (opcional)"
               placeholder="Ej: Corte el día 15"
+              value={values.description}
+              onChange={handleChange}
             />
             <Input
               id="reminder-dueDate"
               name="dueDate"
               label="Fecha límite"
               type="date"
+              value={values.dueDate}
+              onChange={handleChange}
               error={state.errors?.dueDate?.[0]}
             />
+
+            <div className="space-y-3">
+              <label className="flex items-center gap-2.5 cursor-pointer w-fit">
+                <input
+                  type="checkbox"
+                  name="isRecurring"
+                  checked={isRecurring}
+                  onChange={(e) => setIsRecurring(e.target.checked)}
+                  className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-blue-600 dark:text-blue-400 focus:ring-blue-500"
+                />
+                <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                  Este recordatorio se repite
+                </span>
+              </label>
+
+              {isRecurring && (
+                <div className="max-w-xs">
+                  <label
+                    htmlFor="reminder-recurrenceFrequency"
+                    className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5 block"
+                  >
+                    Frecuencia
+                  </label>
+                  <select
+                    id="reminder-recurrenceFrequency"
+                    name="recurrenceFrequency"
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                    defaultValue="MONTHLY"
+                  >
+                    {Object.entries(FREQUENCY_LABELS).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                  {state.errors?.recurrenceFrequency && (
+                    <p className="text-xs text-red-600 dark:text-red-400 mt-1.5">
+                      {state.errors.recurrenceFrequency[0]}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
             {state.message && (
-              <p className="text-sm text-red-600" role="alert">
+              <p className="text-sm text-red-600 dark:text-red-400" role="alert">
                 {state.message}
               </p>
             )}
@@ -86,7 +144,7 @@ export default function RemindersView({ reminders }: RemindersViewProps) {
               <button
                 type="button"
                 onClick={() => setCreating(false)}
-                className="py-2.5 px-6 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 font-medium rounded-xl transition-colors"
+                className="py-2.5 px-6 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 font-medium rounded-xl transition-colors"
               >
                 Cancelar
               </button>
@@ -96,24 +154,24 @@ export default function RemindersView({ reminders }: RemindersViewProps) {
       )}
 
       {reminders.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 text-center">
-          <p className="text-sm text-slate-500">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-8 text-center">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Todavía no tienes recordatorios. Creá el primero para no olvidar
             un pago importante.
           </p>
         </div>
       ) : (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8">
-            <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-widest mb-3">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8">
+            <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3">
               Pendientes {pending.length > 0 ? `(${pending.length})` : ""}
             </h2>
             {pending.length === 0 ? (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 No hay recordatorios pendientes.
               </p>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                 {pending.map((r) => (
                   <ReminderRow key={r.id} reminder={r} />
                 ))}
@@ -122,11 +180,11 @@ export default function RemindersView({ reminders }: RemindersViewProps) {
           </div>
 
           {paid.length > 0 && (
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8">
-              <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-widest mb-3">
+            <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8">
+              <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3">
                 Pagados ({paid.length})
               </h2>
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                 {paid.map((r) => (
                   <ReminderRow key={r.id} reminder={r} />
                 ))}

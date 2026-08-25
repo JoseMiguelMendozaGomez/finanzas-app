@@ -37,7 +37,6 @@ export async function updateProfileAction(
 
   revalidatePath("/perfil");
   revalidatePath("/dashboard");
-  revalidatePath("/home");
   return { success: true };
 }
 
@@ -119,7 +118,6 @@ export async function uploadAvatarAction(
 
   revalidatePath("/perfil");
   revalidatePath("/dashboard");
-  revalidatePath("/home");
   return { success: true };
 }
 
@@ -132,5 +130,4 @@ export async function deleteAvatarAction() {
 
   revalidatePath("/perfil");
   revalidatePath("/dashboard");
-  revalidatePath("/home");
 }

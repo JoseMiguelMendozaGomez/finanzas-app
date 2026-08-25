@@ -1,5 +1,5 @@
 import type { getAllTransactions } from "@/features/transactions/queries";
-import { isHiddenRecurrenceTemplate } from "@/features/transactions/recurrence";
+import { getMonthOccurrences } from "@/features/transactions/recurrence";
 
 type Transactions = Awaited<ReturnType<typeof getAllTransactions>>;
 type TxType = "INCOME" | "EXPENSE";
@@ -17,18 +17,11 @@ export interface CategoryBreakdownItem {
   total: number;
 }
 
-function transactionsInMonth(
-  transactions: Transactions,
-  year: number,
-  month: number
-) {
-  return transactions.filter((t) => {
-    if (isHiddenRecurrenceTemplate(t)) return false;
-    const d = new Date(t.date);
-    return d.getUTCFullYear() === year && d.getUTCMonth() === month;
-  });
-}
-
+/**
+ * Usa el mismo motor de proyección que el calendario de Resumen — así una
+ * transacción recurrente ("sueldo mensual") aparece en Reportes todos los
+ * meses en que efectivamente aplica, no solo en el mes en que se creó.
+ */
 export function computeCategoryBreakdown(
   transactions: Transactions,
   type: TxType,
@@ -37,7 +30,8 @@ export function computeCategoryBreakdown(
 ): CategoryBreakdownItem[] {
   const totals = new Map<string, CategoryBreakdownItem>();
 
-  for (const t of transactionsInMonth(transactions, year, month)) {
+  for (const occ of getMonthOccurrences(transactions, year, month)) {
+    const t = occ.transaction;
     if (t.type !== type) continue;
     const existing = totals.get(t.category.id);
     if (existing) {
@@ -82,15 +76,11 @@ export function computeMonthlyTrend(
     });
   }
 
-  for (const t of transactions) {
-    if (isHiddenRecurrenceTemplate(t)) continue;
-    const d = new Date(t.date);
-    const y = d.getUTCFullYear();
-    const m = d.getUTCMonth();
-    const bucket = buckets.find((b) => b.year === y && b.month === m);
-    if (!bucket) continue;
-    if (t.type === "INCOME") bucket.income += t.amount;
-    else bucket.expense += t.amount;
+  for (const bucket of buckets) {
+    for (const occ of getMonthOccurrences(transactions, bucket.year, bucket.month)) {
+      if (occ.transaction.type === "INCOME") bucket.income += occ.transaction.amount;
+      else bucket.expense += occ.transaction.amount;
+    }
   }
 
   return buckets;

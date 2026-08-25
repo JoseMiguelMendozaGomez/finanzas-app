@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
+import { addPeriod } from "@/lib/utils/recurrence";
 import { createReminderSchema, updateReminderSchema } from "./schemas";
 
 export type ActionState = {
@@ -29,6 +30,8 @@ export async function createReminderAction(
     title: formData.get("title"),
     description: formData.get("description") || undefined,
     dueDate: formData.get("dueDate"),
+    isRecurring: formData.get("isRecurring") === "on",
+    recurrenceFrequency: formData.get("recurrenceFrequency") || undefined,
   });
 
   if (!parsed.success) {
@@ -41,6 +44,10 @@ export async function createReminderAction(
       title: parsed.data.title,
       description: parsed.data.description || null,
       dueDate: new Date(parsed.data.dueDate),
+      isRecurring: parsed.data.isRecurring,
+      recurrenceFrequency: parsed.data.isRecurring
+        ? parsed.data.recurrenceFrequency
+        : null,
     },
   });
 
@@ -63,6 +70,8 @@ export async function updateReminderAction(
     title: formData.get("title"),
     description: formData.get("description") || undefined,
     dueDate: formData.get("dueDate"),
+    isRecurring: formData.get("isRecurring") === "on",
+    recurrenceFrequency: formData.get("recurrenceFrequency") || undefined,
   });
 
   if (!parsed.success) {
@@ -75,6 +84,10 @@ export async function updateReminderAction(
       title: parsed.data.title,
       description: parsed.data.description || null,
       dueDate: new Date(parsed.data.dueDate),
+      isRecurring: parsed.data.isRecurring,
+      recurrenceFrequency: parsed.data.isRecurring
+        ? parsed.data.recurrenceFrequency
+        : null,
     },
   });
 
@@ -96,10 +109,28 @@ export async function toggleReminderStatusAction(reminderId: string) {
   });
   if (!reminder) return;
 
-  await prisma.reminder.update({
-    where: { id: reminder.id },
-    data: { status: reminder.status === "PAID" ? "PENDING" : "PAID" },
-  });
+  if (reminder.status === "PENDING") {
+    if (reminder.isRecurring && reminder.recurrenceFrequency) {
+      // Recurrente: marcar "pagado" avanza a la próxima fecha en vez de
+      // archivarlo — un recordatorio es un aviso, no un comprobante, así
+      // que no hace falta guardar historial de cada vez que se pagó.
+      const nextDueDate = addPeriod(reminder.dueDate, reminder.recurrenceFrequency);
+      await prisma.reminder.update({
+        where: { id: reminder.id },
+        data: { dueDate: nextDueDate, status: "PENDING" },
+      });
+    } else {
+      await prisma.reminder.update({
+        where: { id: reminder.id },
+        data: { status: "PAID" },
+      });
+    }
+  } else {
+    await prisma.reminder.update({
+      where: { id: reminder.id },
+      data: { status: "PENDING" },
+    });
+  }
 
   revalidatePath("/recordatorios");
   revalidatePath("/dashboard");

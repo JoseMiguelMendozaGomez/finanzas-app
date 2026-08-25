@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { PageHeader, Input, CategoryIcon } from "@/components/ui";
+import { PageHeader, Input, CategoryIcon, ConfirmDialog } from "@/components/ui";
 import {
   createTransactionAction,
   deleteTransactionAction,
@@ -25,13 +25,8 @@ import {
 } from "@/lib/offline/db";
 import { QUEUE_CHANGED_EVENT } from "@/lib/offline/events";
 import { useOnlineStatus } from "@/lib/offline/useOnlineStatus";
-
-const FREQUENCY_LABELS: Record<string, string> = {
-  WEEKLY: "Semanal",
-  BIWEEKLY: "Quincenal",
-  MONTHLY: "Mensual",
-  ANNUAL: "Anual",
-};
+import { FREQUENCY_LABELS, NOTIFY_OFFSET_LABELS } from "@/lib/utils/recurrence";
+import { useFormFields } from "@/lib/hooks/useFormFields";
 
 type Categories = Awaited<ReturnType<typeof getCategories>>;
 type Transactions = Awaited<ReturnType<typeof getTransactionsByType>>;
@@ -57,8 +52,8 @@ const COPY = {
     submitLabel: "Registrar ingreso",
     submitPending: "Guardando...",
     emptyList: "Todavía no has registrado ningún ingreso.",
-    amountColor: "text-emerald-600",
-    iconBg: "bg-emerald-50 text-emerald-600",
+    amountColor: "text-emerald-600 dark:text-emerald-400",
+    iconBg: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
     sign: "+",
   },
   EXPENSE: {
@@ -66,8 +61,8 @@ const COPY = {
     submitLabel: "Registrar gasto",
     submitPending: "Guardando...",
     emptyList: "Todavía no has registrado ningún gasto.",
-    amountColor: "text-red-600",
-    iconBg: "bg-red-50 text-red-600",
+    amountColor: "text-red-600 dark:text-red-400",
+    iconBg: "bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400",
     sign: "-",
   },
 } as const;
@@ -93,11 +88,30 @@ export default function TransactionView({
     DEFAULT_CATEGORY_ICON
   );
   const [isRecurring, setIsRecurring] = useState(false);
+  const [notifyReminder, setNotifyReminder] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletePending, setDeletePending] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   const isOnline = useOnlineStatus();
   const [pending, setPending] = useState<QueuedTransaction[]>([]);
   const [offlineError, setOfflineError] = useState<string | null>(null);
+  const [values, handleChange, setValues] = useFormFields({
+    amount: "",
+    date: "",
+    description: "",
+  });
+
+  // Limpia el formulario tras una creación exitosa — no en cada envío, para
+  // no perder lo ya tipeado si la Server Action devuelve un error.
+  const [handledState, setHandledState] = useState(state);
+  if (state !== handledState) {
+    setHandledState(state);
+    if (!state.errors && !state.message) {
+      setValues({ amount: "", date: "", description: "" });
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -152,9 +166,34 @@ export default function TransactionView({
     });
 
     formEl.reset();
+    setValues({ amount: "", date: "", description: "" });
     setSelection(null);
     setIsRecurring(false);
   }
+
+  async function handleConfirmDelete() {
+    if (!confirmDeleteId) return;
+    setDeletePending(true);
+    await deleteTransactionAction(confirmDeleteId);
+    setDeletePending(false);
+    setConfirmDeleteId(null);
+  }
+
+  const query = searchQuery.trim().toLowerCase();
+  const matchesQuery = (categoryName: string, description: string | null) =>
+    !query ||
+    categoryName.toLowerCase().includes(query) ||
+    (description ?? "").toLowerCase().includes(query);
+
+  const filteredPending = pending.filter((p) =>
+    matchesQuery(p.categoryName, p.description)
+  );
+  const filteredTransactions = transactions.filter((t) =>
+    matchesQuery(t.category.name, t.description)
+  );
+  const hasAnyData = pending.length > 0 || transactions.length > 0;
+  const hasFilteredResults =
+    filteredPending.length > 0 || filteredTransactions.length > 0;
 
   return (
     <div className="space-y-8">
@@ -162,7 +201,7 @@ export default function TransactionView({
         <button
           type="button"
           onClick={onBack}
-          className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors shrink-0"
+          className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-slate-200 transition-colors shrink-0"
           aria-label="Volver al resumen"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -181,10 +220,10 @@ export default function TransactionView({
         ref={formRef}
         action={formAction}
         onSubmit={handleSubmit}
-        className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8 space-y-6"
+        className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8 space-y-6"
       >
         {!isOnline && (
-          <div className="flex items-center gap-2 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          <div className="flex items-center gap-2 text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 rounded-lg px-3 py-2">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
             Sin conexión: esto se guarda en el celular y se sube solo cuando
             vuelva la señal. No se pueden crear categorías nuevas offline.
@@ -211,7 +250,7 @@ export default function TransactionView({
 
         {/* Selector de categoría */}
         <div>
-          <label className="text-sm font-medium text-slate-700 mb-2 block">
+          <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2 block">
             Categoría
           </label>
           <div className="flex flex-wrap gap-2">
@@ -228,8 +267,8 @@ export default function TransactionView({
                   }
                   className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border text-sm font-medium transition-colors ${
                     active
-                      ? "bg-blue-50 border-blue-300 text-blue-700"
-                      : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                      ? "bg-blue-50 dark:bg-blue-500/10 border-blue-300 dark:border-blue-500/50 text-blue-700 dark:text-blue-400"
+                      : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
                   }`}
                 >
                   <CategoryIcon
@@ -257,8 +296,8 @@ export default function TransactionView({
                   }
                   className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed text-sm font-medium transition-colors ${
                     active
-                      ? "bg-blue-50 border-blue-300 text-blue-700"
-                      : "bg-white border-slate-300 text-slate-500 hover:bg-slate-50"
+                      ? "bg-blue-50 dark:bg-blue-500/10 border-blue-300 dark:border-blue-500/50 text-blue-700 dark:text-blue-400"
+                      : "bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:bg-slate-50"
                   }`}
                 >
                   <CategoryIcon name={sug.icon} className="w-4 h-4" />
@@ -274,8 +313,8 @@ export default function TransactionView({
               title={!isOnline ? "Necesitás conexión para crear categorías" : undefined}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                 customOpen
-                  ? "bg-blue-50 border-blue-300 text-blue-700"
-                  : "bg-white border-slate-300 text-slate-500 hover:bg-slate-50"
+                  ? "bg-blue-50 dark:bg-blue-500/10 border-blue-300 dark:border-blue-500/50 text-blue-700 dark:text-blue-400"
+                  : "bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:bg-slate-50"
               }`}
             >
               + Otra categoría
@@ -283,12 +322,12 @@ export default function TransactionView({
           </div>
 
           {customOpen && (
-            <div className="mt-3 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div className="mt-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
               <p
                 className={`text-xs font-semibold px-2.5 py-1 rounded-lg w-fit ${
                   type === "INCOME"
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-red-50 text-red-700"
+                    ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                    : "bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400"
                 }`}
               >
                 Se creará como categoría de {type === "INCOME" ? "ingreso" : "gasto"}
@@ -308,7 +347,7 @@ export default function TransactionView({
                 }}
               />
               <div>
-                <span className="text-xs font-medium text-slate-500 mb-1.5 block">
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5 block">
                   Ícono (opcional — si no eliges uno se usa el ícono por
                   defecto)
                 </span>
@@ -329,8 +368,8 @@ export default function TransactionView({
                       }}
                       className={`w-9 h-9 flex items-center justify-center rounded-lg border transition-colors ${
                         customIcon === icon
-                          ? "bg-blue-50 border-blue-300 text-blue-700"
-                          : "bg-white border-slate-200 text-slate-500 hover:bg-slate-100"
+                          ? "bg-blue-50 dark:bg-blue-500/10 border-blue-300 dark:border-blue-500/50 text-blue-700 dark:text-blue-400"
+                          : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-100"
                       }`}
                       aria-label={icon}
                     >
@@ -343,12 +382,12 @@ export default function TransactionView({
           )}
 
           {state.errors?.categoryId && (
-            <p className="text-xs text-red-600 mt-1.5">
+            <p className="text-xs text-red-600 dark:text-red-400 mt-1.5">
               {state.errors.categoryId[0]}
             </p>
           )}
           {offlineError && (
-            <p className="text-xs text-red-600 mt-1.5" role="alert">
+            <p className="text-xs text-red-600 dark:text-red-400 mt-1.5" role="alert">
               {offlineError}
             </p>
           )}
@@ -364,6 +403,8 @@ export default function TransactionView({
             inputMode="decimal"
             pattern="^[0-9]+([.,][0-9]{1,2})?$"
             placeholder="0.00"
+            value={values.amount}
+            onChange={handleChange}
             error={state.errors?.amount?.[0]}
           />
           <Input
@@ -371,6 +412,8 @@ export default function TransactionView({
             name="date"
             label="Fecha"
             type="date"
+            value={values.date}
+            onChange={handleChange}
             error={state.errors?.date?.[0]}
           />
         </div>
@@ -380,6 +423,8 @@ export default function TransactionView({
           name="description"
           label="Descripción (opcional)"
           placeholder={type === "INCOME" ? "Ej: Pago de quincena" : "Ej: Supermercado"}
+          value={values.description}
+          onChange={handleChange}
         />
 
         {/* Recurrencia */}
@@ -390,9 +435,9 @@ export default function TransactionView({
               name="isRecurring"
               checked={isRecurring}
               onChange={(e) => setIsRecurring(e.target.checked)}
-              className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-blue-600 dark:text-blue-400 focus:ring-blue-500"
             />
-            <span className="text-sm font-medium text-slate-700">
+            <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
               Este {type === "INCOME" ? "ingreso" : "gasto"} se repite
             </span>
           </label>
@@ -401,14 +446,14 @@ export default function TransactionView({
             <div className="max-w-xs">
               <label
                 htmlFor="recurrenceFrequency"
-                className="text-xs font-medium text-slate-500 mb-1.5 block"
+                className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5 block"
               >
                 Frecuencia
               </label>
               <select
                 id="recurrenceFrequency"
                 name="recurrenceFrequency"
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                 defaultValue="MONTHLY"
               >
                 {Object.entries(FREQUENCY_LABELS).map(([value, label]) => (
@@ -418,7 +463,7 @@ export default function TransactionView({
                 ))}
               </select>
               {state.errors?.recurrenceFrequency && (
-                <p className="text-xs text-red-600 mt-1.5">
+                <p className="text-xs text-red-600 dark:text-red-400 mt-1.5">
                   {state.errors.recurrenceFrequency[0]}
                 </p>
               )}
@@ -426,8 +471,54 @@ export default function TransactionView({
           )}
         </div>
 
+        {/* Recordatorio por correo — solo para gastos */}
+        {type === "EXPENSE" && (
+          <div className="space-y-3">
+            <label className="flex items-center gap-2.5 cursor-pointer w-fit">
+              <input
+                type="checkbox"
+                name="notifyReminder"
+                checked={notifyReminder}
+                onChange={(e) => setNotifyReminder(e.target.checked)}
+                className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-blue-600 dark:text-blue-400 focus:ring-blue-500"
+              />
+              <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                Recordarme este gasto por correo
+              </span>
+            </label>
+
+            {notifyReminder && (
+              <div className="max-w-xs">
+                <label
+                  htmlFor="notifyOffset"
+                  className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5 block"
+                >
+                  ¿Cuándo avisarte?
+                </label>
+                <select
+                  id="notifyOffset"
+                  name="notifyOffset"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                  defaultValue="SAME_DAY_MORNING"
+                >
+                  {Object.entries(NOTIFY_OFFSET_LABELS).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                {state.errors?.notifyOffset && (
+                  <p className="text-xs text-red-600 dark:text-red-400 mt-1.5">
+                    {state.errors.notifyOffset[0]}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
         {state.message && (
-          <p className="text-sm text-red-600" role="alert">
+          <p className="text-sm text-red-600 dark:text-red-400" role="alert">
             {state.message}
           </p>
         )}
@@ -446,16 +537,39 @@ export default function TransactionView({
       </form>
 
       {/* Lista */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8">
-        <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-widest mb-5">
-          Historial de {type === "INCOME" ? "ingresos" : "gastos"}
-        </h2>
+      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8">
+        <div className="flex items-center justify-between gap-3 flex-wrap mb-5">
+          <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+            Historial de {type === "INCOME" ? "ingresos" : "gastos"}
+          </h2>
+          {hasAnyData && (
+            <div className="w-full sm:w-64">
+              <Input
+                id={`search-${type}`}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar por categoría o descripción"
+                aria-label="Buscar en el historial"
+                size="sm"
+                iconLeft={
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M21 21l-4.35-4.35M18 10.5a7.5 7.5 0 11-15 0 7.5 7.5 0 0115 0z" />
+                  </svg>
+                }
+              />
+            </div>
+          )}
+        </div>
 
-        {pending.length === 0 && transactions.length === 0 ? (
-          <p className="text-sm text-slate-500">{copy.emptyList}</p>
+        {!hasAnyData ? (
+          <p className="text-sm text-slate-500 dark:text-slate-400">{copy.emptyList}</p>
+        ) : !hasFilteredResults ? (
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            No encontramos nada que coincida con &quot;{searchQuery}&quot;.
+          </p>
         ) : (
-          <ul className="divide-y divide-slate-100">
-            {pending.map((p) => (
+          <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+            {filteredPending.map((p) => (
               <li
                 key={p.localId}
                 className="py-3.5 flex items-center justify-between gap-4"
@@ -470,13 +584,13 @@ export default function TransactionView({
                     />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-800 truncate">
+                    <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
                       {p.categoryName}
-                      <span className="ml-2 text-xs font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
+                      <span className="ml-2 text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-1.5 py-0.5 rounded">
                         Pendiente de sincronizar
                       </span>
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-400 dark:text-slate-500">
                       {new Date(p.date).toLocaleDateString("es-PA", {
                         day: "2-digit",
                         month: "short",
@@ -494,7 +608,7 @@ export default function TransactionView({
                   <button
                     type="button"
                     onClick={() => removeQueuedTransaction(p.localId)}
-                    className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors"
+                    className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-red-50 hover:text-red-500 transition-colors"
                     aria-label="Cancelar (no sincronizar)"
                     title="Cancelar — no se va a subir"
                   >
@@ -505,17 +619,19 @@ export default function TransactionView({
                 </div>
               </li>
             ))}
-            {transactions.map((t) =>
+            {filteredTransactions.map((t) =>
               editingId === t.id ? (
                 <li key={t.id} className="py-3">
                   <EditTransactionRow
                     id={t.id}
+                    type={type}
                     amount={t.amount}
                     date={t.date}
                     description={t.description}
                     categoryId={t.categoryId}
                     isRecurring={t.isRecurring}
                     recurrenceFrequency={t.recurrenceFrequency}
+                    notifyOffset={t.notifyOffset}
                     categories={categories}
                     onDone={() => setEditingId(null)}
                     onCancel={() => setEditingId(null)}
@@ -536,17 +652,17 @@ export default function TransactionView({
                       />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-slate-800 truncate">
+                      <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
                         {t.category.name}
                         {t.isRecurring && (
-                          <span className="ml-2 text-xs font-medium text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">
+                          <span className="ml-2 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 px-1.5 py-0.5 rounded">
                             {t.recurrenceFrequency
                               ? FREQUENCY_LABELS[t.recurrenceFrequency]
                               : "Recurrente"}
                           </span>
                         )}
                       </p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-slate-400 dark:text-slate-500">
                         {new Date(t.date).toLocaleDateString("es-PA", {
                           day: "2-digit",
                           month: "short",
@@ -564,7 +680,7 @@ export default function TransactionView({
                     <button
                       type="button"
                       onClick={() => setEditingId(t.id)}
-                      className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+                      className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
                       aria-label="Editar"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -573,8 +689,8 @@ export default function TransactionView({
                     </button>
                     <button
                       type="button"
-                      onClick={() => deleteTransactionAction(t.id)}
-                      className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors"
+                      onClick={() => setConfirmDeleteId(t.id)}
+                      className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-red-50 hover:text-red-500 transition-colors"
                       aria-label="Eliminar"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -588,6 +704,21 @@ export default function TransactionView({
           </ul>
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmDeleteId !== null}
+        title={`¿Eliminar este ${type === "INCOME" ? "ingreso" : "gasto"}?`}
+        description={(() => {
+          const t = transactions.find((tx) => tx.id === confirmDeleteId);
+          return t
+            ? `Se eliminará "${t.category.name}" por $${t.amount.toFixed(2)}. Esta acción no se puede deshacer.`
+            : "Esta acción no se puede deshacer.";
+        })()}
+        confirmLabel="Eliminar"
+        pending={deletePending}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setConfirmDeleteId(null)}
+      />
     </div>
   );
 }

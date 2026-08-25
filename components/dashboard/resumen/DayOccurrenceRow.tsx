@@ -46,7 +46,7 @@ export default function DayOccurrenceRow({
           <input type="hidden" name="transactionId" value={transaction.id} />
           <input type="hidden" name="occurrenceDate" value={toISODate(date)} />
           <div className="flex items-center gap-2">
-            <span className="text-sm text-slate-600 flex-1 truncate">
+            <span className="text-sm text-slate-600 dark:text-slate-400 flex-1 truncate">
               {transaction.category.name}
             </span>
             <Input
@@ -62,13 +62,13 @@ export default function DayOccurrenceRow({
             />
           </div>
           {transaction.isRecurring && (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-400 dark:text-slate-500">
               Esto solo cambia el monto de este día — los demás meses de esta
               recurrencia no se ven afectados.
             </p>
           )}
           {state.message && (
-            <p className="text-xs text-red-600" role="alert">
+            <p className="text-xs text-red-600 dark:text-red-400" role="alert">
               {state.message}
             </p>
           )}
@@ -83,7 +83,7 @@ export default function DayOccurrenceRow({
             <button
               type="button"
               onClick={() => setEditing(false)}
-              className="py-1.5 px-3 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-medium rounded-lg transition-colors"
+              className="py-1.5 px-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 text-xs font-medium rounded-lg transition-colors"
             >
               Cancelar
             </button>
@@ -95,10 +95,10 @@ export default function DayOccurrenceRow({
 
   return (
     <li className="flex items-center justify-between gap-3 text-sm py-1">
-      <span className="text-slate-600 min-w-0 truncate">
+      <span className="text-slate-600 dark:text-slate-400 min-w-0 truncate">
         {transaction.category.name}
         {projected && (
-          <span className="ml-2 text-xs text-slate-400 italic">
+          <span className="ml-2 text-xs text-slate-400 dark:text-slate-500 italic">
             (proyectado)
           </span>
         )}
@@ -106,7 +106,7 @@ export default function DayOccurrenceRow({
       <div className="flex items-center gap-1.5 shrink-0">
         <span
           className={`font-semibold ${
-            transaction.type === "INCOME" ? "text-emerald-600" : "text-red-600"
+            transaction.type === "INCOME" ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
           } ${projected ? "opacity-60" : ""}`}
         >
           {transaction.type === "INCOME" ? "+" : "-"}$
@@ -115,7 +115,7 @@ export default function DayOccurrenceRow({
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="w-6 h-6 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+          className="w-6 h-6 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
           aria-label={`Editar monto de ${transaction.category.name} del ${toISODate(date)}`}
         >
           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

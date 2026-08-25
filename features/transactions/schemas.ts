@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CATEGORY_ICON_NAMES } from "./default-categories";
+import { NOTIFY_OFFSETS } from "@/lib/utils/recurrence";
 
 const ICON_NAMES = CATEGORY_ICON_NAMES as [string, ...string[]];
 
@@ -27,6 +28,8 @@ export const createTransactionSchema = z
     newCategoryIcon: z.enum(ICON_NAMES).optional(),
     isRecurring: z.coerce.boolean().default(false),
     recurrenceFrequency: z.enum(RECURRENCE_FREQUENCIES).optional(),
+    notifyReminder: z.coerce.boolean().default(false),
+    notifyOffset: z.enum(NOTIFY_OFFSETS).optional(),
   })
   .refine((data) => data.categoryId || data.newCategoryName, {
     message: "Selecciona o crea una categoría",
@@ -35,6 +38,10 @@ export const createTransactionSchema = z
   .refine((data) => !data.isRecurring || data.recurrenceFrequency, {
     message: "Selecciona la frecuencia de recurrencia",
     path: ["recurrenceFrequency"],
+  })
+  .refine((data) => !data.notifyReminder || data.notifyOffset, {
+    message: "Selecciona cuándo avisarte",
+    path: ["notifyOffset"],
   });
 
 export type CreateTransactionInput = z.infer<typeof createTransactionSchema>;
@@ -48,10 +55,16 @@ export const updateTransactionSchema = z
     categoryId: z.string().min(1, "Selecciona una categoría"),
     isRecurring: z.coerce.boolean().default(false),
     recurrenceFrequency: z.enum(RECURRENCE_FREQUENCIES).optional(),
+    notifyReminder: z.coerce.boolean().default(false),
+    notifyOffset: z.enum(NOTIFY_OFFSETS).optional(),
   })
   .refine((data) => !data.isRecurring || data.recurrenceFrequency, {
     message: "Selecciona la frecuencia de recurrencia",
     path: ["recurrenceFrequency"],
+  })
+  .refine((data) => !data.notifyReminder || data.notifyOffset, {
+    message: "Selecciona cuándo avisarte",
+    path: ["notifyOffset"],
   });
 
 export type UpdateTransactionInput = z.infer<typeof updateTransactionSchema>;

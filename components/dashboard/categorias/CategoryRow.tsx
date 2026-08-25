@@ -12,6 +12,7 @@ import {
   CATEGORY_ICON_NAMES,
   type CategoryIconName,
 } from "@/features/transactions/default-categories";
+import { useFormFields } from "@/lib/hooks/useFormFields";
 
 interface CategoryRowProps {
   id: string;
@@ -46,6 +47,7 @@ export default function CategoryRow({
   const [selectedIcon, setSelectedIcon] = useState<CategoryIconName>(
     (icon as CategoryIconName) ?? "other"
   );
+  const [values, handleChange] = useFormFields({ name });
 
   const otherType = type === "INCOME" ? "EXPENSE" : "INCOME";
   const otherTypeLabel = otherType === "INCOME" ? "ingreso" : "gasto";
@@ -78,7 +80,7 @@ export default function CategoryRow({
     return (
       <form
         action={formAction}
-        className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
+        className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3"
       >
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="icon" value={selectedIcon} />
@@ -88,19 +90,20 @@ export default function CategoryRow({
             type="color"
             name="color"
             defaultValue={color ?? "#78406f"}
-            className="w-9 h-9 rounded-lg border border-slate-200 cursor-pointer shrink-0"
+            className="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer shrink-0"
             aria-label="Color de la categoría"
           />
           <input
             type="text"
             name="name"
-            defaultValue={name}
-            className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+            value={values.name}
+            onChange={handleChange}
+            className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
           />
         </div>
 
         {state.errors?.name && (
-          <p className="text-xs text-red-600">{state.errors.name[0]}</p>
+          <p className="text-xs text-red-600 dark:text-red-400">{state.errors.name[0]}</p>
         )}
 
         <div className="flex flex-wrap gap-2">
@@ -111,8 +114,8 @@ export default function CategoryRow({
               onClick={() => setSelectedIcon(iconName)}
               className={`w-9 h-9 flex items-center justify-center rounded-lg border transition-colors ${
                 selectedIcon === iconName
-                  ? "bg-blue-50 border-blue-300 text-blue-700"
-                  : "bg-white border-slate-200 text-slate-500 hover:bg-slate-100"
+                  ? "bg-blue-50 dark:bg-blue-500/10 border-blue-300 dark:border-blue-500/50 text-blue-700 dark:text-blue-400"
+                  : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-100"
               }`}
               aria-label={iconName}
             >
@@ -132,7 +135,7 @@ export default function CategoryRow({
           <button
             type="button"
             onClick={() => setEditing(false)}
-            className="py-2 px-4 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-sm font-medium rounded-xl transition-colors"
+            className="py-2 px-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 text-sm font-medium rounded-xl transition-colors"
           >
             Cancelar
           </button>
@@ -158,10 +161,10 @@ export default function CategoryRow({
           />
         </div>
         <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-800 truncate">
+          <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
             {name}
           </p>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-400 dark:text-slate-500">
             {transactionCount === 0
               ? "Sin uso"
               : `${transactionCount} transacción${transactionCount === 1 ? "" : "es"}`}
@@ -173,7 +176,7 @@ export default function CategoryRow({
           type="button"
           onClick={() => setConfirmChangeTypeOpen(true)}
           title={`Mover a categorías de ${otherTypeLabel}`}
-          className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+          className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-blue-50 hover:text-blue-600 transition-colors"
           aria-label={`Mover a categorías de ${otherTypeLabel}`}
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -183,7 +186,7 @@ export default function CategoryRow({
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+          className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
           aria-label="Editar categoría"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -199,7 +202,7 @@ export default function CategoryRow({
               ? "No se puede eliminar: tiene transacciones asociadas"
               : "Eliminar categoría"
           }
-          className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400 disabled:cursor-not-allowed"
+          className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-red-50 hover:text-red-500 transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400 disabled:cursor-not-allowed"
           aria-label="Eliminar categoría"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -209,10 +212,10 @@ export default function CategoryRow({
       </div>
       </div>
       {deleteMessage && (
-        <p className="text-xs text-red-600 mt-2">{deleteMessage}</p>
+        <p className="text-xs text-red-600 dark:text-red-400 mt-2">{deleteMessage}</p>
       )}
       {changeTypeMessage && (
-        <p className="text-xs text-red-600 mt-2">{changeTypeMessage}</p>
+        <p className="text-xs text-red-600 dark:text-red-400 mt-2">{changeTypeMessage}</p>
       )}
 
       <ConfirmDialog

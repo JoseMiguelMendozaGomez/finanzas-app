@@ -25,8 +25,8 @@ export interface CardProps {
 // ─── Tokens de estilo ─────────────────────────────────────────────────────────
 
 const variantClasses: Record<CardVariant, string> = {
-  default: "bg-white border border-slate-100 shadow-sm",
-  flat:    "bg-white border border-slate-100",
+  default: "bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-800 shadow-sm",
+  flat:    "bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-800",
   dark:    "bg-white/5 backdrop-blur-sm border border-white/10 shadow-2xl",
   colored: "border shadow-sm",
 };
@@ -39,11 +39,11 @@ const paddingClasses: Record<CardPadding, string> = {
 };
 
 const colorClasses: Record<CardColor, string> = {
-  blue:    "bg-blue-50   border-blue-100",
-  emerald: "bg-emerald-50 border-emerald-100",
-  red:     "bg-red-50    border-red-100",
-  violet:  "bg-violet-50  border-violet-100",
-  amber:   "bg-amber-50   border-amber-100",
+  blue:    "bg-blue-50 dark:bg-blue-500/10 border-blue-100 dark:border-blue-500/20",
+  emerald: "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-100 dark:border-emerald-500/20",
+  red:     "bg-red-50 dark:bg-red-500/10 border-red-100 dark:border-red-500/20",
+  violet:  "bg-violet-50 dark:bg-violet-500/10 border-violet-100 dark:border-violet-500/20",
+  amber:   "bg-amber-50 dark:bg-amber-500/10 border-amber-100 dark:border-amber-500/20",
 };
 
 // ─── Componente ───────────────────────────────────────────────────────────────

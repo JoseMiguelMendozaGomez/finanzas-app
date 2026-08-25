@@ -3,7 +3,6 @@ import { auth } from "@/lib/auth/config";
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
-  "/home",
   "/resumen",
   "/categorias",
   "/metas",

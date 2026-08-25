@@ -75,8 +75,8 @@ export default function PageHeader({
                 <span
                   className={`text-xs font-medium ${
                     i === breadcrumb.length - 1
-                      ? "text-slate-500"
-                      : "text-slate-400"
+                      ? "text-slate-500 dark:text-slate-400"
+                      : "text-slate-400 dark:text-slate-500"
                   }`}
                 >
                   {crumb}
@@ -88,14 +88,14 @@ export default function PageHeader({
 
         {/* Eyebrow */}
         {eyebrow && (
-          <p className="text-blue-600 text-xs font-semibold tracking-widest uppercase mb-1">
+          <p className="text-blue-600 dark:text-blue-400 text-xs font-semibold tracking-widest uppercase mb-1">
             {eyebrow}
           </p>
         )}
 
         {/* Título + badge */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight truncate">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 tracking-tight truncate">
             {title}
           </h1>
           {badge && (
@@ -112,7 +112,7 @@ export default function PageHeader({
 
         {/* Descripción */}
         {description && (
-          <p className="mt-1.5 text-sm text-slate-500 leading-relaxed max-w-2xl">
+          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-2xl">
             {description}
           </p>
         )}

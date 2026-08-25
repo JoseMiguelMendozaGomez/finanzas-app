@@ -44,6 +44,7 @@ export default function DashboardHome({
   const [view, setView] = useState<"overview" | "income" | "expense">(
     "overview"
   );
+  const balance = incomeTotal - expenseTotal;
   // Se calcula en el cliente (después del montaje) en vez de en el render
   // inicial para evitar un mismatch de hidratación si la hora del servidor
   // no coincide con la zona horaria local del usuario — la hora local solo
@@ -90,9 +91,46 @@ export default function DashboardHome({
         description="Resumen general de tu situación financiera personal."
       />
 
+      {/* Balance neto */}
+      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5">
+            Balance neto
+          </p>
+          <p
+            className={`text-3xl sm:text-4xl font-bold tabular-nums ${
+              balance > 0
+                ? "text-emerald-600 dark:text-emerald-400"
+                : balance < 0
+                  ? "text-red-600 dark:text-red-400"
+                  : "text-slate-700 dark:text-slate-300"
+            }`}
+          >
+            {balance < 0 ? "-" : ""}${Math.abs(balance).toFixed(2)}
+          </p>
+          <p className="text-xs text-slate-400 dark:text-slate-500 mt-1.5">
+            Ingresos menos gastos, hasta hoy.
+          </p>
+        </div>
+        <div className="flex items-center gap-6">
+          <div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Ingresos</p>
+            <p className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
+              ${incomeTotal.toFixed(2)}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Gastos</p>
+            <p className="text-lg font-semibold text-red-600 dark:text-red-400 tabular-nums">
+              ${expenseTotal.toFixed(2)}
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Tarjetas de resumen */}
       <div>
-        <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-widest mb-4">
+        <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-4">
           Resumen financiero
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
@@ -225,15 +263,15 @@ export default function DashboardHome({
       </div>
 
       {/* Próximas funcionalidades */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8">
-        <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-widest mb-5">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8">
+        <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-5">
           Próximas funcionalidades
         </h2>
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {roadmap.map((item) => (
             <li key={item} className="flex items-center gap-3">
-              <div className="w-5 h-5 rounded-full border-2 border-slate-200 bg-slate-50 shrink-0" />
-              <span className="text-sm text-slate-600">{item}</span>
+              <div className="w-5 h-5 rounded-full border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 shrink-0" />
+              <span className="text-sm text-slate-600 dark:text-slate-400">{item}</span>
             </li>
           ))}
         </ul>

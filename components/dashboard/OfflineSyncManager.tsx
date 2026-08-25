@@ -105,7 +105,7 @@ export default function OfflineSyncManager() {
     >
       <span
         className={`w-2 h-2 rounded-full shrink-0 ${
-          !isOnline ? "bg-amber-400" : "bg-white animate-pulse"
+          !isOnline ? "bg-amber-400" : "bg-white dark:bg-slate-800 animate-pulse"
         }`}
       />
       {!isOnline

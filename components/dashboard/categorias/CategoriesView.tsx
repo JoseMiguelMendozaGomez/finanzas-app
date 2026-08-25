@@ -24,16 +24,16 @@ function CategorySection({
   const [addingNew, setAddingNew] = useState(false);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8">
+    <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-widest">
+        <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
           {title}
         </h2>
         {!addingNew && (
           <button
             type="button"
             onClick={() => setAddingNew(true)}
-            className="text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors"
+            className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors"
           >
             + Nueva categoría de {type === "INCOME" ? "ingreso" : "gasto"}
           </button>
@@ -47,11 +47,11 @@ function CategorySection({
       )}
 
       {categories.length === 0 ? (
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-slate-400 dark:text-slate-500">
           Todavía no tienes categorías de {title.toLowerCase()}.
         </p>
       ) : (
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-slate-100 dark:divide-slate-800">
           {categories.map((cat) => (
             <CategoryRow
               key={cat.id}

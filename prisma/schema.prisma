@@ -27,6 +27,11 @@ enum RecurrenceFrequency {
   ANNUAL
 }
 
+enum ReminderNotifyOffset {
+  DAY_BEFORE
+  SAME_DAY_MORNING
+}
+
 model User {
   id                  String    @id @default(cuid())
   name                String?
@@ -130,8 +135,9 @@ model Transaction {
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
 
-  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category  Category   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  reminders Reminder[]
 
   @@index([userId, date])
   @@index([categoryId])
@@ -147,22 +153,37 @@ model Goal {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reminders Reminder[]
 
   @@index([userId])
 }
 
 model Reminder {
-  id          String         @id @default(cuid())
-  title       String
-  description String?
-  dueDate     DateTime
-  status      ReminderStatus @default(PENDING)
-  userId      String
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  id                  String                @id @default(cuid())
+  title               String
+  description         String?
+  dueDate             DateTime
+  status              ReminderStatus        @default(PENDING)
+  isRecurring         Boolean               @default(false)
+  recurrenceFrequency RecurrenceFrequency?
+  userId              String
+  /// Si viene de la fecha límite de una meta de ahorro (ver goals/actions.ts).
+  goalId              String?
+  /// Si viene de la opción "recordarme" al registrar un gasto (ver transactions/actions.ts).
+  transactionId       String?
+  /// Cuándo enviar el correo de aviso — null = sin notificación por correo.
+  notifyOffset        ReminderNotifyOffset?
+  /// Fecha del último correo de aviso enviado (evita reenvíos el mismo día).
+  notifiedAt          DateTime?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal        Goal?        @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  transaction Transaction? @relation(fields: [transactionId], references: [id], onDelete: Cascade)
 
   @@index([userId, dueDate])
+  @@index([goalId])
+  @@index([transactionId])
 }
