@@ -16,6 +16,9 @@ interface FormFieldProps {
   labelSuffix?: React.ReactNode;
   /** Mensaje de error — activa estilos de error */
   error?: string;
+  /** Convierte el campo en controlado por React (ver lib/hooks/useFormFields) */
+  value?: string;
+  onChange?: React.ChangeEventHandler<HTMLInputElement>;
 }
 
 export default function FormField({
@@ -26,6 +29,8 @@ export default function FormField({
   autoComplete,
   labelSuffix,
   error,
+  value,
+  onChange,
 }: FormFieldProps) {
   return (
     <Input
@@ -36,6 +41,8 @@ export default function FormField({
       autoComplete={autoComplete}
       labelSuffix={labelSuffix}
       error={error}
+      value={value}
+      onChange={onChange}
       theme="light"
     />
   );

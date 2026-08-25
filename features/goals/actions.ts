@@ -40,7 +40,7 @@ export async function createGoalAction(
     return { errors: parsed.error.flatten().fieldErrors };
   }
 
-  await prisma.goal.create({
+  const goal = await prisma.goal.create({
     data: {
       userId,
       name: parsed.data.name,
@@ -49,8 +49,20 @@ export async function createGoalAction(
     },
   });
 
+  if (goal.deadline) {
+    await prisma.reminder.create({
+      data: {
+        userId,
+        goalId: goal.id,
+        title: `Meta: ${goal.name}`,
+        dueDate: goal.deadline,
+      },
+    });
+  }
+
   revalidatePath("/metas");
   revalidatePath("/dashboard");
+  revalidatePath("/recordatorios");
   return { success: true };
 }
 
@@ -74,21 +86,55 @@ export async function updateGoalAction(
     return { errors: parsed.error.flatten().fieldErrors };
   }
 
-  const result = await prisma.goal.updateMany({
+  const existingGoal = await prisma.goal.findFirst({
     where: { id: parsed.data.id, userId },
+  });
+  if (!existingGoal) {
+    return { message: "No se pudo actualizar esta meta." };
+  }
+
+  const newDeadline = parsed.data.deadline
+    ? new Date(parsed.data.deadline)
+    : null;
+
+  await prisma.goal.update({
+    where: { id: existingGoal.id },
     data: {
       name: parsed.data.name,
       targetAmount: parsed.data.targetAmount,
-      deadline: parsed.data.deadline ? new Date(parsed.data.deadline) : null,
+      deadline: newDeadline,
     },
   });
 
-  if (result.count === 0) {
-    return { message: "No se pudo actualizar esta meta." };
+  // Mantiene sincronizado el recordatorio automático de la fecha límite —
+  // ver createGoalAction.
+  const linkedReminder = await prisma.reminder.findFirst({
+    where: { goalId: existingGoal.id, userId },
+  });
+
+  if (newDeadline) {
+    if (linkedReminder) {
+      await prisma.reminder.update({
+        where: { id: linkedReminder.id },
+        data: { title: `Meta: ${parsed.data.name}`, dueDate: newDeadline },
+      });
+    } else {
+      await prisma.reminder.create({
+        data: {
+          userId,
+          goalId: existingGoal.id,
+          title: `Meta: ${parsed.data.name}`,
+          dueDate: newDeadline,
+        },
+      });
+    }
+  } else if (linkedReminder) {
+    await prisma.reminder.delete({ where: { id: linkedReminder.id } });
   }
 
   revalidatePath("/metas");
   revalidatePath("/dashboard");
+  revalidatePath("/recordatorios");
   return { success: true };
 }
 

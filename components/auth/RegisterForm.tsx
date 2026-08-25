@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import FormField from "@/components/ui/FormField";
 import { registerAction, type ActionState } from "@/features/auth/actions";
+import { useFormFields } from "@/lib/hooks/useFormFields";
 
 const initialState: ActionState = {};
 
@@ -12,6 +13,12 @@ export default function RegisterForm() {
     registerAction,
     initialState
   );
+  const [values, handleChange] = useFormFields({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
 
   return (
     <>
@@ -22,6 +29,8 @@ export default function RegisterForm() {
           type="text"
           placeholder="Tu nombre"
           autoComplete="name"
+          value={values.name}
+          onChange={handleChange}
           error={state.errors?.name?.[0]}
         />
 
@@ -31,6 +40,8 @@ export default function RegisterForm() {
           type="email"
           placeholder="tu@correo.com"
           autoComplete="email"
+          value={values.email}
+          onChange={handleChange}
           error={state.errors?.email?.[0]}
         />
 
@@ -40,6 +51,8 @@ export default function RegisterForm() {
           type="password"
           placeholder="Mínimo 8 caracteres, con letra y número"
           autoComplete="new-password"
+          value={values.password}
+          onChange={handleChange}
           error={state.errors?.password?.[0]}
         />
 
@@ -49,11 +62,13 @@ export default function RegisterForm() {
           type="password"
           placeholder="Repite tu contraseña"
           autoComplete="new-password"
+          value={values.confirmPassword}
+          onChange={handleChange}
           error={state.errors?.confirmPassword?.[0]}
         />
 
         {state.message && (
-          <p className="text-sm text-red-600" role="alert">
+          <p className="text-sm text-red-600 dark:text-red-400" role="alert">
             {state.message}
           </p>
         )}
@@ -68,12 +83,12 @@ export default function RegisterForm() {
       </form>
 
       {/* Footer del card */}
-      <div className="mt-6 pt-6 border-t border-slate-200 text-center">
-        <p className="text-slate-400 text-sm">
+      <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-700 text-center">
+        <p className="text-slate-400 dark:text-slate-500 text-sm">
           ¿Ya tienes una cuenta?{" "}
           <Link
             href="/login"
-            className="text-blue-600 hover:text-blue-700 font-medium transition-colors duration-200"
+            className="text-blue-600 dark:text-blue-400 hover:text-blue-700 font-medium transition-colors duration-200"
           >
             Ya tengo una cuenta
           </Link>

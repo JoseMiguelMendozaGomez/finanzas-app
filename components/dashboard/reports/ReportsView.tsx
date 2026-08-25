@@ -74,24 +74,24 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
       />
 
       {/* Selector de mes */}
-      <div className="flex items-center justify-center gap-4 bg-white rounded-2xl border border-slate-100 shadow-sm px-4 py-3">
+      <div className="flex items-center justify-center gap-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm px-4 py-3">
         <button
           type="button"
           onClick={() => goToMonth(-1)}
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 transition-colors"
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
           aria-label="Mes anterior"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
         </button>
-        <p className="text-sm font-semibold text-slate-700 min-w-[9rem] text-center">
+        <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 min-w-[9rem] text-center">
           {MONTH_NAMES[month]} {year}
         </p>
         <button
           type="button"
           onClick={() => goToMonth(1)}
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 transition-colors"
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
           aria-label="Mes siguiente"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -102,29 +102,29 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
 
       {/* Resumen del mes */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-5">
+          <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
             Ingresos
           </p>
-          <p className="text-2xl font-bold text-emerald-600">
+          <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
             ${summary.income.toFixed(2)}
           </p>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-5">
+          <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
             Gastos
           </p>
-          <p className="text-2xl font-bold text-red-600">
+          <p className="text-2xl font-bold text-red-600 dark:text-red-400">
             ${summary.expense.toFixed(2)}
           </p>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-5">
+          <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
             Balance
           </p>
           <p
             className={`text-2xl font-bold ${
-              summary.balance >= 0 ? "text-slate-900" : "text-red-600"
+              summary.balance >= 0 ? "text-slate-900 dark:text-slate-50" : "text-red-600 dark:text-red-400"
             }`}
           >
             ${summary.balance.toFixed(2)}
@@ -133,19 +133,19 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
       </div>
 
       {/* Desglose por categoría */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8">
         <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
-          <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-widest">
+          <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
             Desglose por categoría
           </h2>
-          <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-1">
+          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-700 rounded-lg p-1">
             <button
               type="button"
               onClick={() => setBreakdownType("EXPENSE")}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
                 breakdownType === "EXPENSE"
-                  ? "bg-white text-red-600 shadow-sm"
-                  : "text-slate-500"
+                  ? "bg-white dark:bg-slate-800 text-red-600 dark:text-red-400 shadow-sm"
+                  : "text-slate-500 dark:text-slate-400"
               }`}
             >
               Gastos
@@ -155,8 +155,8 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
               onClick={() => setBreakdownType("INCOME")}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
                 breakdownType === "INCOME"
-                  ? "bg-white text-emerald-600 shadow-sm"
-                  : "text-slate-500"
+                  ? "bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm"
+                  : "text-slate-500 dark:text-slate-400"
               }`}
             >
               Ingresos
@@ -165,7 +165,7 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
         </div>
 
         {breakdown.length === 0 ? (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             No hay {breakdownType === "EXPENSE" ? "gastos" : "ingresos"}{" "}
             registrados en {MONTH_NAMES[month]} {year}.
           </p>
@@ -212,14 +212,14 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-medium text-slate-700 truncate">
+                        <span className="text-sm font-medium text-slate-700 dark:text-slate-300 truncate">
                           {c.name}
                         </span>
-                        <span className="text-sm font-semibold text-slate-900 shrink-0">
+                        <span className="text-sm font-semibold text-slate-900 dark:text-slate-50 shrink-0">
                           ${c.total.toFixed(2)}
                         </span>
                       </div>
-                      <div className="h-1.5 rounded-full bg-slate-100 mt-1 overflow-hidden">
+                      <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-700 mt-1 overflow-hidden">
                         <div
                           className="h-full rounded-full"
                           style={{ width: `${pct}%`, backgroundColor: color }}
@@ -235,8 +235,8 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
       </div>
 
       {/* Tendencia mensual */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8">
-        <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-widest mb-5">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8">
+        <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-5">
           Tendencia — últimos 6 meses
         </h2>
         <div className="h-72">

@@ -42,7 +42,7 @@ export default function ProfileView({
         description="Tu cuenta y cómo queres que te llamemos."
       />
 
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8 space-y-6">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8 space-y-6">
         <div className="flex items-center gap-4 flex-wrap">
           <AvatarUploader
             userId={userId}
@@ -51,10 +51,10 @@ export default function ProfileView({
             avatarUpdatedAt={avatarUpdatedAt}
           />
           <div className="min-w-0">
-            <p className="text-base font-semibold text-slate-900 truncate">
+            <p className="text-base font-semibold text-slate-900 dark:text-slate-50 truncate">
               {savedName || "Sin nombre"}
             </p>
-            <p className="text-sm text-slate-500 truncate">{email}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400 truncate">{email}</p>
           </div>
         </div>
 
@@ -76,12 +76,12 @@ export default function ProfileView({
             error={state.errors?.name?.[0]}
           />
           {state.message && (
-            <p className="text-sm text-red-600" role="alert">
+            <p className="text-sm text-red-600 dark:text-red-400" role="alert">
               {state.message}
             </p>
           )}
           {state.success && (
-            <p className="text-sm text-emerald-600">Guardado.</p>
+            <p className="text-sm text-emerald-600 dark:text-emerald-400">Guardado.</p>
           )}
           <button
             type="submit"
@@ -92,8 +92,8 @@ export default function ProfileView({
           </button>
         </form>
 
-        <div className="pt-4 border-t border-slate-100">
-          <p className="text-xs text-slate-400">
+        <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+          <p className="text-xs text-slate-400 dark:text-slate-500">
             Miembro desde{" "}
             {memberSince.toLocaleDateString("es-PA", {
               day: "2-digit",

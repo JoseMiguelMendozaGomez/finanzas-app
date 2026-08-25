@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma/client";
 import { getDefaultCategories } from "./default-categories";
-import { isHiddenRecurrenceTemplate } from "./recurrence";
+import { isHiddenRecurrenceTemplate, getAllTimeTotal } from "./recurrence";
 
 type TxType = "INCOME" | "EXPENSE";
 
@@ -21,7 +21,10 @@ export async function getCategories(userId: string, type: TxType) {
 export async function getTransactionsByType(userId: string, type: TxType) {
   const transactions = await prisma.transaction.findMany({
     where: { userId, type },
-    include: { category: true },
+    include: {
+      category: true,
+      reminders: { select: { notifyOffset: true } },
+    },
     orderBy: { date: "desc" },
   });
 
@@ -31,17 +34,24 @@ export async function getTransactionsByType(userId: string, type: TxType) {
     .map((t) => ({
       ...t,
       amount: t.amount.toNumber(),
+      notifyOffset: t.reminders[0]?.notifyOffset ?? null,
     }));
 }
 
+/**
+ * Total acumulado hasta hoy — incluye las ocurrencias ya pasadas de
+ * transacciones recurrentes, no solo su fila real (ver getAllTimeTotal).
+ */
 export async function getTransactionTotal(userId: string, type: TxType) {
   const transactions = await prisma.transaction.findMany({
     where: { userId, type },
-    select: { amount: true, isRecurring: true, date: true, excludedDates: true },
+    include: { category: true },
   });
-  return transactions
-    .filter((t) => !isHiddenRecurrenceTemplate(t))
-    .reduce((sum, t) => sum + t.amount.toNumber(), 0);
+  const withNumberAmount = transactions.map((t) => ({
+    ...t,
+    amount: t.amount.toNumber(),
+  }));
+  return getAllTimeTotal(withNumberAmount, type);
 }
 
 /** Todas las transacciones (ingresos + gastos) — para el calendario de Resumen. */

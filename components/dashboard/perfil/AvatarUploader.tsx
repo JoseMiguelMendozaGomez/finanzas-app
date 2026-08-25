@@ -113,7 +113,7 @@ export default function AvatarUploader({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={isPending}
-            className="text-xs text-blue-600 hover:text-blue-700 font-medium disabled:opacity-60"
+            className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 font-medium disabled:opacity-60"
           >
             {isPending ? "Subiendo..." : "Cambiar foto"}
           </button>
@@ -122,14 +122,14 @@ export default function AvatarUploader({
               type="button"
               onClick={handleRemove}
               disabled={removing}
-              className="text-xs text-slate-400 hover:text-red-500 disabled:opacity-60"
+              className="text-xs text-slate-400 dark:text-slate-500 hover:text-red-500 disabled:opacity-60"
             >
               {removing ? "Quitando..." : "Quitar"}
             </button>
           )}
         </div>
         {state.message && (
-          <p className="text-xs text-red-600 mt-1" role="alert">
+          <p className="text-xs text-red-600 dark:text-red-400 mt-1" role="alert">
             {state.message}
           </p>
         )}

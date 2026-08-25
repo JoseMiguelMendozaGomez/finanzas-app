@@ -28,7 +28,7 @@ const benefits: Benefit[] = [
     title: "Control total",
     description:
       "Registra ingresos y gastos fácilmente. Visualiza tu situación financiera en tiempo real con reportes claros y detallados.",
-    color: "bg-blue-50 text-blue-600",
+    color: "bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400",
   },
   {
     icon: (
@@ -50,7 +50,7 @@ const benefits: Benefit[] = [
     title: "Metas de ahorro",
     description:
       "Da seguimiento a tus objetivos financieros. Define metas, rastrea tu progreso y celebra cada logro en el camino.",
-    color: "bg-emerald-50 text-emerald-600",
+    color: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
   },
   {
     icon: (
@@ -72,23 +72,23 @@ const benefits: Benefit[] = [
     title: "Recordatorios inteligentes",
     description:
       "No olvides pagos importantes. Programa alertas y mantente al día con todas tus obligaciones financieras.",
-    color: "bg-violet-50 text-violet-600",
+    color: "bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-400",
   },
 ];
 
 export default function Benefits() {
   return (
-    <section className="py-24 px-6 bg-slate-50">
+    <section className="py-24 px-6 bg-slate-50 dark:bg-slate-800/60">
       <div className="max-w-6xl mx-auto">
         {/* Header de sección */}
         <div className="text-center mb-16">
-          <span className="text-blue-600 font-semibold text-sm tracking-widest uppercase">
+          <span className="text-blue-600 dark:text-blue-400 font-semibold text-sm tracking-widest uppercase">
             Beneficios
           </span>
-          <h2 className="mt-3 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+          <h2 className="mt-3 text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
             Todo lo que necesitas en un solo lugar
           </h2>
-          <p className="mt-4 text-slate-500 text-lg max-w-xl mx-auto">
+          <p className="mt-4 text-slate-500 dark:text-slate-400 text-lg max-w-xl mx-auto">
             Herramientas simples y poderosas para tomar el control de tu
             economía personal.
           </p>
@@ -106,10 +106,10 @@ export default function Benefits() {
               </div>
 
               {/* Texto */}
-              <h3 className="text-xl font-bold text-slate-900 mb-3">
+              <h3 className="text-xl font-bold text-slate-900 dark:text-slate-50 mb-3">
                 {benefit.title}
               </h3>
-              <p className="text-slate-500 leading-relaxed">
+              <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
                 {benefit.description}
               </p>
             </Card>

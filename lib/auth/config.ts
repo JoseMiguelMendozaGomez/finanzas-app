@@ -75,17 +75,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   callbacks: {
     async jwt({ token, user }) {
+      // "exp" solo se calcula al iniciar sesión (cuando "user" viene de
+      // authorize()), no en cada request — si no, una sesión "de 1 día"
+      // nunca vencería mientras el usuario siga activo, porque cada
+      // request la extendería otras 24h desde ese momento.
       if (user) {
         token.id = user.id;
-        if ("rememberMe" in user) {
-          token.rememberMe = Boolean(user.rememberMe);
-        }
-      }
+        const rememberMe = "rememberMe" in user && Boolean(user.rememberMe);
+        token.rememberMe = rememberMe;
 
-      const maxAgeSeconds = token.rememberMe
-        ? REMEMBER_ME_SESSION_SECONDS
-        : SHORT_SESSION_SECONDS;
-      token.exp = Math.floor(Date.now() / 1000) + maxAgeSeconds;
+        const maxAgeSeconds = rememberMe
+          ? REMEMBER_ME_SESSION_SECONDS
+          : SHORT_SESSION_SECONDS;
+        token.exp = Math.floor(Date.now() / 1000) + maxAgeSeconds;
+      }
 
       return token;
     },

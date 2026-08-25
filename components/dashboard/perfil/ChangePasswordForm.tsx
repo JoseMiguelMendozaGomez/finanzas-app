@@ -6,6 +6,7 @@ import {
   changePasswordAction,
   type ActionState,
 } from "@/features/profile/actions";
+import { useFormFields } from "@/lib/hooks/useFormFields";
 
 const initialState: ActionState = {};
 
@@ -15,8 +16,13 @@ export default function ChangePasswordForm() {
     initialState
   );
   // Limpia los campos después de un cambio exitoso — se fuerza un remount
-  // del <form> cambiando su key, ya que son inputs no controlados.
+  // del <form> cambiando su key, lo que también reinicia useFormFields.
   const [formKey, setFormKey] = useState(0);
+  const [values, handleChange] = useFormFields({
+    currentPassword: "",
+    newPassword: "",
+    confirmNewPassword: "",
+  });
 
   const [handledState, setHandledState] = useState(state);
   if (state !== handledState) {
@@ -25,12 +31,12 @@ export default function ChangePasswordForm() {
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8 space-y-4">
+    <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8 space-y-4">
       <div>
-        <h2 className="text-sm font-semibold text-slate-800">
+        <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
           Cambiar contraseña
         </h2>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           Necesitás tu contraseña actual para poner una nueva.
         </p>
       </div>
@@ -41,6 +47,8 @@ export default function ChangePasswordForm() {
           label="Contraseña actual"
           type="password"
           autoComplete="current-password"
+          value={values.currentPassword}
+          onChange={handleChange}
           error={state.errors?.currentPassword?.[0]}
         />
         <Input
@@ -50,6 +58,8 @@ export default function ChangePasswordForm() {
           type="password"
           autoComplete="new-password"
           placeholder="Mínimo 8 caracteres, con letra y número"
+          value={values.newPassword}
+          onChange={handleChange}
           error={state.errors?.newPassword?.[0]}
         />
         <Input
@@ -58,15 +68,17 @@ export default function ChangePasswordForm() {
           label="Confirmar nueva contraseña"
           type="password"
           autoComplete="new-password"
+          value={values.confirmNewPassword}
+          onChange={handleChange}
           error={state.errors?.confirmNewPassword?.[0]}
         />
         {state.message && (
-          <p className="text-sm text-red-600" role="alert">
+          <p className="text-sm text-red-600 dark:text-red-400" role="alert">
             {state.message}
           </p>
         )}
         {state.success && (
-          <p className="text-sm text-emerald-600">Contraseña actualizada.</p>
+          <p className="text-sm text-emerald-600 dark:text-emerald-400">Contraseña actualizada.</p>
         )}
         <button
           type="submit"

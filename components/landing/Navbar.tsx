@@ -27,7 +27,7 @@ export default function Navbar() {
               />
             </svg>
           </div>
-          <span className="hidden sm:inline text-slate-900 font-bold text-lg tracking-tight truncate">
+          <span className="hidden sm:inline text-slate-900 dark:text-slate-50 font-bold text-lg tracking-tight truncate">
             Inverza
           </span>
         </Link>

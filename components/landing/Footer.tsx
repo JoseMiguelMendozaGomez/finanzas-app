@@ -2,7 +2,7 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-slate-900 text-slate-400 py-10 px-6">
+    <footer className="bg-slate-900 text-slate-400 dark:text-slate-500 py-10 px-6">
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Logo / Nombre */}
         <div className="flex items-center gap-2">

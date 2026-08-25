@@ -18,6 +18,7 @@ export { default as FormField }  from "./FormField";
 export { default as Input }      from "./Input";
 export { default as PageHeader } from "./PageHeader";
 export { default as UserAvatarImage } from "./UserAvatarImage";
+export { default as ThemeToggle } from "./ThemeToggle";
 
 // Re-export de tipos para uso externo
 export type { BadgeColor, BadgeSize, BadgeVariant }      from "./Badge";

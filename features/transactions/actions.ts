@@ -47,6 +47,8 @@ export async function createTransactionAction(
     newCategoryIcon: formData.get("newCategoryIcon") || undefined,
     isRecurring: formData.get("isRecurring") === "on",
     recurrenceFrequency: formData.get("recurrenceFrequency") || undefined,
+    notifyReminder: formData.get("notifyReminder") === "on",
+    notifyOffset: formData.get("notifyOffset") || undefined,
   });
 
   if (!parsed.success) {
@@ -76,7 +78,7 @@ export async function createTransactionAction(
     return { errors: { categoryId: ["Selecciona o crea una categoría"] } };
   }
 
-  await prisma.transaction.create({
+  const transaction = await prisma.transaction.create({
     data: {
       type,
       amount: data.amount,
@@ -89,7 +91,23 @@ export async function createTransactionAction(
       userId,
       categoryId,
     },
+    include: { category: true },
   });
+
+  if (type === "EXPENSE" && data.notifyReminder && data.notifyOffset) {
+    await prisma.reminder.create({
+      data: {
+        userId,
+        transactionId: transaction.id,
+        title: `Gasto: ${transaction.category.name}`,
+        dueDate: transaction.date,
+        isRecurring: transaction.isRecurring,
+        recurrenceFrequency: transaction.recurrenceFrequency,
+        notifyOffset: data.notifyOffset,
+      },
+    });
+    revalidatePath("/recordatorios");
+  }
 
   revalidatePath("/dashboard");
   revalidatePath("/resumen");
@@ -114,6 +132,8 @@ export async function updateTransactionAction(
     categoryId: formData.get("categoryId"),
     isRecurring: formData.get("isRecurring") === "on",
     recurrenceFrequency: formData.get("recurrenceFrequency") || undefined,
+    notifyReminder: formData.get("notifyReminder") === "on",
+    notifyOffset: formData.get("notifyOffset") || undefined,
   });
 
   if (!parsed.success) {
@@ -122,11 +142,21 @@ export async function updateTransactionAction(
 
   const data = parsed.data;
 
-  const result = await prisma.transaction.updateMany({
+  const existing = await prisma.transaction.findFirst({
     where: { id: data.id, userId },
+    include: { category: true },
+  });
+  if (!existing) {
+    return { message: "No se pudo actualizar esta transacción." };
+  }
+
+  const newDate = new Date(data.date);
+
+  await prisma.transaction.update({
+    where: { id: existing.id },
     data: {
       amount: data.amount,
-      date: new Date(data.date),
+      date: newDate,
       description: data.description || null,
       categoryId: data.categoryId,
       isRecurring: data.isRecurring,
@@ -136,8 +166,50 @@ export async function updateTransactionAction(
     },
   });
 
-  if (result.count === 0) {
-    return { message: "No se pudo actualizar esta transacción." };
+  // Mantiene sincronizado el recordatorio de "avisarme" — ver createTransactionAction.
+  if (existing.type === "EXPENSE") {
+    const linkedReminder = await prisma.reminder.findFirst({
+      where: { transactionId: existing.id, userId },
+    });
+
+    if (data.notifyReminder && data.notifyOffset) {
+      const category =
+        data.categoryId === existing.categoryId
+          ? existing.category
+          : await prisma.category.findUnique({ where: { id: data.categoryId } });
+
+      if (linkedReminder) {
+        await prisma.reminder.update({
+          where: { id: linkedReminder.id },
+          data: {
+            title: `Gasto: ${category?.name ?? existing.category.name}`,
+            dueDate: newDate,
+            isRecurring: data.isRecurring,
+            recurrenceFrequency: data.isRecurring
+              ? data.recurrenceFrequency
+              : null,
+            notifyOffset: data.notifyOffset,
+          },
+        });
+      } else {
+        await prisma.reminder.create({
+          data: {
+            userId,
+            transactionId: existing.id,
+            title: `Gasto: ${category?.name ?? existing.category.name}`,
+            dueDate: newDate,
+            isRecurring: data.isRecurring,
+            recurrenceFrequency: data.isRecurring
+              ? data.recurrenceFrequency
+              : null,
+            notifyOffset: data.notifyOffset,
+          },
+        });
+      }
+    } else if (linkedReminder) {
+      await prisma.reminder.delete({ where: { id: linkedReminder.id } });
+    }
+    revalidatePath("/recordatorios");
   }
 
   revalidatePath("/dashboard");

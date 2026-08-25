@@ -1,5 +1,6 @@
 import Link from "next/link";
 import UserAvatarImage from "@/components/ui/UserAvatarImage";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 import type { DashboardUser } from "@/components/dashboard/types";
 
 interface DashboardTopbarProps {
@@ -12,11 +13,11 @@ export default function DashboardTopbar({
   user,
 }: DashboardTopbarProps) {
   return (
-    <header className="h-14 bg-white border-b border-slate-100 flex items-center px-4 sm:px-6 gap-3 sticky top-0 z-20">
+    <header className="h-14 bg-white dark:bg-slate-800 border-b border-slate-100 dark:border-slate-800 flex items-center px-4 sm:px-6 gap-3 sticky top-0 z-20">
       {/* Botón hamburguesa — solo mobile */}
       <button
         onClick={onMenuClick}
-        className="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors shrink-0"
+        className="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors shrink-0"
         aria-label="Abrir menú de navegación"
       >
         <svg
@@ -36,17 +37,19 @@ export default function DashboardTopbar({
       </button>
 
       {/* Separador visual mobile */}
-      <div className="lg:hidden w-px h-5 bg-slate-200 shrink-0" />
+      <div className="lg:hidden w-px h-5 bg-slate-200 dark:bg-slate-700 shrink-0" />
 
       {/* Breadcrumb / espacio flexible */}
       <div className="flex-1 min-w-0" />
 
       {/* Acciones del header */}
       <div className="flex items-center gap-2">
+        <ThemeToggle />
+
         {/* Recordatorios */}
         <Link
           href="/recordatorios"
-          className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+          className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
           aria-label="Ver recordatorios"
         >
           <svg
@@ -66,12 +69,12 @@ export default function DashboardTopbar({
         </Link>
 
         {/* Divider */}
-        <div className="w-px h-5 bg-slate-200" />
+        <div className="w-px h-5 bg-slate-200 dark:bg-slate-700" />
 
         {/* Avatar de usuario → perfil */}
         <Link
           href="/perfil"
-          className="flex items-center gap-2.5 pl-1 rounded-xl hover:bg-slate-50 transition-colors"
+          className="flex items-center gap-2.5 pl-1 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
           aria-label="Ir a tu perfil"
         >
           <UserAvatarImage
@@ -81,7 +84,7 @@ export default function DashboardTopbar({
             avatarUpdatedAt={user?.avatarUpdatedAt}
             size="sm"
           />
-          <span className="text-slate-700 text-sm font-medium hidden sm:block">
+          <span className="text-slate-700 dark:text-slate-300 text-sm font-medium hidden sm:block">
             {user?.name || user?.email || "Usuario"}
           </span>
         </Link>

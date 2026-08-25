@@ -63,17 +63,17 @@ export default function MonthCalendar({
   while (cells.length % 7 !== 0) cells.push(null);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-6">
+    <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-4 sm:p-6">
       {/* Header: mes + navegación */}
       <div className="flex items-center justify-between mb-5">
-        <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+        <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50">
           {MONTH_NAMES[month]} {year}
         </h2>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={onPrevMonth}
-            className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
             aria-label="Mes anterior"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -83,7 +83,7 @@ export default function MonthCalendar({
           <button
             type="button"
             onClick={onNextMonth}
-            className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
             aria-label="Mes siguiente"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -98,7 +98,7 @@ export default function MonthCalendar({
         {WEEKDAY_LABELS.map((label) => (
           <div
             key={label}
-            className="text-center text-xs font-semibold text-slate-400 uppercase tracking-wide py-1"
+            className="text-center text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide py-1"
           >
             {label}
           </div>
@@ -122,27 +122,27 @@ export default function MonthCalendar({
               onClick={() => onSelectDay(day)}
               className={`aspect-square rounded-xl border p-1.5 sm:p-2 flex flex-col items-start justify-start text-left transition-colors ${
                 selected
-                  ? "bg-blue-50 border-blue-300"
+                  ? "bg-blue-50 dark:bg-blue-500/10 border-blue-300 dark:border-blue-500/50"
                   : today
-                    ? "bg-slate-50 border-slate-300"
-                    : "bg-white border-slate-100 hover:bg-slate-50"
+                    ? "bg-slate-50 dark:bg-slate-800/60 border-slate-300 dark:border-slate-600"
+                    : "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-800 hover:bg-slate-50"
               }`}
             >
               <span
                 className={`text-xs sm:text-sm font-semibold ${
-                  today ? "text-blue-700" : "text-slate-700"
+                  today ? "text-blue-700 dark:text-blue-400" : "text-slate-700 dark:text-slate-300"
                 }`}
               >
                 {day}
               </span>
               <div className="mt-auto w-full space-y-0.5">
                 {totals?.income ? (
-                  <p className="text-[9px] sm:text-xs font-medium text-emerald-600 truncate" title={`+$${totals.income.toFixed(2)}`}>
+                  <p className="text-[9px] sm:text-xs font-medium text-emerald-600 dark:text-emerald-400 truncate" title={`+$${totals.income.toFixed(2)}`}>
                     +${totals.income.toFixed(2)}
                   </p>
                 ) : null}
                 {totals?.expense ? (
-                  <p className="text-[9px] sm:text-xs font-medium text-red-600 truncate" title={`-$${totals.expense.toFixed(2)}`}>
+                  <p className="text-[9px] sm:text-xs font-medium text-red-600 dark:text-red-400 truncate" title={`-$${totals.expense.toFixed(2)}`}>
                     -${totals.expense.toFixed(2)}
                   </p>
                 ) : null}
@@ -154,8 +154,8 @@ export default function MonthCalendar({
 
       {/* Detalle del día seleccionado */}
       {selectedDay !== null && (
-        <div className="mt-6 pt-5 border-t border-slate-100">
-          <h3 className="text-sm font-semibold text-slate-700 mb-3">
+        <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
+          <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
             {selectedDay} de {MONTH_NAMES[month]}
           </h3>
           {byDay.get(selectedDay)?.items.length ? (
@@ -168,7 +168,7 @@ export default function MonthCalendar({
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-slate-400 dark:text-slate-500">
               Sin movimientos registrados este día.
             </p>
           )}

@@ -5,6 +5,7 @@ import { PageHeader, Input } from "@/components/ui";
 import { createGoalAction, type ActionState } from "@/features/goals/actions";
 import GoalCard from "./GoalCard";
 import type { getGoals } from "@/features/goals/queries";
+import { useFormFields } from "@/lib/hooks/useFormFields";
 
 interface GoalsViewProps {
   goals: Awaited<ReturnType<typeof getGoals>>;
@@ -18,6 +19,11 @@ export default function GoalsView({ goals }: GoalsViewProps) {
     initialState
   );
   const [creating, setCreating] = useState(false);
+  const [values, handleChange] = useFormFields({
+    name: "",
+    targetAmount: "",
+    deadline: "",
+  });
 
   const [handledState, setHandledState] = useState(state);
   if (state !== handledState) {
@@ -42,13 +48,15 @@ export default function GoalsView({ goals }: GoalsViewProps) {
       />
 
       {creating && (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8">
           <form action={formAction} className="space-y-4">
             <Input
               id="goal-name"
               name="name"
               label="Nombre de la meta"
               placeholder="Ej: Fondo de emergencia"
+              value={values.name}
+              onChange={handleChange}
               error={state.errors?.name?.[0]}
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -60,6 +68,8 @@ export default function GoalsView({ goals }: GoalsViewProps) {
                 inputMode="decimal"
                 pattern="^[0-9]+([.,][0-9]{1,2})?$"
                 placeholder="0.00"
+                value={values.targetAmount}
+                onChange={handleChange}
                 error={state.errors?.targetAmount?.[0]}
               />
               <Input
@@ -67,10 +77,12 @@ export default function GoalsView({ goals }: GoalsViewProps) {
                 name="deadline"
                 label="Fecha límite (opcional)"
                 type="date"
+                value={values.deadline}
+                onChange={handleChange}
               />
             </div>
             {state.message && (
-              <p className="text-sm text-red-600" role="alert">
+              <p className="text-sm text-red-600 dark:text-red-400" role="alert">
                 {state.message}
               </p>
             )}
@@ -85,7 +97,7 @@ export default function GoalsView({ goals }: GoalsViewProps) {
               <button
                 type="button"
                 onClick={() => setCreating(false)}
-                className="py-2.5 px-6 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 font-medium rounded-xl transition-colors"
+                className="py-2.5 px-6 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 font-medium rounded-xl transition-colors"
               >
                 Cancelar
               </button>
@@ -95,8 +107,8 @@ export default function GoalsView({ goals }: GoalsViewProps) {
       )}
 
       {goals.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 text-center">
-          <p className="text-sm text-slate-500">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-8 text-center">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Todavía no tienes metas de ahorro. Creá la primera para empezar a
             seguirle el progreso.
           </p>

@@ -22,9 +22,9 @@ export default async function ResetPasswordPage({
         title="Enlace inválido"
         subtitle="Este enlace de recuperación no tiene un token válido"
       >
-        <p className="text-sm text-slate-600 text-center">
+        <p className="text-sm text-slate-600 dark:text-slate-400 text-center">
           Solicitá un nuevo enlace desde{" "}
-          <a href="/forgot-password" className="text-blue-600 hover:text-blue-700 font-medium">
+          <a href="/forgot-password" className="text-blue-600 dark:text-blue-400 hover:text-blue-700 font-medium">
             ¿Olvidaste tu contraseña?
           </a>
         </p>

@@ -40,7 +40,7 @@ const sizeClasses: Record<InputSize, { input: string; icon: string }> = {
 
 const themeBase: Record<InputTheme, string> = {
   light:
-    "bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 " +
+    "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 placeholder:text-slate-400 " +
     "focus:ring-blue-500 focus:border-blue-500 hover:border-slate-300",
   dark:
     "bg-white/5 border-white/10 text-white placeholder:text-slate-500 " +
@@ -100,7 +100,7 @@ export default function Input({
       <button
         type="button"
         onClick={() => setRevealed((v) => !v)}
-        className="pointer-events-auto text-slate-400 hover:text-slate-600 transition-colors"
+        className="pointer-events-auto text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
         aria-label={revealed ? "Ocultar contraseña" : "Mostrar contraseña"}
       >
         {revealed ? <EyeOffIcon className={s.icon} /> : <EyeIcon className={s.icon} />}
@@ -136,7 +136,7 @@ export default function Input({
             <label
               htmlFor={id}
               className={`text-sm font-medium ${
-                theme === "dark" ? "text-slate-300" : "text-slate-700"
+                theme === "dark" ? "text-slate-300" : "text-slate-700 dark:text-slate-300"
               }`}
             >
               {label}
@@ -152,7 +152,7 @@ export default function Input({
         {iconLeft && (
           <span
             className={`absolute left-3 ${s.icon} ${
-              theme === "dark" ? "text-slate-400" : "text-slate-400"
+              theme === "dark" ? "text-slate-400 dark:text-slate-500" : "text-slate-400 dark:text-slate-500"
             } pointer-events-none`}
           >
             {iconLeft}
@@ -165,7 +165,7 @@ export default function Input({
         {effectiveIconRight && (
           <span
             className={`absolute right-3 ${s.icon} ${
-              theme === "dark" ? "text-slate-400" : "text-slate-400"
+              theme === "dark" ? "text-slate-400 dark:text-slate-500" : "text-slate-400 dark:text-slate-500"
             }`}
           >
             {effectiveIconRight}
@@ -182,7 +182,7 @@ export default function Input({
           {error}
         </p>
       ) : hint ? (
-        <p className={`text-xs ${theme === "dark" ? "text-slate-400" : "text-slate-500"}`}>
+        <p className={`text-xs ${theme === "dark" ? "text-slate-400 dark:text-slate-500" : "text-slate-500 dark:text-slate-400"}`}>
           {hint}
         </p>
       ) : null}

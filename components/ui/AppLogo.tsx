@@ -34,7 +34,7 @@ function LogoIcon({ size = "md" }: { size?: AppLogoProps["size"] }) {
           />
         </svg>
       </div>
-      <span className={`text-slate-900 font-bold ${s.text} tracking-tight`}>
+      <span className={`text-slate-900 dark:text-slate-50 font-bold ${s.text} tracking-tight`}>
         Inverza
       </span>
     </div>
