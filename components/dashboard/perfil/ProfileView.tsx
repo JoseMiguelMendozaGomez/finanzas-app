@@ -8,6 +8,7 @@ import {
 } from "@/features/profile/actions";
 import AvatarUploader from "./AvatarUploader";
 import ChangePasswordForm from "./ChangePasswordForm";
+import ResetTransactionsCard from "./ResetTransactionsCard";
 
 interface ProfileViewProps {
   userId: string;
@@ -15,6 +16,8 @@ interface ProfileViewProps {
   email: string;
   memberSince: Date;
   avatarUpdatedAt?: number;
+  transactionCount: number;
+  linkedReminderCount: number;
 }
 
 const initialState: ActionState = {};
@@ -25,6 +28,8 @@ export default function ProfileView({
   email,
   memberSince,
   avatarUpdatedAt,
+  transactionCount,
+  linkedReminderCount,
 }: ProfileViewProps) {
   const [state, formAction, isPending] = useActionState(
     updateProfileAction,
@@ -106,6 +111,11 @@ export default function ProfileView({
       </div>
 
       <ChangePasswordForm />
+
+      <ResetTransactionsCard
+        transactionCount={transactionCount}
+        linkedReminderCount={linkedReminderCount}
+      />
     </div>
   );
 }

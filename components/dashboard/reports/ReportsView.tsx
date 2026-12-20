@@ -23,15 +23,13 @@ import {
 } from "@/features/reports/aggregate";
 import type { getAllTransactions } from "@/features/transactions/queries";
 import type { CategoryIconName } from "@/features/transactions/default-categories";
+import { CATEGORY_COLORS } from "@/lib/theme/palette";
 
 interface ReportsViewProps {
   transactions: Awaited<ReturnType<typeof getAllTransactions>>;
 }
 
-const FALLBACK_PALETTE = [
-  "#78406f", "#2563eb", "#059669", "#d97706",
-  "#dc2626", "#0891b2", "#7c3aed", "#65a30d",
-];
+const FALLBACK_PALETTE = CATEGORY_COLORS;
 
 const now = new Date();
 
@@ -242,13 +240,13 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
         <div className="h-72">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={trend}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-              <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
+              <XAxis dataKey="label" tick={{ fontSize: 12, fill: "var(--chart-axis)" }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 12, fill: "var(--chart-axis)" }} axisLine={false} tickLine={false} />
               <Tooltip formatter={(value) => `$${Number(value).toFixed(2)}`} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="income" name="Ingresos" fill="#059669" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="expense" name="Gastos" fill="#dc2626" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="income" name="Ingresos" fill="var(--color-emerald-600)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="expense" name="Gastos" fill="var(--color-red-500)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

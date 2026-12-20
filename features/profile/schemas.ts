@@ -18,3 +18,7 @@ export const changePasswordSchema = z
     message: "Las contraseñas no coinciden",
     path: ["confirmNewPassword"],
   });
+
+export const resetTransactionsSchema = z.object({
+  password: z.string().min(1, "Ingresa tu contraseña para confirmar"),
+});

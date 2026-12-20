@@ -19,20 +19,21 @@ export interface DefaultCategory {
 }
 
 export const DEFAULT_INCOME_CATEGORIES: DefaultCategory[] = [
-  { name: "Salario", icon: "salary", color: "#5b3358" },
-  { name: "Décimo", icon: "thirteenth", color: "#78406f" },
-  { name: "Aguinaldo", icon: "bonus", color: "#97588d" },
-  { name: "Bono", icon: "bonus", color: "#7a8b6f" },
-  { name: "Vale", icon: "voucher", color: "#b3906a" },
+  // Colores de lib/theme/palette.ts (CATEGORY_COLORS).
+  { name: "Salario", icon: "salary", color: "#853a77" },
+  { name: "Décimo", icon: "thirteenth", color: "#ba64a9" },
+  { name: "Aguinaldo", icon: "bonus", color: "#7d5ab5" },
+  { name: "Bono", icon: "bonus", color: "#c76b3f" },
+  { name: "Vale", icon: "voucher", color: "#bc7600" },
 ];
 
 export const DEFAULT_EXPENSE_CATEGORIES: DefaultCategory[] = [
-  { name: "Comida", icon: "food", color: "#b5533d" },
-  { name: "Transporte", icon: "transport", color: "#7d7568" },
-  { name: "Vivienda", icon: "home", color: "#5b3358" },
-  { name: "Servicios", icon: "utilities", color: "#78406f" },
-  { name: "Entretenimiento", icon: "entertainment", color: "#97588d" },
-  { name: "Salud", icon: "health", color: "#b3906a" },
+  { name: "Comida", icon: "food", color: "#c76b3f" },
+  { name: "Transporte", icon: "transport", color: "#777175" },
+  { name: "Vivienda", icon: "home", color: "#853a77" },
+  { name: "Servicios", icon: "utilities", color: "#7d5ab5" },
+  { name: "Entretenimiento", icon: "entertainment", color: "#ba64a9" },
+  { name: "Salud", icon: "health", color: "#008655" },
 ];
 
 export const DEFAULT_CATEGORY_ICON: CategoryIconName = "other";

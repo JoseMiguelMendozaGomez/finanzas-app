@@ -5,35 +5,94 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Paleta "Domingo" — reemplazo temporal de la escala blue/slate de Tailwind
- * por un acorde ciruela + piedra cálida. Al redefinir estos tokens, todo lo
- * que ya usa las clases bg-blue, text-slate (etc) en el proyecto cambia de
- * una sola vez. Revertir = borrar este bloque @theme.
+ * Paleta "Ciruela renovada" (escalas OKLCH con la misma curva de luminosidad).
+ * Se redefinen las escalas de Tailwind que ya usa el proyecto, así que todas las
+ * clases (bg-blue-*, text-slate-*, etc.) cambian de una vez:
+ *   blue    → ciruela, el color principal de Inverza
+ *   slate   → neutros malva (fondos, bordes, texto)
+ *   accent  → durazno, el acento (reemplaza al verde oliva)
+ *   emerald → ingresos · red → gastos · amber → avisos · violet → recordatorios
+ * Los valores hex de algunos (gráficos, categorías, manifiesto) están en
+ * lib/theme/palette.ts: si cambias uno aquí, cámbialo también allá.
  */
 @theme {
-  --color-blue-50: #faf5f8;
-  --color-blue-100: #f3e7f0;
-  --color-blue-200: #e6cee0;
-  --color-blue-300: #d2a8cb;
-  --color-blue-400: #b87cae;
-  --color-blue-500: #97588d;
-  --color-blue-600: #78406f;
-  --color-blue-700: #5b3358;
-  --color-blue-800: #452743;
-  --color-blue-900: #341d33;
-  --color-blue-950: #200f1e;
-
-  --color-slate-50: #fbf9f5;
-  --color-slate-100: #f5f1e9;
-  --color-slate-200: #e9e3d6;
-  --color-slate-300: #d6cdbc;
-  --color-slate-400: #b3a996;
-  --color-slate-500: #8f8471;
-  --color-slate-600: #7d7568;
-  --color-slate-700: #5e574a;
-  --color-slate-800: #423d34;
-  --color-slate-900: #2b2620;
-  --color-slate-950: #1a1712;
+  --color-blue-50: oklch(0.975 0.017 335);
+  --color-blue-100: oklch(0.945 0.035 335);
+  --color-blue-200: oklch(0.89 0.063 335);
+  --color-blue-300: oklch(0.815 0.098 335);
+  --color-blue-400: oklch(0.715 0.126 335);
+  --color-blue-500: oklch(0.625 0.140 335);
+  --color-blue-600: oklch(0.545 0.140 335);
+  --color-blue-700: oklch(0.47 0.129 335);
+  --color-blue-800: oklch(0.4 0.112 335);
+  --color-blue-900: oklch(0.335 0.095 335);
+  --color-blue-950: oklch(0.255 0.077 335);
+  --color-slate-50: oklch(0.985 0.01 340);
+  --color-slate-100: oklch(0.965 0.01 340);
+  --color-slate-200: oklch(0.925 0.01 340);
+  --color-slate-300: oklch(0.87 0.01 340);
+  --color-slate-400: oklch(0.71 0.01 340);
+  --color-slate-500: oklch(0.555 0.01 340);
+  --color-slate-600: oklch(0.45 0.01 340);
+  --color-slate-700: oklch(0.37 0.01 340);
+  --color-slate-800: oklch(0.28 0.01 340);
+  --color-slate-900: oklch(0.21 0.01 340);
+  --color-slate-950: oklch(0.155 0.01 340);
+  --color-accent-50: oklch(0.975 0.016 45);
+  --color-accent-100: oklch(0.945 0.033 45);
+  --color-accent-200: oklch(0.89 0.059 45);
+  --color-accent-300: oklch(0.815 0.091 45);
+  --color-accent-400: oklch(0.715 0.117 45);
+  --color-accent-500: oklch(0.625 0.130 45);
+  --color-accent-600: oklch(0.545 0.130 45);
+  --color-accent-700: oklch(0.47 0.120 45);
+  --color-accent-800: oklch(0.4 0.104 45);
+  --color-accent-900: oklch(0.335 0.088 45);
+  --color-accent-950: oklch(0.255 0.072 45);
+  --color-emerald-50: oklch(0.975 0.016 160);
+  --color-emerald-100: oklch(0.945 0.033 160);
+  --color-emerald-200: oklch(0.89 0.059 160);
+  --color-emerald-300: oklch(0.815 0.091 160);
+  --color-emerald-400: oklch(0.715 0.117 160);
+  --color-emerald-500: oklch(0.625 0.130 160);
+  --color-emerald-600: oklch(0.545 0.130 160);
+  --color-emerald-700: oklch(0.47 0.120 160);
+  --color-emerald-800: oklch(0.4 0.104 160);
+  --color-emerald-900: oklch(0.335 0.088 160);
+  --color-emerald-950: oklch(0.255 0.072 160);
+  --color-red-50: oklch(0.975 0.022 22);
+  --color-red-100: oklch(0.945 0.045 22);
+  --color-red-200: oklch(0.89 0.081 22);
+  --color-red-300: oklch(0.815 0.126 22);
+  --color-red-400: oklch(0.715 0.162 22);
+  --color-red-500: oklch(0.625 0.180 22);
+  --color-red-600: oklch(0.545 0.180 22);
+  --color-red-700: oklch(0.47 0.166 22);
+  --color-red-800: oklch(0.4 0.144 22);
+  --color-red-900: oklch(0.335 0.122 22);
+  --color-red-950: oklch(0.255 0.099 22);
+  --color-amber-50: oklch(0.975 0.017 70);
+  --color-amber-100: oklch(0.945 0.035 70);
+  --color-amber-200: oklch(0.89 0.063 70);
+  --color-amber-300: oklch(0.815 0.098 70);
+  --color-amber-400: oklch(0.715 0.126 70);
+  --color-amber-500: oklch(0.625 0.140 70);
+  --color-amber-600: oklch(0.545 0.140 70);
+  --color-amber-700: oklch(0.47 0.129 70);
+  --color-amber-800: oklch(0.4 0.112 70);
+  --color-amber-900: oklch(0.335 0.095 70);
+  --color-amber-950: oklch(0.255 0.077 70);
+  --color-violet-50: oklch(0.975 0.017 300);
+  --color-violet-100: oklch(0.945 0.035 300);
+  --color-violet-200: oklch(0.89 0.063 300);
+  --color-violet-300: oklch(0.815 0.098 300);
+  --color-violet-400: oklch(0.715 0.126 300);
+  --color-violet-500: oklch(0.625 0.140 300);
+  --color-violet-600: oklch(0.545 0.140 300);
+  --color-violet-700: oklch(0.47 0.129 300);
+  --color-violet-800: oklch(0.4 0.112 300);
+  --color-violet-900: oklch(0.335 0.095 300);
+  --color-violet-950: oklch(0.255 0.077 300);
 
   --radius-lg: 0.625rem;
   --radius-xl: 1rem;
@@ -58,10 +117,37 @@ body {
     sans-serif;
 }
 
+/* Patrón de puntos de la portada y del login (antes estaba fijo en un ciruela claro). */
+.bg-dots {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in oklab, var(--color-blue-700) 16%, transparent) 1px,
+    transparent 0
+  );
+  background-size: 40px 40px;
+}
+.dark .bg-dots {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in oklab, var(--color-blue-300) 12%, transparent) 1px,
+    transparent 0
+  );
+}
+
 /* El propio Edge/Chromium dibuja un ícono de "revelar contraseña" nativo
    sobre los inputs type="password" (::-ms-reveal) — se superpone al botón
    propio de Input.tsx. Lo apagamos para que quede solo el nuestro. */
 input[type="password"]::-ms-reveal,
 input[type="password"]::-ms-clear {
   display: none;
+}
+
+/* Colores de los gráficos (Recharts los recibe como atributos SVG). */
+:root {
+  --chart-grid: var(--color-slate-100);
+  --chart-axis: var(--color-slate-500);
+}
+.dark {
+  --chart-grid: var(--color-slate-800);
+  --chart-axis: var(--color-slate-400);
 }

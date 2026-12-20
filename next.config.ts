@@ -15,6 +15,21 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Paquetes de desarrollo que el rastreo de archivos copiaba al servidor y que, en el Worker
+  // de Cloudflare, inflaban el paquete de ~3 MiB a ~19 MiB (OpenNext empaqueta cada .wasm
+  // rastreado). La app no los usa en producción: el CLI de Prisma y su base local (pglite),
+  // el simulador de wrangler (miniflare) y el generador de imágenes de Next (next/og).
+  outputFileTracingExcludes: {
+    "*": [
+      "node_modules/prisma/**",
+      "node_modules/@prisma/dev/**",
+      "node_modules/@electric-sql/**",
+      "node_modules/miniflare/**",
+      "node_modules/wrangler/**",
+      "node_modules/next/dist/compiled/@vercel/og/**",
+      "node_modules/next/dist/compiled/@mswjs/**",
+    ],
+  },
   async headers() {
     return [
       {

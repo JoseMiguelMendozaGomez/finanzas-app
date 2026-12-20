@@ -1,0 +1,24 @@
+// Worker de Cloudflare con OpenNext (Next.js). Ver open-next.config.ts.
+// Secretos (no van aquí): DATABASE_URL, AUTH_SECRET → `npx wrangler secret put <NOMBRE>`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "finanzas-app",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    // Referencia a sí mismo (la usa OpenNext); el nombre debe ser el del Worker.
+    { "binding": "WORKER_SELF_REFERENCE", "service": "finanzas-app" }
+  ],
+  "vars": {
+    "AUTH_TRUST_HOST": "true",
+    "AUTH_URL": "https://finanzas-app.proyectos-jose-mendoza.workers.dev",
+    "NEXTAUTH_URL": "https://finanzas-app.proyectos-jose-mendoza.workers.dev"
+  },
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { PALETTE } from "@/lib/theme/palette";
 import { useActionState, useState } from "react";
 import { CategoryIcon, ConfirmDialog } from "@/components/ui";
 import {
@@ -89,7 +90,7 @@ export default function CategoryRow({
           <input
             type="color"
             name="color"
-            defaultValue={color ?? "#78406f"}
+            defaultValue={color ?? PALETTE.primaryDark}
             className="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer shrink-0"
             aria-label="Color de la categoría"
           />
@@ -151,8 +152,8 @@ export default function CategoryRow({
         <div
           className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
           style={{
-            backgroundColor: color ? `${color}1a` : "#f1f5f9",
-            color: color ?? "#64748b",
+            backgroundColor: color ? `${color}1a` : "var(--color-slate-100)",
+            color: color ?? "var(--color-slate-500)",
           }}
         >
           <CategoryIcon

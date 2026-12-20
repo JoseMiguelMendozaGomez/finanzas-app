@@ -6,26 +6,21 @@ export default function Hero() {
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
       <Navbar />
       {/* Fondo cálido — domingo tranquilo, no hero oscuro */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#F1ECE6] via-[#FBF9F5] to-[#EFE6EC]" />
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-100 via-slate-50 to-blue-100 dark:from-slate-950 dark:via-slate-900 dark:to-blue-950" />
 
       {/* Patrón de puntos decorativo */}
       <div
-        className="absolute inset-0 opacity-40"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 1px 1px, rgba(91,51,88,0.14) 1px, transparent 0)",
-          backgroundSize: "40px 40px",
-        }}
+        className="absolute inset-0 opacity-40 bg-dots"
       />
 
       {/* Círculos decorativos de fondo */}
       <div className="absolute top-1/4 -left-32 w-96 h-96 bg-blue-400/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-[#7A8B6F]/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-accent-400/20 rounded-full blur-3xl pointer-events-none" />
 
       {/* Contenido */}
       <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
         {/* Badge */}
-        <div className="inline-flex items-center gap-2 bg-white/70 border border-blue-200 rounded-full px-4 py-2 mb-8 shadow-sm">
+        <div className="inline-flex items-center gap-2 bg-white/70 dark:bg-slate-900/70 border border-blue-200 dark:border-blue-800 rounded-full px-4 py-2 mb-8 shadow-sm">
           <span className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" />
           <span className="text-blue-700 dark:text-blue-400 text-sm font-medium tracking-wide">
             Gestión financiera personal
@@ -35,7 +30,7 @@ export default function Hero() {
         {/* Título */}
         <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-slate-900 dark:text-slate-50 leading-tight tracking-tight mb-6">
           Controla tus{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-[#7A8B6F]">
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-accent-600 dark:from-blue-400 dark:to-accent-400">
             finanzas personales
           </span>{" "}
           de forma inteligente

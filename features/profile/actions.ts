@@ -4,7 +4,11 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
-import { updateProfileSchema, changePasswordSchema } from "./schemas";
+import {
+  updateProfileSchema,
+  changePasswordSchema,
+  resetTransactionsSchema,
+} from "./schemas";
 
 export type ActionState = {
   errors?: Record<string, string[]>;
@@ -130,4 +134,52 @@ export async function deleteAvatarAction() {
 
   revalidatePath("/perfil");
   revalidatePath("/dashboard");
+}
+
+/**
+ * Borra todos los ingresos y gastos del usuario para empezar de cero. Pide la contraseña.
+ * Categorías, metas y recordatorios se conservan; los recordatorios vinculados a un
+ * movimiento se borran con él (onDelete: Cascade en el esquema).
+ */
+export async function resetTransactionsAction(
+  _prevState: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) {
+    return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
+  }
+
+  const parsed = resetTransactionsSchema.safeParse({
+    password: formData.get("password"),
+  });
+  if (!parsed.success) {
+    return { errors: parsed.error.flatten().fieldErrors };
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { hashedPassword: true },
+  });
+  if (!user?.hashedPassword) {
+    return { message: "No se pudo verificar tu contraseña." };
+  }
+  const isValid = await verifyPassword(parsed.data.password, user.hashedPassword);
+  if (!isValid) {
+    return { errors: { password: ["Contraseña incorrecta"] } };
+  }
+
+  const { count } = await prisma.transaction.deleteMany({ where: { userId } });
+
+  for (const path of ["/perfil", "/dashboard", "/resumen", "/categorias", "/reportes", "/recordatorios"]) {
+    revalidatePath(path);
+  }
+  return {
+    success: true,
+    message:
+      count === 1
+        ? "Se borró 1 movimiento. Tus cuentas quedaron en cero."
+        : `Se borraron ${count} movimientos. Tus cuentas quedaron en cero.`,
+  };
 }

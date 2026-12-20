@@ -33,7 +33,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   primary:
     "bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-sm hover:shadow-md disabled:bg-blue-300",
   secondary:
-    "bg-white dark:bg-slate-800 text-blue-700 dark:text-blue-400 border border-blue-200 hover:bg-blue-50 active:bg-blue-100 shadow-sm disabled:text-blue-300 disabled:border-blue-100",
+    "bg-white dark:bg-slate-800 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-slate-700 active:bg-blue-100 dark:active:bg-slate-600 shadow-sm disabled:text-blue-300 disabled:border-blue-100",
   outline:
     "bg-transparent text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 hover:bg-slate-50 active:bg-slate-100 disabled:opacity-40",
   ghost:

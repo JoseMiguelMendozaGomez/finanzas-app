@@ -4,6 +4,9 @@
 generator client {
   provider = "prisma-client"
   output   = "../lib/generated/prisma"
+  // Cliente para Cloudflare Workers: carga el motor WebAssembly ya compilado
+  // (un Worker no permite compilar WebAssembly mientras corre).
+  runtime  = "cloudflare"
 }
 
 datasource db {

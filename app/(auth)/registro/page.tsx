@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth/config";
 import AuthLayout from "@/components/auth/AuthLayout";
 import RegisterForm from "@/components/auth/RegisterForm";
 
@@ -8,7 +10,10 @@ export const metadata: Metadata = {
     "Crea tu cuenta gratuita en Inverza y empieza a controlar tus finanzas.",
 };
 
-export default function RegistroPage() {
+export default async function RegistroPage() {
+  // Con sesión iniciada no tiene sentido ver esta página (antes lo hacía proxy.ts).
+  if ((await auth())?.user) redirect("/dashboard");
+
   return (
     <AuthLayout
       title="Crea tu cuenta gratis"

@@ -1,5 +1,6 @@
 "use client";
 
+import { PALETTE } from "@/lib/theme/palette";
 import { useActionState, useEffect, useState } from "react";
 import { CategoryIcon } from "@/components/ui";
 import {
@@ -59,7 +60,7 @@ export default function NewCategoryForm({
         <input
           type="color"
           name="color"
-          defaultValue="#78406f"
+          defaultValue={PALETTE.primaryDark}
           className="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer shrink-0"
           aria-label="Color de la categoría"
         />

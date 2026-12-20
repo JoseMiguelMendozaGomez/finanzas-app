@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { auth } from "@/lib/auth/config";
 import { getProfile } from "@/features/profile/queries";
@@ -15,6 +16,7 @@ export default async function DashboardLayout({
 }: DashboardLayoutProps) {
   const session = await auth();
   const sessionUserId = session?.user?.id;
+  if (!sessionUserId) redirect("/login");
 
   // El nombre del JWT solo se fija al iniciar sesión — se lee de la base de
   // datos en cada visita para reflejar cambios de perfil sin re-login.

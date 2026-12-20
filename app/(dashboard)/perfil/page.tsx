@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/config";
-import { getProfile } from "@/features/profile/queries";
+import {
+  getProfile,
+  getTransactionResetSummary,
+} from "@/features/profile/queries";
 import ProfileView from "@/components/dashboard/perfil/ProfileView";
 
 export const metadata: Metadata = {
@@ -13,7 +16,10 @@ export default async function PerfilPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
-  const profile = await getProfile(session.user.id);
+  const [profile, resetSummary] = await Promise.all([
+    getProfile(session.user.id),
+    getTransactionResetSummary(session.user.id),
+  ]);
   if (!profile) redirect("/login");
 
   return (
@@ -23,6 +29,8 @@ export default async function PerfilPage() {
       email={profile.email}
       memberSince={profile.createdAt}
       avatarUpdatedAt={profile.avatar?.updatedAt.getTime()}
+      transactionCount={resetSummary.transactions}
+      linkedReminderCount={resetSummary.linkedReminders}
     />
   );
 }

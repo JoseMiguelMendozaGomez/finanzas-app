@@ -35,7 +35,12 @@ export default function CtaFinal() {
           gratis, rápido y sin complicaciones.
         </p>
 
-        <Button href="/registro" variant="secondary" size="lg">
+        <Button
+          href="/registro"
+          variant="secondary"
+          size="lg"
+          className="dark:bg-white! dark:text-blue-700! dark:border-white! dark:hover:bg-blue-50!"
+        >
           Crear cuenta gratis →
         </Button>
 

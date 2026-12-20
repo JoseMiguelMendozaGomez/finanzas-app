@@ -65,3 +65,10 @@ export async function removeQueuedTransaction(localId: string): Promise<void> {
   await db.delete(STORE, localId);
   notifyQueueChanged();
 }
+
+/** Vacía la cola de movimientos guardados sin conexión (p. ej. después de borrar todo). */
+export async function clearQueuedTransactions(): Promise<void> {
+  const db = await getDb();
+  await db.clear(STORE);
+  notifyQueueChanged();
+}

@@ -18,3 +18,13 @@ export async function getAvatar(userId: string) {
     select: { data: true, mimeType: true },
   });
 }
+
+/** Lo que borraría "Borrar todos mis movimientos" (para mostrarlo antes de confirmar). */
+export async function getTransactionResetSummary(userId: string) {
+  // Una después de otra: son dos conteos rápidos y así no dependen de consultas en paralelo.
+  const transactions = await prisma.transaction.count({ where: { userId } });
+  const linkedReminders = await prisma.reminder.count({
+    where: { userId, transactionId: { not: null } },
+  });
+  return { transactions, linkedReminders };
+}

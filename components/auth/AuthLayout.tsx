@@ -19,19 +19,14 @@ export default function AuthLayout({
   subtitle,
 }: AuthLayoutProps) {
   return (
-    <div className="relative min-h-screen bg-gradient-to-br from-[#F1ECE6] via-[#FBF9F5] to-[#EFE6EC] dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex items-center justify-center px-6 py-12 overflow-hidden">
+    <div className="relative min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-blue-100 dark:from-slate-950 dark:via-slate-900 dark:to-blue-950 flex items-center justify-center px-6 py-12 overflow-hidden">
       {/* Círculos decorativos — misma estética que el Hero */}
       <div className="absolute top-1/3 -left-40 w-96 h-96 bg-blue-400/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/3 -right-40 w-96 h-96 bg-[#7A8B6F]/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/3 -right-40 w-96 h-96 bg-accent-400/20 rounded-full blur-3xl pointer-events-none" />
 
       {/* Patrón de puntos sutil */}
       <div
-        className="absolute inset-0 opacity-30 dark:opacity-20 pointer-events-none"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 1px 1px, rgba(91,51,88,0.14) 1px, transparent 0)",
-          backgroundSize: "40px 40px",
-        }}
+        className="absolute inset-0 opacity-30 dark:opacity-20 pointer-events-none bg-dots"
       />
 
       <div className="relative z-10 w-full max-w-md">

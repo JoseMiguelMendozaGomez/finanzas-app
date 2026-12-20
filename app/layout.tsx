@@ -1,3 +1,4 @@
+import { PALETTE } from "@/lib/theme/palette";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#78406f",
+  themeColor: PALETTE.primary,
 };
 
 export default function RootLayout({

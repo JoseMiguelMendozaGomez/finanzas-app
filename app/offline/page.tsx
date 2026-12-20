@@ -6,7 +6,7 @@ export const metadata: Metadata = {
 
 export default function OfflinePage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#faf7f6] px-6">
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 px-6">
       <div className="text-center max-w-sm">
         <div className="w-14 h-14 mx-auto bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-center mb-5">
           <svg className="w-7 h-7 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

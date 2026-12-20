@@ -1,6 +1,3 @@
-const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const EMAIL_FROM = process.env.EMAIL_FROM ?? "Inverza <onboarding@resend.dev>";
-
 interface SendEmailInput {
   to: string;
   subject: string;
@@ -15,6 +12,11 @@ interface SendEmailInput {
  * depender de un proveedor de correo real.
  */
 export async function sendEmail({ to, subject, html }: SendEmailInput) {
+  // Se leen en cada envío (no al cargar el módulo): en el Worker de Cloudflare los secretos
+  // llegan con la petición.
+  const RESEND_API_KEY = process.env.RESEND_API_KEY;
+  const EMAIL_FROM = process.env.EMAIL_FROM ?? "Inverza <onboarding@resend.dev>";
+
   if (!RESEND_API_KEY) {
     console.log(
       `\n[email:dev] No hay RESEND_API_KEY configurada — mostrando el correo en consola.\nPara: ${to}\nAsunto: ${subject}\n${html}\n`
