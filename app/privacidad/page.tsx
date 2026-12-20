@@ -6,8 +6,8 @@ export const metadata: Metadata = {
   description: "Qué datos guarda Inverza, para qué y cómo eliminarlos.",
 };
 
-// Las tiendas de apps (Google Play y App Store) piden un contacto real. Completar antes de publicar.
-const CONTACT_EMAIL = "PENDIENTE@ejemplo.com";
+// Contacto que piden las tiendas de apps (Google Play y App Store).
+const CONTACT_EMAIL = "scriptraptorpty@gmail.com";
 const LAST_UPDATED = "20 de diciembre de 2026";
 
 export default function PrivacyPage() {
