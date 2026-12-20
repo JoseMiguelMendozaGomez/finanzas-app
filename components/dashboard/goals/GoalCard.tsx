@@ -11,6 +11,7 @@ import {
 } from "@/features/goals/actions";
 import type { getGoals } from "@/features/goals/queries";
 import { useFormFields } from "@/lib/hooks/useFormFields";
+import { formatMoney } from "@/lib/format";
 
 type Goal = Awaited<ReturnType<typeof getGoals>>[number];
 
@@ -181,9 +182,9 @@ export default function GoalCard({ goal }: GoalCardProps) {
       <div className="flex items-baseline justify-between mb-4">
         <p className="text-sm text-slate-600 dark:text-slate-400">
           <span className="font-semibold text-slate-900 dark:text-slate-50">
-            ${goal.currentAmount.toFixed(2)}
+            {formatMoney(goal.currentAmount)}
           </span>{" "}
-          de ${goal.targetAmount.toFixed(2)}
+          de {formatMoney(goal.targetAmount)}
         </p>
         <p className="text-xs text-slate-400 dark:text-slate-500">{progress}%</p>
       </div>
@@ -283,7 +284,7 @@ export default function GoalCard({ goal }: GoalCardProps) {
       <ConfirmDialog
         open={confirmDeleteOpen}
         title="¿Eliminar esta meta?"
-        description={`Se eliminará "${goal.name}" y perderás el registro de $${goal.currentAmount.toFixed(2)} ahorrados. Esta acción no se puede deshacer.`}
+        description={`Se eliminará "${goal.name}" y perderás el registro de ${formatMoney(goal.currentAmount)} ahorrados. Esta acción no se puede deshacer.`}
         confirmLabel="Eliminar"
         pending={deletePending}
         onConfirm={handleConfirmDelete}

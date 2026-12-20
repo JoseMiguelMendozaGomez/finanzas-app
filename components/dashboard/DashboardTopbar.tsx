@@ -13,7 +13,7 @@ export default function DashboardTopbar({
   user,
 }: DashboardTopbarProps) {
   return (
-    <header className="h-14 bg-white dark:bg-slate-800 border-b border-slate-100 dark:border-slate-800 flex items-center px-4 sm:px-6 gap-3 sticky top-0 z-20">
+    <header className="h-[calc(3.5rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] bg-white dark:bg-slate-800 border-b border-slate-100 dark:border-slate-800 flex items-center px-4 sm:px-6 gap-3 sticky top-0 z-20">
       {/* Botón hamburguesa — solo mobile */}
       <button
         onClick={onMenuClick}

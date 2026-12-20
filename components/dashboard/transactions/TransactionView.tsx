@@ -27,6 +27,7 @@ import { QUEUE_CHANGED_EVENT } from "@/lib/offline/events";
 import { useOnlineStatus } from "@/lib/offline/useOnlineStatus";
 import { FREQUENCY_LABELS, NOTIFY_OFFSET_LABELS } from "@/lib/utils/recurrence";
 import { useFormFields } from "@/lib/hooks/useFormFields";
+import { formatMoney } from "@/lib/format";
 
 type Categories = Awaited<ReturnType<typeof getCategories>>;
 type Transactions = Awaited<ReturnType<typeof getTransactionsByType>>;
@@ -135,7 +136,7 @@ export default function TransactionView({
 
     if (!selection || selection.mode !== "existing") {
       setOfflineError(
-        "Sin conexión no se pueden crear categorías nuevas — elegí una que ya exista."
+        "Sin conexión no se pueden crear categorías nuevas — elige una que ya exista."
       );
       return;
     }
@@ -211,7 +212,7 @@ export default function TransactionView({
         <PageHeader
           eyebrow="Inverza"
           title={copy.title}
-          description={`Total registrado: $${total.toFixed(2)}`}
+          description={`Total registrado: ${formatMoney(total)}`}
         />
       </div>
 
@@ -310,7 +311,7 @@ export default function TransactionView({
               type="button"
               onClick={() => setCustomOpen((v) => !v)}
               disabled={!isOnline}
-              title={!isOnline ? "Necesitás conexión para crear categorías" : undefined}
+              title={!isOnline ? "Necesitas conexión para crear categorías" : undefined}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                 customOpen
                   ? "bg-blue-50 dark:bg-blue-500/10 border-blue-300 dark:border-blue-500/50 text-blue-700 dark:text-blue-400"
@@ -603,7 +604,7 @@ export default function TransactionView({
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <span className={`text-sm font-semibold ${copy.amountColor} opacity-70`}>
-                    {copy.sign}${Number(p.amount.replace(",", ".")).toFixed(2)}
+                    {copy.sign}{formatMoney(Number(p.amount.replace(",", ".")))}
                   </span>
                   <button
                     type="button"
@@ -675,7 +676,7 @@ export default function TransactionView({
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <span className={`text-sm font-semibold ${copy.amountColor}`}>
-                      {copy.sign}${t.amount.toFixed(2)}
+                      {copy.sign}{formatMoney(t.amount)}
                     </span>
                     <button
                       type="button"
@@ -711,7 +712,7 @@ export default function TransactionView({
         description={(() => {
           const t = transactions.find((tx) => tx.id === confirmDeleteId);
           return t
-            ? `Se eliminará "${t.category.name}" por $${t.amount.toFixed(2)}. Esta acción no se puede deshacer.`
+            ? `Se eliminará "${t.category.name}" por ${formatMoney(t.amount)}. Esta acción no se puede deshacer.`
             : "Esta acción no se puede deshacer.";
         })()}
         confirmLabel="Eliminar"

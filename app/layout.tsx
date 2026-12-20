@@ -28,6 +28,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: PALETTE.primary,
+  // Ocupa toda la pantalla (notch y barra inferior); los márgenes seguros se
+  // aplican con env(safe-area-inset-*) en la barra superior, el menú y el contenido.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

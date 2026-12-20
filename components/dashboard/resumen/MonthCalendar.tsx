@@ -13,6 +13,7 @@ import {
 } from "@/features/transactions/recurrence";
 import type { getAllTransactions } from "@/features/transactions/queries";
 import DayOccurrenceRow from "./DayOccurrenceRow";
+import { formatMoney, formatMoneyCompact } from "@/lib/format";
 
 type Transactions = Awaited<ReturnType<typeof getAllTransactions>>;
 
@@ -137,13 +138,17 @@ export default function MonthCalendar({
               </span>
               <div className="mt-auto w-full space-y-0.5">
                 {totals?.income ? (
-                  <p className="text-[9px] sm:text-xs font-medium text-emerald-600 dark:text-emerald-400 truncate" title={`+$${totals.income.toFixed(2)}`}>
-                    +${totals.income.toFixed(2)}
+                  <p className="text-[9px] sm:text-xs font-medium text-emerald-600 dark:text-emerald-400 truncate" title={`+${formatMoney(totals.income)}`}>
+                    {/* Celular: corto (1.9K); pantallas más anchas: completo */}
+                    <span className="sm:hidden">+{formatMoneyCompact(totals.income)}</span>
+                    <span className="hidden sm:inline">+{formatMoney(totals.income)}</span>
                   </p>
                 ) : null}
                 {totals?.expense ? (
-                  <p className="text-[9px] sm:text-xs font-medium text-red-600 dark:text-red-400 truncate" title={`-$${totals.expense.toFixed(2)}`}>
-                    -${totals.expense.toFixed(2)}
+                  <p className="text-[9px] sm:text-xs font-medium text-red-600 dark:text-red-400 truncate" title={`-${formatMoney(totals.expense)}`}>
+                    {/* Celular: corto (1.9K); pantallas más anchas: completo */}
+                    <span className="sm:hidden">-{formatMoneyCompact(totals.expense)}</span>
+                    <span className="hidden sm:inline">-{formatMoney(totals.expense)}</span>
                   </p>
                 ) : null}
               </div>

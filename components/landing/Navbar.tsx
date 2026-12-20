@@ -3,7 +3,7 @@ import Button from "@/components/ui/Button";
 
 export default function Navbar() {
   return (
-    <header className="absolute top-0 left-0 right-0 z-50 px-4 sm:px-6 py-5">
+    <header className="absolute top-0 left-0 right-0 z-50 px-4 sm:px-6 pb-5 pt-[calc(1.25rem+env(safe-area-inset-top))]">
       <nav className="max-w-6xl mx-auto flex items-center justify-between gap-3">
         {/* Logo */}
         <Link

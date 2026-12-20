@@ -193,7 +193,7 @@ export default function ReminderRow({ reminder }: ReminderRowProps) {
         </button>
         <div className="min-w-0">
           <p
-            className={`text-sm font-medium truncate ${
+            className={`text-sm font-medium line-clamp-2 break-words sm:truncate ${
               reminder.status === "PAID"
                 ? "text-slate-400 dark:text-slate-500 line-through"
                 : "text-slate-800 dark:text-slate-100"
@@ -227,10 +227,14 @@ export default function ReminderRow({ reminder }: ReminderRowProps) {
             })}
             {reminder.description ? ` · ${reminder.description}` : ""}
           </p>
+          <span className={`sm:hidden mt-1 inline-block text-[11px] font-medium px-1.5 py-0.5 rounded-md ${status.tone}`}>
+            {status.label}
+          </span>
         </div>
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
-        <span className={`text-xs font-medium px-2 py-1 rounded-lg ${status.tone}`}>
+        {/* En el celular el estado va bajo la fecha, para dejarle espacio al título. */}
+        <span className={`hidden sm:inline-block text-xs font-medium px-2 py-1 rounded-lg ${status.tone}`}>
           {status.label}
         </span>
         <button

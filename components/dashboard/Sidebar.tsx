@@ -117,7 +117,7 @@ export default function Sidebar({ mobileOpen, onClose, user }: SidebarProps) {
   return (
     <>
       {/* ── Desktop: sidebar fijo ── */}
-      <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-white dark:bg-slate-800 border-r border-slate-100 dark:border-slate-800 h-screen sticky top-0">
+      <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-white dark:bg-slate-800 border-r border-slate-100 dark:border-slate-800 h-dvh sticky top-0">
         {navContent}
       </aside>
 
@@ -131,11 +131,11 @@ export default function Sidebar({ mobileOpen, onClose, user }: SidebarProps) {
             aria-hidden="true"
           />
           {/* Drawer */}
-          <aside className="fixed inset-y-0 left-0 z-40 w-72 bg-white dark:bg-slate-800 shadow-2xl lg:hidden flex flex-col animate-in slide-in-from-left duration-200">
+          <aside className="fixed inset-y-0 left-0 z-40 w-72 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] bg-white dark:bg-slate-800 shadow-2xl lg:hidden flex flex-col animate-in slide-in-from-left duration-200">
             {/* Botón cerrar */}
             <button
               onClick={onClose}
-              className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+              className="absolute top-[calc(1rem+env(safe-area-inset-top))] right-4 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
               aria-label="Cerrar menú"
             >
               <svg

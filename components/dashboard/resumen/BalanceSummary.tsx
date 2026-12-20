@@ -1,3 +1,5 @@
+import { formatMoney } from "@/lib/format";
+
 interface BalanceSummaryProps {
   income: number;
   expense: number;
@@ -26,19 +28,19 @@ export default function BalanceSummary({
         <div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Ingresos</p>
           <p className="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">
-            ${income.toFixed(2)}
+            {formatMoney(income)}
           </p>
         </div>
         <div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Gastos</p>
           <p className="text-lg sm:text-xl font-bold text-red-600 dark:text-red-400">
-            ${expense.toFixed(2)}
+            {formatMoney(expense)}
           </p>
         </div>
         <div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Balance</p>
           <p className={`text-lg sm:text-xl font-bold ${balanceColor}`}>
-            {balance < 0 ? "-" : ""}${Math.abs(balance).toFixed(2)}
+            {balance < 0 ? "-" : ""}{formatMoney(Math.abs(balance))}
           </p>
         </div>
       </div>

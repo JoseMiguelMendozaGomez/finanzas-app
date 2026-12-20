@@ -7,6 +7,7 @@ import {
   type ActionState,
 } from "@/features/transactions/actions";
 import type { MonthOccurrence } from "@/features/transactions/recurrence";
+import { formatMoney } from "@/lib/format";
 
 interface DayOccurrenceRowProps {
   occurrence: MonthOccurrence;
@@ -109,8 +110,8 @@ export default function DayOccurrenceRow({
             transaction.type === "INCOME" ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
           } ${projected ? "opacity-60" : ""}`}
         >
-          {transaction.type === "INCOME" ? "+" : "-"}$
-          {transaction.amount.toFixed(2)}
+          {transaction.type === "INCOME" ? "+" : "-"}
+          {formatMoney(transaction.amount)}
         </span>
         <button
           type="button"

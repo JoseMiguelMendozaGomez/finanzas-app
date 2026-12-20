@@ -10,6 +10,7 @@ import type {
   getCategories,
   getTransactionsByType,
 } from "@/features/transactions/queries";
+import { formatMoney } from "@/lib/format";
 
 interface DashboardHomeProps {
   incomeTotal: number;
@@ -106,7 +107,7 @@ export default function DashboardHome({
                   : "text-slate-700 dark:text-slate-300"
             }`}
           >
-            {balance < 0 ? "-" : ""}${Math.abs(balance).toFixed(2)}
+            {balance < 0 ? "-" : ""}{formatMoney(Math.abs(balance))}
           </p>
           <p className="text-xs text-slate-400 dark:text-slate-500 mt-1.5">
             Ingresos menos gastos, hasta hoy.
@@ -116,13 +117,13 @@ export default function DashboardHome({
           <div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Ingresos</p>
             <p className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
-              ${incomeTotal.toFixed(2)}
+              {formatMoney(incomeTotal)}
             </p>
           </div>
           <div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Gastos</p>
             <p className="text-lg font-semibold text-red-600 dark:text-red-400 tabular-nums">
-              ${expenseTotal.toFixed(2)}
+              {formatMoney(expenseTotal)}
             </p>
           </div>
         </div>
@@ -137,7 +138,7 @@ export default function DashboardHome({
           <DashboardCard
             title="Ingresos"
             description="Registra y visualiza todas tus fuentes de ingresos."
-            value={`$${incomeTotal.toFixed(2)}`}
+            value={`${formatMoney(incomeTotal)}`}
             color="emerald"
             onClick={() => setView("income")}
             icon={
@@ -160,7 +161,7 @@ export default function DashboardHome({
           <DashboardCard
             title="Gastos"
             description="Controla en qué y cuánto estás gastando."
-            value={`$${expenseTotal.toFixed(2)}`}
+            value={`${formatMoney(expenseTotal)}`}
             color="red"
             onClick={() => setView("expense")}
             icon={

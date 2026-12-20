@@ -37,7 +37,7 @@ export default function ChangePasswordForm() {
           Cambiar contraseña
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          Necesitás tu contraseña actual para poner una nueva.
+          Necesitas tu contraseña actual para poner una nueva.
         </p>
       </div>
       <form key={formKey} action={formAction} className="space-y-4 max-w-sm">

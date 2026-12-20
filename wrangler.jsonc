@@ -6,6 +6,9 @@
   "name": "finanzas-app",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Sin esto, el bundler añade __name(...) a las funciones; el script de next-themes se
+  // serializa al HTML y en el navegador falla con "__name is not defined".
+  "keep_names": false,
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"

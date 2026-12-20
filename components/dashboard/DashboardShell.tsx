@@ -23,7 +23,8 @@ export default function DashboardShell({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex h-screen bg-slate-50 dark:bg-slate-800/60 overflow-hidden">
+    // h-dvh: en el celular, 100vh incluye la barra del navegador y corta el final.
+    <div className="flex h-dvh bg-slate-50 dark:bg-slate-800/60 overflow-hidden">
       <IdleLogoutWatcher />
       <OfflineSyncManager />
       {/* Sidebar */}
@@ -39,7 +40,7 @@ export default function DashboardShell({
 
         {/* Scroll container del contenido */}
         <main className="flex-1 overflow-y-auto">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom))]">
             {children}
           </div>
         </main>

@@ -24,6 +24,7 @@ import {
 import type { getAllTransactions } from "@/features/transactions/queries";
 import type { CategoryIconName } from "@/features/transactions/default-categories";
 import { CATEGORY_COLORS } from "@/lib/theme/palette";
+import { formatMoney } from "@/lib/format";
 
 interface ReportsViewProps {
   transactions: Awaited<ReturnType<typeof getAllTransactions>>;
@@ -105,7 +106,7 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
             Ingresos
           </p>
           <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-            ${summary.income.toFixed(2)}
+            {formatMoney(summary.income)}
           </p>
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-5">
@@ -113,7 +114,7 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
             Gastos
           </p>
           <p className="text-2xl font-bold text-red-600 dark:text-red-400">
-            ${summary.expense.toFixed(2)}
+            {formatMoney(summary.expense)}
           </p>
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-5">
@@ -125,7 +126,7 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
               summary.balance >= 0 ? "text-slate-900 dark:text-slate-50" : "text-red-600 dark:text-red-400"
             }`}
           >
-            ${summary.balance.toFixed(2)}
+            {formatMoney(summary.balance)}
           </p>
         </div>
       </div>
@@ -188,7 +189,7 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
                     ))}
                   </Pie>
                   <Tooltip
-                    formatter={(value) => `$${Number(value).toFixed(2)}`}
+                    formatter={(value) => `${formatMoney(Number(value))}`}
                   />
                 </PieChart>
               </ResponsiveContainer>
@@ -214,7 +215,7 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
                           {c.name}
                         </span>
                         <span className="text-sm font-semibold text-slate-900 dark:text-slate-50 shrink-0">
-                          ${c.total.toFixed(2)}
+                          {formatMoney(c.total)}
                         </span>
                       </div>
                       <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-700 mt-1 overflow-hidden">
@@ -243,7 +244,7 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
               <XAxis dataKey="label" tick={{ fontSize: 12, fill: "var(--chart-axis)" }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 12, fill: "var(--chart-axis)" }} axisLine={false} tickLine={false} />
-              <Tooltip formatter={(value) => `$${Number(value).toFixed(2)}`} />
+              <Tooltip formatter={(value) => `${formatMoney(Number(value))}`} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               <Bar dataKey="income" name="Ingresos" fill="var(--color-emerald-600)" radius={[4, 4, 0, 0]} />
               <Bar dataKey="expense" name="Gastos" fill="var(--color-red-500)" radius={[4, 4, 0, 0]} />

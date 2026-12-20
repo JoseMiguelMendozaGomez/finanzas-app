@@ -9,6 +9,7 @@ import {
 import AvatarUploader from "./AvatarUploader";
 import ChangePasswordForm from "./ChangePasswordForm";
 import ResetTransactionsCard from "./ResetTransactionsCard";
+import DeleteAccountCard from "./DeleteAccountCard";
 
 interface ProfileViewProps {
   userId: string;
@@ -116,6 +117,8 @@ export default function ProfileView({
         transactionCount={transactionCount}
         linkedReminderCount={linkedReminderCount}
       />
+
+      <DeleteAccountCard />
     </div>
   );
 }

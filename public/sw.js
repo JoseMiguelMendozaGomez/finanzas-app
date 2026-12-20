@@ -11,7 +11,8 @@
 // el código de la app (ver lib/offline/) las encola en IndexedDB y las
 // reintenta cuando vuelve la señal.
 
-const CACHE_VERSION = "inverza-v1";
+// v2: al activarse borra el caché v1, que podía guardar respuestas con error.
+const CACHE_VERSION = "inverza-v2";
 const OFFLINE_URL = "/offline";
 
 const PRECACHE_URLS = [OFFLINE_URL, "/icons/icon-192.png"];
@@ -61,8 +62,11 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+          // Solo se guarda una página que cargó bien; nunca un error 4xx/5xx.
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+          }
           return response;
         })
         .catch(async () => {
@@ -80,8 +84,10 @@ self.addEventListener("fetch", (event) => {
       caches.match(request).then((cached) => {
         if (cached) return cached;
         return fetch(request).then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+          }
           return response;
         });
       })

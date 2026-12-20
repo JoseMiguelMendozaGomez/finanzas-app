@@ -3,7 +3,8 @@ import Navbar from "@/components/landing/Navbar";
 
 export default function Hero() {
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <section className="relative min-h-dvh flex items-center justify-center overflow-hidden pt-[calc(6rem+env(safe-area-inset-top))] pb-16">
+      {/* El pt de la sección deja libre la barra superior (absoluta) cuando el contenido no cabe en la pantalla del celular. */}
       <Navbar />
       {/* Fondo cálido — domingo tranquilo, no hero oscuro */}
       <div className="absolute inset-0 bg-gradient-to-br from-slate-100 via-slate-50 to-blue-100 dark:from-slate-950 dark:via-slate-900 dark:to-blue-950" />

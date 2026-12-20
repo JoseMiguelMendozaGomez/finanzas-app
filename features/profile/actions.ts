@@ -1,13 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { auth } from "@/lib/auth/config";
+import { auth, signOut } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import {
   updateProfileSchema,
   changePasswordSchema,
   resetTransactionsSchema,
+  deleteAccountSchema,
 } from "./schemas";
 
 export type ActionState = {
@@ -182,4 +183,51 @@ export async function resetTransactionsAction(
         ? "Se borró 1 movimiento. Tus cuentas quedaron en cero."
         : `Se borraron ${count} movimientos. Tus cuentas quedaron en cero.`,
   };
+}
+
+/**
+ * Elimina la cuenta y todos sus datos (lo exigen las tiendas de apps). Pide la contraseña.
+ * Los movimientos se borran primero: su categoría tiene onDelete: Restrict y, en el borrado
+ * en cascada del usuario, Postgres podría intentar borrar una categoría antes que sus
+ * movimientos. El resto (categorías, metas, recordatorios, avatar) cae por Cascade.
+ * También se borran los enlaces de recuperación de contraseña pendientes de ese correo.
+ */
+export async function deleteAccountAction(
+  _prevState: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) {
+    return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
+  }
+
+  const parsed = deleteAccountSchema.safeParse({
+    password: formData.get("password"),
+  });
+  if (!parsed.success) {
+    return { errors: parsed.error.flatten().fieldErrors };
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { email: true, hashedPassword: true },
+  });
+  if (!user?.hashedPassword) {
+    return { message: "No se pudo verificar tu contraseña." };
+  }
+  const isValid = await verifyPassword(parsed.data.password, user.hashedPassword);
+  if (!isValid) {
+    return { errors: { password: ["Contraseña incorrecta"] } };
+  }
+
+  await prisma.$transaction([
+    prisma.transaction.deleteMany({ where: { userId } }),
+    prisma.verificationToken.deleteMany({ where: { identifier: user.email } }),
+    prisma.user.delete({ where: { id: userId } }),
+  ]);
+
+  // Cierra la sesión y lleva a la portada; signOut redirige (lanza), no devuelve.
+  await signOut({ redirectTo: "/?cuenta=eliminada" });
+  return { success: true };
 }

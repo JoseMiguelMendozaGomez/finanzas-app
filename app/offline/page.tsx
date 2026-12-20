@@ -17,7 +17,7 @@ export default function OfflinePage() {
           Estás sin conexión
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-          No pudimos cargar esta página porque no tenés internet en este
+          No pudimos cargar esta página porque no tienes internet en este
           momento. Si ya la habías abierto antes, probá volver atrás — puede
           que esa versión sí esté disponible sin conexión.
         </p>

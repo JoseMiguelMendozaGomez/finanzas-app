@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
@@ -27,7 +29,10 @@ export default function Footer() {
 
         {/* Centro */}
         <p className="text-sm text-center">
-          Proyecto personal de gestión financiera
+          Proyecto personal de gestión financiera ·{" "}
+          <Link href="/privacidad" className="underline hover:text-white">
+            Privacidad
+          </Link>
         </p>
 
         {/* Año */}
