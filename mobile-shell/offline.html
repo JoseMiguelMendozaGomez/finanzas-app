@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Inverza — Sin conexión</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        margin: 0; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: #fff8fc; color: #2a2229;
+        padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+        text-align: center;
+      }
+      @media (prefers-color-scheme: dark) { body { background: #1d171c; color: #f5eef3; } p { color: #b9aeb6; } }
+      .logo { width: 56px; height: 56px; border-radius: 16px; background: #a04c90; color: #fff;
+        display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; margin: 0 auto 20px; }
+      h1 { font-size: 22px; margin: 0 0 8px; }
+      p { margin: 0 0 24px; color: #777175; line-height: 1.5; }
+      button { background: #a04c90; color: #fff; border: 0; border-radius: 12px; padding: 12px 28px;
+        font-size: 16px; font-weight: 600; }
+      button:active { background: #853a77; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="logo" aria-hidden="true">$</div>
+      <h1>Sin conexión</h1>
+      <p>Inverza necesita internet para abrir.<br />Revisa tu conexión e inténtalo de nuevo.</p>
+      <button type="button" onclick="location.href='https://finanzas-app.proyectos-jose-mendoza.workers.dev/dashboard'">
+        Reintentar
+      </button>
+    </main>
+  </body>
+</html>

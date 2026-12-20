@@ -1,0 +1,48 @@
+# Compila el instalable de prueba de Android (APK debug) en los servidores de GitHub,
+# sin Android Studio. Resultado: pestaña Actions → la ejecución → "Artifacts" → inverza-android.
+name: App Android (APK de prueba)
+
+on:
+  workflow_dispatch: # botón "Run workflow" en la pestaña Actions
+  push:
+    branches: [movil, main]
+    paths:
+      - "android/**"
+      - "mobile-shell/**"
+      - "capacitor.config.ts"
+      - "package.json"
+      - ".github/workflows/android.yml"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24 # Capacitor 9 exige Node >= 24
+          cache: npm
+
+      # Solo hace falta el CLI de Capacitor: sin scripts (prisma generate no se usa aquí).
+      - run: npm ci --ignore-scripts
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21 # Capacitor 9 compila con Java 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Copiar configuración y pantalla sin conexión al proyecto Android
+        run: npx cap sync android
+
+      - name: Compilar APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: inverza-android
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14

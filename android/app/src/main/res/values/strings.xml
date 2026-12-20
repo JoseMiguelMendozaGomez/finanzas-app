@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Inverza</string>
+    <string name="title_activity_main">Inverza</string>
+    <string name="package_name">com.inverza.app</string>
+    <string name="custom_url_scheme">com.inverza.app</string>
+</resources>
