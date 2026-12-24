@@ -1,6 +1,6 @@
 "use client";
 
-import { cloneElement, useEffect, useMemo, useState } from "react";
+import { cloneElement, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import {
   ResponsiveContainer,
@@ -26,6 +26,7 @@ import {
 } from "@/features/reports/aggregate";
 import { monthToDate, percentChange } from "@/features/dashboard/overview";
 import { toCsv, downloadCsv } from "@/lib/export/csv";
+import { downloadNodeAsPdf } from "@/lib/export/pdf";
 import type { getAllTransactions } from "@/features/transactions/queries";
 import type { CategoryIconName } from "@/features/transactions/default-categories";
 import { CATEGORY_COLORS } from "@/lib/theme/palette";
@@ -141,6 +142,37 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
     downloadCsv("inverza-historial.csv", toCsv([CSV_HEADER, ...rows]));
   }
 
+  // ── PDF descargable ──
+  // Mientras se genera: ancho fijo, gráficos de tamaño fijo y sin animación,
+  // tapado por un aviso para que no se vea el cambio de tema y de tamaño.
+  const reportRef = useRef<HTMLDivElement>(null);
+  const [exporting, setExporting] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+  async function exportPdf() {
+    const node = reportRef.current;
+    if (!node || exporting) return;
+    setPdfError(null);
+    flushSync(() => {
+      setExporting(true);
+      setPrinting(true);
+    });
+    try {
+      await new Promise((r) => setTimeout(r, 350));
+      const generated = new Date().toLocaleDateString("es-PA", { day: "numeric", month: "long", year: "numeric" });
+      await downloadNodeAsPdf(node, {
+        fileName: `inverza-reporte-${year}-${String(month + 1).padStart(2, "0")}.pdf`,
+        title: `Reporte de ${MONTH_NAMES[month].toLowerCase()} ${year}`,
+        subtitle: `Generado el ${generated}`,
+      });
+    } catch (err) {
+      console.error(err);
+      setPdfError("No se pudo generar el PDF. Intenta de nuevo.");
+    } finally {
+      setExporting(false);
+      setPrinting(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -156,13 +188,20 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
         <button type="button" onClick={exportAll} className={exportBtn}>
           <DownloadIcon /> Todo el historial (CSV)
         </button>
-        <button type="button" onClick={() => window.print()} className={exportBtn}>
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-          </svg>
-          Guardar como PDF
+        <button type="button" onClick={exportPdf} disabled={exporting} className={exportBtn}>
+          <DownloadIcon /> {exporting ? "Generando PDF..." : `PDF de ${MONTH_NAMES[month].toLowerCase()}`}
         </button>
       </div>
+      {pdfError && (
+        <p className="text-sm text-red-600 dark:text-red-400 -mt-3" role="alert">
+          {pdfError}
+        </p>
+      )}
+      {exporting && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/95 dark:bg-slate-900/95 print:hidden" role="status">
+          <p className="text-sm font-medium text-slate-600 dark:text-slate-300">Generando tu PDF...</p>
+        </div>
+      )}
 
       {/* Selector de mes */}
       <div className="flex items-center justify-center gap-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm px-4 py-3">
@@ -191,6 +230,8 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
         </button>
       </div>
 
+      {/* Contenido del reporte: esto es lo que va al PDF */}
+      <div ref={reportRef} className="space-y-6" style={exporting ? { width: 800 } : undefined}>
       {/* Resumen del mes */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-5">
@@ -366,6 +407,7 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
             </BarChart>
           </ChartFrame>
         </div>
+      </div>
       </div>
     </div>
   );
