@@ -14,6 +14,8 @@ import {
   type CategoryIconName,
 } from "@/features/transactions/default-categories";
 import { useFormFields } from "@/lib/hooks/useFormFields";
+import type { BudgetProgressItem } from "@/features/budgets/progress";
+import BudgetEditor from "./BudgetEditor";
 
 interface CategoryRowProps {
   id: string;
@@ -22,6 +24,8 @@ interface CategoryRowProps {
   icon: string | null;
   color: string | null;
   transactionCount: number;
+  /** Solo en categorías de gasto: progreso del presupuesto del mes (null si no tiene). */
+  budget?: BudgetProgressItem | null;
 }
 
 const initialState: ActionState = {};
@@ -33,6 +37,7 @@ export default function CategoryRow({
   icon,
   color,
   transactionCount,
+  budget,
 }: CategoryRowProps) {
   const [editing, setEditing] = useState(false);
   const [state, formAction, isPending] = useActionState(
@@ -168,7 +173,7 @@ export default function CategoryRow({
           <p className="text-xs text-slate-400 dark:text-slate-500">
             {transactionCount === 0
               ? "Sin uso"
-              : `${transactionCount} transacción${transactionCount === 1 ? "" : "es"}`}
+              : `${transactionCount} ${transactionCount === 1 ? "transacción" : "transacciones"}`}
           </p>
         </div>
       </div>
@@ -212,6 +217,7 @@ export default function CategoryRow({
         </button>
       </div>
       </div>
+      {type === "EXPENSE" && <BudgetEditor categoryId={id} progress={budget ?? null} />}
       {deleteMessage && (
         <p className="text-xs text-red-600 dark:text-red-400 mt-2">{deleteMessage}</p>
       )}
@@ -226,7 +232,7 @@ export default function CategoryRow({
           transactionCount > 0
             ? `Dejará de aparecer entre las categorías de ${
                 type === "INCOME" ? "ingresos" : "gastos"
-              } y solo estará disponible al registrar un ${otherTypeLabel}. Sus ${transactionCount} transacción${transactionCount === 1 ? "" : "es"} también cambiará${transactionCount === 1 ? "" : "n"} a tipo ${otherTypeLabel}.`
+              } y solo estará disponible al registrar un ${otherTypeLabel}. Sus ${transactionCount} ${transactionCount === 1 ? "transacción" : "transacciones"} también cambiará${transactionCount === 1 ? "" : "n"} a tipo ${otherTypeLabel}.`
             : `Dejará de aparecer entre las categorías de ${
                 type === "INCOME" ? "ingresos" : "gastos"
               } y solo estará disponible al registrar un ${otherTypeLabel}.`

@@ -5,21 +5,26 @@ import { PageHeader } from "@/components/ui";
 import CategoryRow from "./CategoryRow";
 import NewCategoryForm from "./NewCategoryForm";
 import type { getAllCategoriesWithCounts } from "@/features/transactions/queries";
+import type { BudgetProgressItem } from "@/features/budgets/progress";
 
 type Categories = Awaited<ReturnType<typeof getAllCategoriesWithCounts>>;
 
 interface CategoriesViewProps {
   categories: Categories;
+  /** Progreso de presupuestos del mes, por id de categoría. */
+  budgets: Record<string, BudgetProgressItem>;
 }
 
 function CategorySection({
   title,
   type,
   categories,
+  budgets,
 }: {
   title: string;
   type: "INCOME" | "EXPENSE";
   categories: Categories;
+  budgets: Record<string, BudgetProgressItem>;
 }) {
   const [addingNew, setAddingNew] = useState(false);
 
@@ -61,6 +66,7 @@ function CategorySection({
               icon={cat.icon}
               color={cat.color}
               transactionCount={cat._count.transactions}
+              budget={budgets[cat.id] ?? null}
             />
           ))}
         </div>
@@ -69,7 +75,7 @@ function CategorySection({
   );
 }
 
-export default function CategoriesView({ categories }: CategoriesViewProps) {
+export default function CategoriesView({ categories, budgets }: CategoriesViewProps) {
   const income = categories.filter((c) => c.type === "INCOME");
   const expense = categories.filter((c) => c.type === "EXPENSE");
 
@@ -80,8 +86,8 @@ export default function CategoriesView({ categories }: CategoriesViewProps) {
         description="Organiza y personaliza las categorías de tus ingresos y gastos."
       />
 
-      <CategorySection title="Ingresos" type="INCOME" categories={income} />
-      <CategorySection title="Gastos" type="EXPENSE" categories={expense} />
+      <CategorySection title="Ingresos" type="INCOME" categories={income} budgets={budgets} />
+      <CategorySection title="Gastos" type="EXPENSE" categories={expense} budgets={budgets} />
     </div>
   );
 }

@@ -449,6 +449,8 @@ export async function changeCategoryTypeAction(
         where: { categoryId, userId },
         data: { type: newType },
       }),
+      // Un ingreso no lleva presupuesto: si deja de ser gasto, se quita.
+      prisma.budget.deleteMany({ where: { categoryId, userId } }),
     ]);
   } catch (error) {
     if (
