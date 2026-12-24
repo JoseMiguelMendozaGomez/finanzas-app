@@ -3,13 +3,17 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/config";
 import DashboardHome from "@/components/dashboard/DashboardHome";
 import {
+  getAllTransactions,
   getCategories,
   getTransactionsByType,
   getTransactionTotal,
 } from "@/features/transactions/queries";
-import { getGoalsSummary } from "@/features/goals/queries";
-import { getPendingRemindersSummary } from "@/features/reminders/queries";
+import { getGoals } from "@/features/goals/queries";
+import { getReminders } from "@/features/reminders/queries";
 import { getProfile } from "@/features/profile/queries";
+import { getBudgets } from "@/features/budgets/queries";
+import { computeBudgetProgress } from "@/features/budgets/progress";
+import { buildOverview } from "@/features/dashboard/overview";
 
 export const metadata: Metadata = {
   title: "Dashboard — Inverza",
@@ -23,49 +27,68 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<{ vista?: string }>;
 }) {
-  const { vista } = await searchParams;
-  const view = VIEWS[vista as keyof typeof VIEWS] ?? "overview";
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
-
   const userId = session.user.id;
 
-  const [
-    incomeCategories,
-    incomeTransactions,
-    incomeTotal,
-    expenseCategories,
-    expenseTransactions,
-    expenseTotal,
-    goalsSummary,
-    remindersSummary,
-    profile,
-  ] = await Promise.all([
-    getCategories(userId, "INCOME"),
-    getTransactionsByType(userId, "INCOME"),
-    getTransactionTotal(userId, "INCOME"),
-    getCategories(userId, "EXPENSE"),
-    getTransactionsByType(userId, "EXPENSE"),
-    getTransactionTotal(userId, "EXPENSE"),
-    getGoalsSummary(userId),
-    getPendingRemindersSummary(userId),
-    getProfile(userId),
-  ]);
+  const { vista } = await searchParams;
+  const view = VIEWS[vista as keyof typeof VIEWS];
+
+  // Registro de ingresos o gastos: solo lo que ese formulario necesita.
+  if (view) {
+    const type = view === "income" ? "INCOME" : "EXPENSE";
+    const [categories, transactions, total] = await Promise.all([
+      getCategories(userId, type),
+      getTransactionsByType(userId, type),
+      getTransactionTotal(userId, type),
+    ]);
+    return <DashboardHome view={view} categories={categories} transactions={transactions} total={total} />;
+  }
+
+  const [transactions, incomeTotal, expenseTotal, goals, reminders, budgets, expenseCategories, profile] =
+    await Promise.all([
+      getAllTransactions(userId),
+      getTransactionTotal(userId, "INCOME"),
+      getTransactionTotal(userId, "EXPENSE"),
+      getGoals(userId),
+      getReminders(userId),
+      getBudgets(userId),
+      getCategories(userId, "EXPENSE"),
+      getProfile(userId),
+    ]);
+
+  const now = new Date();
+  const overview = buildOverview(transactions, now);
+  const budgetProgress = computeBudgetProgress(
+    transactions,
+    budgets,
+    expenseCategories.categories,
+    now.getFullYear(),
+    now.getMonth()
+  );
 
   return (
     <DashboardHome
-      incomeTotal={incomeTotal}
-      incomeCategories={incomeCategories}
-      incomeTransactions={incomeTransactions}
-      expenseTotal={expenseTotal}
-      expenseCategories={expenseCategories}
-      expenseTransactions={expenseTransactions}
-      goalsCount={goalsSummary.count}
-      goalsAchieved={goalsSummary.achieved}
-      remindersPending={remindersSummary.pendingCount}
-      remindersOverdue={remindersSummary.overdue}
-      userName={profile?.name ?? null}
-      view={view}
+      view="overview"
+      overview={{
+        data: overview,
+        allTimeBalance: incomeTotal - expenseTotal,
+        budgets: budgetProgress,
+        // Metas sin completar primero, las más cerca de lograrse arriba.
+        goals: goals
+          .map((g) => ({ id: g.id, name: g.name, targetAmount: g.targetAmount, currentAmount: g.currentAmount }))
+          .sort((a, b) => {
+            const done = (g: typeof a) => g.currentAmount >= g.targetAmount;
+            return Number(done(a)) - Number(done(b)) || b.currentAmount / b.targetAmount - a.currentAmount / a.targetAmount;
+          })
+          .slice(0, 3),
+        reminders: reminders
+          .filter((r) => r.status === "PENDING")
+          .sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime())
+          .slice(0, 3)
+          .map((r) => ({ id: r.id, title: r.title, dueDate: r.dueDate.toISOString(), status: r.status })),
+        userName: profile?.name ?? null,
+      }}
     />
   );
 }
