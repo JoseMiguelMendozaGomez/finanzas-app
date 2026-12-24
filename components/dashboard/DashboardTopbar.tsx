@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import AppLogo from "@/components/ui/AppLogo";
+import { QUICK_ADD_LINKS } from "@/components/dashboard/QuickAddFab";
 import UserAvatarImage from "@/components/ui/UserAvatarImage";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import type { DashboardUser } from "@/components/dashboard/types";
@@ -39,8 +43,28 @@ export default function DashboardTopbar({
       {/* Separador visual mobile */}
       <div className="lg:hidden w-px h-5 bg-slate-200 dark:bg-slate-700 shrink-0" />
 
-      {/* Breadcrumb / espacio flexible */}
-      <div className="flex-1 min-w-0" />
+      {/* Logo en el celular (en computadora ya está en el menú lateral) */}
+      <div className="flex-1 min-w-0">
+        <div className="lg:hidden">
+          <AppLogo href="/dashboard" size="sm" />
+        </div>
+      </div>
+
+      {/* Registrar rápido — en computadora (en el celular está el botón flotante) */}
+      <div className="hidden lg:flex items-center gap-2 mr-1">
+        <Link
+          href={QUICK_ADD_LINKS.EXPENSE}
+          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-sm font-semibold bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20 transition-colors"
+        >
+          <span aria-hidden="true">−</span> Gasto
+        </Link>
+        <Link
+          href={QUICK_ADD_LINKS.INCOME}
+          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20 transition-colors"
+        >
+          <span aria-hidden="true">+</span> Ingreso
+        </Link>
+      </div>
 
       {/* Acciones del header */}
       <div className="flex items-center gap-2">

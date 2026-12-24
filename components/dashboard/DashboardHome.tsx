@@ -24,6 +24,8 @@ interface DashboardHomeProps {
   remindersPending: number;
   remindersOverdue: number;
   userName: string | null;
+  /** Viene de la URL (?vista=gasto|ingreso) para poder abrirla desde cualquier página. */
+  view: "overview" | "income" | "expense";
 }
 
 const roadmap = ["Exportar reportes a PDF", "Inicio de sesión con Google"];
@@ -40,11 +42,16 @@ export default function DashboardHome({
   remindersPending,
   remindersOverdue,
   userName,
+  view,
 }: DashboardHomeProps) {
   const router = useRouter();
-  const [view, setView] = useState<"overview" | "income" | "expense">(
-    "overview"
-  );
+  function setView(next: "overview" | "income" | "expense") {
+    router.push(
+      next === "overview"
+        ? "/dashboard"
+        : `/dashboard?vista=${next === "income" ? "ingreso" : "gasto"}`
+    );
+  }
   const balance = incomeTotal - expenseTotal;
   // Se calcula en el cliente (después del montaje) en vez de en el render
   // inicial para evitar un mismatch de hidratación si la hora del servidor
@@ -87,7 +94,6 @@ export default function DashboardHome({
     <div className="space-y-8">
       {/* Header con saludo personalizado */}
       <PageHeader
-        eyebrow="Inverza"
         title={`${greeting}${userName ? `, ${userName}` : ""}`}
         description="Resumen general de tu situación financiera personal."
       />

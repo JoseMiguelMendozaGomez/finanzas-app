@@ -210,7 +210,6 @@ export default function TransactionView({
           </svg>
         </button>
         <PageHeader
-          eyebrow="Inverza"
           title={copy.title}
           description={`Total registrado: ${formatMoney(total)}`}
         />

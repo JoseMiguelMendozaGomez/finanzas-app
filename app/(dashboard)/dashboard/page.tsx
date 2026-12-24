@@ -16,7 +16,15 @@ export const metadata: Metadata = {
   description: "Panel principal de tu gestión financiera personal.",
 };
 
-export default async function DashboardPage() {
+const VIEWS = { gasto: "expense", ingreso: "income" } as const;
+
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ vista?: string }>;
+}) {
+  const { vista } = await searchParams;
+  const view = VIEWS[vista as keyof typeof VIEWS] ?? "overview";
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
@@ -57,6 +65,7 @@ export default async function DashboardPage() {
       remindersPending={remindersSummary.pendingCount}
       remindersOverdue={remindersSummary.overdue}
       userName={profile?.name ?? null}
+      view={view}
     />
   );
 }

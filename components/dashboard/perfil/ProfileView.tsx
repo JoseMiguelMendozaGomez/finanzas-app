@@ -43,7 +43,6 @@ export default function ProfileView({
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Inverza"
         title="Perfil"
         description="Tu cuenta y cómo queres que te llamemos."
       />

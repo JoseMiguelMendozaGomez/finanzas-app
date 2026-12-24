@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import DashboardTopbar from "@/components/dashboard/DashboardTopbar";
 import IdleLogoutWatcher from "@/components/dashboard/IdleLogoutWatcher";
 import OfflineSyncManager from "@/components/dashboard/OfflineSyncManager";
+import QuickAddFab from "@/components/dashboard/QuickAddFab";
 import type { DashboardUser } from "@/components/dashboard/types";
 
 interface DashboardShellProps {
@@ -40,11 +41,16 @@ export default function DashboardShell({
 
         {/* Scroll container del contenido */}
         <main className="flex-1 overflow-y-auto">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom))]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-[calc(2rem+env(safe-area-inset-bottom))]">
             {children}
           </div>
         </main>
       </div>
+
+      {/* useSearchParams necesita un límite de Suspense */}
+      <Suspense fallback={null}>
+        <QuickAddFab />
+      </Suspense>
     </div>
   );
 }
