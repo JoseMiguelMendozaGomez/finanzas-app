@@ -27,6 +27,9 @@ export async function downloadNodeAsPdf(node: HTMLElement, { fileName, title, su
   const root = document.documentElement;
   const wasDark = root.classList.contains("dark");
   if (wasDark) root.classList.remove("dark");
+  // El PDF lleva los montos reales aunque estén ocultos en pantalla.
+  const wasHidden = root.classList.contains("hide-money");
+  if (wasHidden) root.classList.remove("hide-money");
 
   let canvas: HTMLCanvasElement;
   let breaks: number[];
@@ -41,6 +44,7 @@ export async function downloadNodeAsPdf(node: HTMLElement, { fileName, title, su
     canvas = await toCanvas(node, { pixelRatio: 2, backgroundColor: "#ffffff", cacheBust: true });
   } finally {
     if (wasDark) root.classList.add("dark");
+    if (wasHidden) root.classList.add("hide-money");
   }
 
   const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });

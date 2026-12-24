@@ -7,7 +7,7 @@ const BAR_COLOR = {
 } as const;
 
 /** Barra de progreso de un presupuesto: verde, ámbar desde el 80 %, roja al pasarse. */
-export default function BudgetBar({ item }: { item: BudgetProgressItem }) {
+export default function BudgetBar({ item }: { item: Pick<BudgetProgressItem, "pct" | "status" | "name"> }) {
   const width = Math.min(item.pct, 100);
   return (
     <div

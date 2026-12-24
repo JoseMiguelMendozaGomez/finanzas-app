@@ -11,10 +11,12 @@ import {
 import { getGoals } from "@/features/goals/queries";
 import { getReminders } from "@/features/reminders/queries";
 import { getProfile } from "@/features/profile/queries";
-import { getBudgets } from "@/features/budgets/queries";
-import { computeBudgetProgress } from "@/features/budgets/progress";
+import { getBudgets, getMonthlyBudget } from "@/features/budgets/queries";
+import { computeBudgetProgress, computeTotalBudget } from "@/features/budgets/progress";
+import { computeAchievements } from "@/features/achievements/compute";
+import { computeCardStatus, computeWalletBalances, netWorth } from "@/features/wallets/balances";
 import { buildOverview } from "@/features/dashboard/overview";
-import { getWallets } from "@/features/wallets/queries";
+import { getTransfers, getWallets } from "@/features/wallets/queries";
 import { getRules } from "@/features/rules/queries";
 
 export const metadata: Metadata = {
@@ -58,7 +60,7 @@ export default async function DashboardPage({
     );
   }
 
-  const [transactions, incomeTotal, expenseTotal, goals, reminders, budgets, expenseCategories, profile] =
+  const [transactions, incomeTotal, expenseTotal, goals, reminders, budgets, expenseCategories, profile, monthlyBudget, wallets, transfers] =
     await Promise.all([
       getAllTransactions(userId),
       getTransactionTotal(userId, "INCOME"),
@@ -68,6 +70,9 @@ export default async function DashboardPage({
       getBudgets(userId),
       getCategories(userId, "EXPENSE"),
       getProfile(userId),
+      getMonthlyBudget(userId),
+      getWallets(userId),
+      getTransfers(userId),
     ]);
 
   const now = new Date();
@@ -80,6 +85,14 @@ export default async function DashboardPage({
     now.getMonth()
   );
 
+  const activeWallets = wallets.filter((w) => !w.archived);
+  const balances = computeWalletBalances(wallets, transactions, transfers, now);
+  const cardDue = activeWallets
+    .filter((w) => w.kind === "CREDIT_CARD")
+    .map((w) => ({ w, s: computeCardStatus(w, balances.get(w.id) ?? 0, transactions, transfers, now) }))
+    .filter(({ s }) => s.toPay > 0 && s.cycle)
+    .sort((a, b) => a.s.cycle!.paymentDue.getTime() - b.s.cycle!.paymentDue.getTime())[0];
+
   return (
     <DashboardHome
       view="overview"
@@ -87,6 +100,22 @@ export default async function DashboardPage({
         data: overview,
         allTimeBalance: incomeTotal - expenseTotal,
         budgets: budgetProgress,
+        totalBudget: computeTotalBudget(transactions, monthlyBudget, now.getFullYear(), now.getMonth()),
+        wallets: activeWallets.length
+          ? {
+              netWorth: netWorth(wallets, balances),
+              items: activeWallets.map((w) => ({ id: w.id, name: w.name, kind: w.kind, balance: balances.get(w.id) ?? 0 })),
+              cardDue: cardDue ? { name: cardDue.w.name, toPay: cardDue.s.toPay, due: cardDue.s.cycle!.paymentDue.toISOString() } : null,
+            }
+          : null,
+        achievements: computeAchievements({
+          transactions,
+          goals,
+          monthlyBudget,
+          categoryBudgets: budgets,
+          walletCount: wallets.length,
+          now,
+        }),
         // Metas sin completar primero, las más cerca de lograrse arriba.
         goals: goals
           .map((g) => ({ id: g.id, name: g.name, targetAmount: g.targetAmount, currentAmount: g.currentAmount }))

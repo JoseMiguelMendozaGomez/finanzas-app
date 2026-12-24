@@ -7,7 +7,11 @@ import BudgetBar from "@/components/dashboard/BudgetBar";
 import { QUICK_ADD_LINKS } from "@/components/dashboard/QuickAddFab";
 import { getGreeting } from "@/features/profile/greeting";
 import type { DashboardOverviewData } from "@/features/dashboard/overview";
-import type { BudgetProgressItem } from "@/features/budgets/progress";
+import type { BudgetProgressItem, TotalBudgetProgress } from "@/features/budgets/progress";
+import type { AchievementsData } from "@/features/achievements/compute";
+import type { WalletKindValue } from "@/features/wallets/balances";
+import WalletIcon from "@/components/dashboard/wallets/WalletIcon";
+import AchievementsCard from "@/components/dashboard/AchievementsCard";
 import type { CategoryIconName } from "@/features/transactions/default-categories";
 import { MONTH_NAMES, addMonths } from "@/lib/utils/dates";
 import { dueDateStatus } from "@/lib/utils/reminders";
@@ -18,6 +22,13 @@ export interface OverviewGoal {
   name: string;
   targetAmount: number;
   currentAmount: number;
+}
+
+export interface OverviewWallets {
+  netWorth: number;
+  items: { id: string; name: string; kind: WalletKindValue; balance: number }[];
+  /** Tarjeta con pago pendiente más cercano. */
+  cardDue: { name: string; toPay: number; due: string } | null;
 }
 
 export interface OverviewReminder {
@@ -32,6 +43,9 @@ interface DashboardOverviewProps {
   /** Ingresos menos gastos de toda la historia, hasta hoy. */
   allTimeBalance: number;
   budgets: BudgetProgressItem[];
+  totalBudget: TotalBudgetProgress | null;
+  wallets: OverviewWallets | null;
+  achievements: AchievementsData;
   goals: OverviewGoal[];
   reminders: OverviewReminder[];
   userName: string | null;
@@ -53,6 +67,9 @@ export default function DashboardOverview({
   data,
   allTimeBalance,
   budgets,
+  totalBudget,
+  wallets,
+  achievements,
   goals,
   reminders,
   userName,
@@ -74,6 +91,13 @@ export default function DashboardOverview({
   const change = data.expenseChangePct;
   const overBudget = budgets.filter((b) => b.status === "over");
   const nearBudget = budgets.filter((b) => b.status === "warning");
+  // Aviso: primero el tope total, luego las categorías.
+  const budgetAlerts: React.ReactNode[] = [];
+  if (totalBudget?.status === "over") budgetAlerts.push(<>Te pasaste de tu tope del mes por <span className="money">{formatMoney(totalBudget.spent - totalBudget.budget)}</span>.</>);
+  else if (totalBudget?.status === "warning") budgetAlerts.push(`Ya usaste el ${Math.round(totalBudget.pct)} % de tu tope del mes.`);
+  if (overBudget.length) budgetAlerts.push(`Te pasaste del presupuesto en ${overBudget.map((b) => b.name).join(", ")}.`);
+  else if (nearBudget.length) budgetAlerts.push(`Casi llegas al presupuesto en ${nearBudget.map((b) => b.name).join(", ")}.`);
+  const budgetAlertOver = totalBudget?.status === "over" || overBudget.length > 0;
 
   return (
     <div className="space-y-6">
@@ -96,16 +120,16 @@ export default function DashboardOverview({
             <div className="absolute -right-4 bottom-[-5rem] w-40 h-40 rounded-full bg-accent-400/20" aria-hidden="true" />
             <div className="relative">
               <p className="text-sm font-medium text-white/80">Balance de {monthName}</p>
-              <p className="mt-1 text-4xl sm:text-5xl font-bold tabular-nums tracking-tight">{signed(monthBalance)}</p>
+              <p className="money mt-1 text-4xl sm:text-5xl font-bold tabular-nums tracking-tight">{signed(monthBalance)}</p>
 
               <div className="mt-5 grid grid-cols-2 gap-4 max-w-sm">
                 <div>
                   <p className="text-xs text-white/70">Ingresos</p>
-                  <p className="text-lg font-semibold tabular-nums">{formatMoney(data.current.income)}</p>
+                  <p className="money text-lg font-semibold tabular-nums">{formatMoney(data.current.income)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-white/70">Gastos</p>
-                  <p className="text-lg font-semibold tabular-nums">{formatMoney(data.current.expense)}</p>
+                  <p className="money text-lg font-semibold tabular-nums">{formatMoney(data.current.expense)}</p>
                 </div>
               </div>
 
@@ -120,13 +144,13 @@ export default function DashboardOverview({
                 )}
                 {data.topExpense && (
                   <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium">
-                    Mayor gasto: {data.topExpense.name} · {formatMoney(data.topExpense.total)}
+                    Mayor gasto: {data.topExpense.name} · <span className="money ml-1">{formatMoney(data.topExpense.total)}</span>
                   </span>
                 )}
               </div>
 
               <p className="mt-4 text-xs text-white/70">
-                Balance acumulado: <span className="font-semibold text-white tabular-nums">{signed(allTimeBalance)}</span>
+                Balance acumulado: <span className="money font-semibold text-white tabular-nums">{signed(allTimeBalance)}</span>
               </p>
             </div>
           </section>
@@ -150,22 +174,52 @@ export default function DashboardOverview({
           </div>
 
           {/* Aviso de presupuestos */}
-          {(overBudget.length > 0 || nearBudget.length > 0) && (
+          {budgetAlerts.length > 0 && (
             <div
               className={`rounded-2xl border px-4 py-3 text-sm ${
-                overBudget.length > 0
+                budgetAlertOver
                   ? "bg-red-50 border-red-100 text-red-800 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-300"
                   : "bg-amber-50 border-amber-100 text-amber-800 dark:bg-amber-500/10 dark:border-amber-500/20 dark:text-amber-300"
               }`}
               role="status"
             >
-              {overBudget.length > 0
-                ? `Te pasaste del presupuesto en ${overBudget.map((b) => b.name).join(", ")}.`
-                : `Casi llegas al presupuesto en ${nearBudget.map((b) => b.name).join(", ")}.`}
+              {budgetAlerts.map((a, i) => <span key={i}>{i > 0 ? " " : ""}{a}</span>)}
             </div>
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {/* Cuentas */}
+            {wallets && (
+              <section className={card}>
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className={cardTitle}>Tus cuentas</h2>
+                  <Link href="/cuentas" className={linkCls}>Ver cuentas</Link>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Tu dinero hoy</p>
+                <p className="money text-2xl font-bold text-slate-900 dark:text-slate-50 tabular-nums mb-3">{signed(wallets.netWorth)}</p>
+                <ul className="divide-y divide-slate-100 dark:divide-slate-700/60">
+                  {wallets.items.slice(0, 4).map((w) => (
+                    <li key={w.id} className="flex items-center justify-between gap-3 py-2">
+                      <span className="flex items-center gap-2 min-w-0 text-sm text-slate-700 dark:text-slate-200">
+                        <WalletIcon kind={w.kind} className="w-4 h-4 shrink-0 text-slate-400" />
+                        <span className="truncate">{w.name}</span>
+                      </span>
+                      <span className={`money text-sm font-semibold tabular-nums shrink-0 ${w.balance < 0 ? "text-red-600 dark:text-red-400" : "text-slate-800 dark:text-slate-100"}`}>
+                        {signed(w.balance)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {wallets.cardDue && (
+                  <p className="mt-3 text-xs rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 px-3 py-2">
+                    Paga <span className="money font-semibold">{formatMoney(wallets.cardDue.toPay)}</span> de {wallets.cardDue.name} antes del {shortDate(wallets.cardDue.due)}.
+                  </p>
+                )}
+              </section>
+            )}
+
+            <AchievementsCard data={achievements} />
+
             {/* Últimos movimientos */}
             <section className={card}>
               <div className="flex items-center justify-between mb-3">
@@ -192,7 +246,7 @@ export default function DashboardOverview({
                         </p>
                       </div>
                       <p
-                        className={`text-sm font-semibold tabular-nums shrink-0 ${
+                        className={`money text-sm font-semibold tabular-nums shrink-0 ${
                           t.type === "INCOME" ? "text-emerald-600 dark:text-emerald-400" : "text-slate-800 dark:text-slate-100"
                         }`}
                       >
@@ -211,7 +265,20 @@ export default function DashboardOverview({
                 <h2 className={cardTitle}>Presupuestos de {monthName}</h2>
                 <Link href="/categorias" className={linkCls}>{budgets.length ? "Editar" : "Crear"}</Link>
               </div>
-              {budgets.length === 0 ? (
+              {totalBudget && (
+                <div className="mb-4 pb-4 border-b border-slate-100 dark:border-slate-700/60">
+                  <div className="flex items-baseline justify-between gap-2 mb-1.5">
+                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">Total del mes</span>
+                    <span className="money text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+                      {totalBudget.status === "over"
+                        ? `Te pasaste ${formatMoney(totalBudget.spent - totalBudget.budget)}`
+                        : `Quedan ${formatMoney(totalBudget.budget - totalBudget.spent)}`}
+                    </span>
+                  </div>
+                  <BudgetBar item={{ ...totalBudget, name: "Total del mes" }} />
+                </div>
+              )}
+              {budgets.length === 0 && !totalBudget ? (
                 <p className="text-sm text-slate-500 dark:text-slate-400">
                   Ponle un tope mensual a tus gastos (comida, salidas…) y aquí verás cuánto te queda. Se crean en{" "}
                   <Link href="/categorias" className="font-medium text-blue-600 dark:text-blue-400">Categorías</Link>.
@@ -222,7 +289,7 @@ export default function DashboardOverview({
                     <li key={b.categoryId}>
                       <div className="flex items-baseline justify-between gap-2 mb-1.5">
                         <span className="text-sm font-medium text-slate-700 dark:text-slate-200 truncate">{b.name}</span>
-                        <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+                        <span className="money text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
                           {b.status === "over"
                             ? `Te pasaste ${formatMoney(b.spent - b.budget)}`
                             : `Quedan ${formatMoney(b.budget - b.spent)}`}
@@ -282,7 +349,7 @@ export default function DashboardOverview({
                         <div className="flex items-baseline justify-between gap-2 mb-1.5">
                           <span className="text-sm font-medium text-slate-700 dark:text-slate-200 truncate">{g.name}</span>
                           <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
-                            {Math.round(pct)}% de {formatMoney(g.targetAmount)}
+                            {Math.round(pct)}% de <span className="money">{formatMoney(g.targetAmount)}</span>
                           </span>
                         </div>
                         <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">

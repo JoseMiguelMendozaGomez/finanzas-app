@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/config";
 import { getAllCategoriesWithCounts, getAllTransactions } from "@/features/transactions/queries";
-import { getBudgets } from "@/features/budgets/queries";
-import { computeBudgetProgress } from "@/features/budgets/progress";
+import { getBudgets, getMonthlyBudget } from "@/features/budgets/queries";
+import { computeBudgetProgress, computeTotalBudget } from "@/features/budgets/progress";
+import { getRules } from "@/features/rules/queries";
 import CategoriesView from "@/components/dashboard/categorias/CategoriesView";
 
 export const metadata: Metadata = {
@@ -16,10 +17,12 @@ export default async function CategoriasPage() {
   if (!session?.user?.id) redirect("/login");
 
   const userId = session.user.id;
-  const [categories, budgets, transactions] = await Promise.all([
+  const [categories, budgets, transactions, monthlyBudget, rules] = await Promise.all([
     getAllCategoriesWithCounts(userId),
     getBudgets(userId),
     getAllTransactions(userId),
+    getMonthlyBudget(userId),
+    getRules(userId),
   ]);
   const now = new Date();
   const progress = computeBudgetProgress(transactions, budgets, categories, now.getFullYear(), now.getMonth());
@@ -28,6 +31,8 @@ export default async function CategoriasPage() {
     <CategoriesView
       categories={categories}
       budgets={Object.fromEntries(progress.map((p) => [p.categoryId, p]))}
+      totalBudget={computeTotalBudget(transactions, monthlyBudget, now.getFullYear(), now.getMonth())}
+      rules={rules}
     />
   );
 }

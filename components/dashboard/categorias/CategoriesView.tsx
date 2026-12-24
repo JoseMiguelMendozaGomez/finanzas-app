@@ -5,7 +5,10 @@ import { PageHeader } from "@/components/ui";
 import CategoryRow from "./CategoryRow";
 import NewCategoryForm from "./NewCategoryForm";
 import type { getAllCategoriesWithCounts } from "@/features/transactions/queries";
-import type { BudgetProgressItem } from "@/features/budgets/progress";
+import type { BudgetProgressItem, TotalBudgetProgress } from "@/features/budgets/progress";
+import type { RuleItem } from "@/features/rules/queries";
+import TotalBudgetCard from "./TotalBudgetCard";
+import RulesSection from "./RulesSection";
 
 type Categories = Awaited<ReturnType<typeof getAllCategoriesWithCounts>>;
 
@@ -13,6 +16,8 @@ interface CategoriesViewProps {
   categories: Categories;
   /** Progreso de presupuestos del mes, por id de categoría. */
   budgets: Record<string, BudgetProgressItem>;
+  totalBudget: TotalBudgetProgress | null;
+  rules: RuleItem[];
 }
 
 function CategorySection({
@@ -75,7 +80,7 @@ function CategorySection({
   );
 }
 
-export default function CategoriesView({ categories, budgets }: CategoriesViewProps) {
+export default function CategoriesView({ categories, budgets, totalBudget, rules }: CategoriesViewProps) {
   const income = categories.filter((c) => c.type === "INCOME");
   const expense = categories.filter((c) => c.type === "EXPENSE");
 
@@ -87,7 +92,9 @@ export default function CategoriesView({ categories, budgets }: CategoriesViewPr
       />
 
       <CategorySection title="Ingresos" type="INCOME" categories={income} budgets={budgets} />
+      <TotalBudgetCard progress={totalBudget} />
       <CategorySection title="Gastos" type="EXPENSE" categories={expense} budgets={budgets} />
+      <RulesSection rules={rules} categories={categories} />
     </div>
   );
 }

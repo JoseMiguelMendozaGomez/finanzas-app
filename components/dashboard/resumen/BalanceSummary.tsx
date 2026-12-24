@@ -28,19 +28,19 @@ export default function BalanceSummary({
         <div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Ingresos</p>
           <p className="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">
-            {formatMoney(income)}
+            <span className="money">{formatMoney(income)}</span>
           </p>
         </div>
         <div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Gastos</p>
           <p className="text-lg sm:text-xl font-bold text-red-600 dark:text-red-400">
-            {formatMoney(expense)}
+            <span className="money">{formatMoney(expense)}</span>
           </p>
         </div>
         <div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Balance</p>
           <p className={`text-lg sm:text-xl font-bold ${balanceColor}`}>
-            {balance < 0 ? "-" : ""}{formatMoney(Math.abs(balance))}
+            {balance < 0 ? "-" : ""}<span className="money">{formatMoney(Math.abs(balance))}</span>
           </p>
         </div>
       </div>

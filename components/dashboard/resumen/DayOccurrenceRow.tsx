@@ -111,7 +111,7 @@ export default function DayOccurrenceRow({
           } ${projected ? "opacity-60" : ""}`}
         >
           {transaction.type === "INCOME" ? "+" : "-"}
-          {formatMoney(transaction.amount)}
+          <span className="money">{formatMoney(transaction.amount)}</span>
         </span>
         <button
           type="button"

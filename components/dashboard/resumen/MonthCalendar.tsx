@@ -140,15 +140,15 @@ export default function MonthCalendar({
                 {totals?.income ? (
                   <p className="text-[9px] sm:text-xs font-medium text-emerald-600 dark:text-emerald-400 truncate" title={`+${formatMoney(totals.income)}`}>
                     {/* Celular: corto (1.9K); pantallas más anchas: completo */}
-                    <span className="sm:hidden">+{formatMoneyCompact(totals.income)}</span>
-                    <span className="hidden sm:inline">+{formatMoney(totals.income)}</span>
+                    <span className="sm:hidden">+<span className="money">{formatMoneyCompact(totals.income)}</span></span>
+                    <span className="hidden sm:inline">+<span className="money">{formatMoney(totals.income)}</span></span>
                   </p>
                 ) : null}
                 {totals?.expense ? (
                   <p className="text-[9px] sm:text-xs font-medium text-red-600 dark:text-red-400 truncate" title={`-${formatMoney(totals.expense)}`}>
                     {/* Celular: corto (1.9K); pantallas más anchas: completo */}
-                    <span className="sm:hidden">-{formatMoneyCompact(totals.expense)}</span>
-                    <span className="hidden sm:inline">-{formatMoney(totals.expense)}</span>
+                    <span className="sm:hidden">-<span className="money">{formatMoneyCompact(totals.expense)}</span></span>
+                    <span className="hidden sm:inline">-<span className="money">{formatMoney(totals.expense)}</span></span>
                   </p>
                 ) : null}
               </div>

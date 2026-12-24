@@ -239,7 +239,7 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
             Ingresos
           </p>
           <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-            {formatMoney(summary.income)}
+            <span className="money">{formatMoney(summary.income)}</span>
           </p>
           <ChangeLine pct={percentChange(comparison.cur.income, comparison.prev.income)} label={compareLabel} goodWhenUp />
         </div>
@@ -248,7 +248,7 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
             Gastos
           </p>
           <p className="text-2xl font-bold text-red-600 dark:text-red-400">
-            {formatMoney(summary.expense)}
+            <span className="money">{formatMoney(summary.expense)}</span>
           </p>
           <ChangeLine pct={percentChange(comparison.cur.expense, comparison.prev.expense)} label={compareLabel} />
         </div>
@@ -261,7 +261,7 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
               summary.balance >= 0 ? "text-slate-900 dark:text-slate-50" : "text-red-600 dark:text-red-400"
             }`}
           >
-            {formatMoney(summary.balance)}
+            <span className="money">{formatMoney(summary.balance)}</span>
           </p>
         </div>
       </div>
@@ -273,12 +273,12 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
           <ul className="space-y-0.5">
             {biggestUp && (
               <li>
-                Gastaste <b className="text-red-600 dark:text-red-400">{formatMoney(biggestUp.diff)} más</b> en {biggestUp.name}.
+                Gastaste <b className="text-red-600 dark:text-red-400"><span className="money">{formatMoney(biggestUp.diff)}</span> más</b> en {biggestUp.name}.
               </li>
             )}
             {biggestDown && (
               <li>
-                Gastaste <b className="text-emerald-600 dark:text-emerald-400">{formatMoney(-biggestDown.diff)} menos</b> en {biggestDown.name}.
+                Gastaste <b className="text-emerald-600 dark:text-emerald-400"><span className="money">{formatMoney(-biggestDown.diff)}</span> menos</b> en {biggestDown.name}.
               </li>
             )}
           </ul>
@@ -370,7 +370,7 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
                           {c.name}
                         </span>
                         <span className="text-sm font-semibold text-slate-900 dark:text-slate-50 shrink-0">
-                          {formatMoney(c.total)}
+                          <span className="money">{formatMoney(c.total)}</span>
                         </span>
                       </div>
                       <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-700 mt-1 overflow-hidden">
@@ -451,7 +451,7 @@ function CategoryDiff({
   const good = expense ? !up : up;
   return (
     <p className={`text-[11px] mt-0.5 ${good ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
-      {up ? "↑" : "↓"} {formatMoney(Math.abs(change.diff))} vs {prevName}
+      {up ? "↑" : "↓"} <span className="money">{formatMoney(Math.abs(change.diff))}</span> vs {prevName}
     </p>
   );
 }

@@ -87,7 +87,7 @@ export default function BudgetEditor({ categoryId, progress }: BudgetEditorProps
       <BudgetBar item={progress} />
       <div className="mt-1 flex items-center justify-between gap-2">
         <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-          {formatMoney(progress.spent)} de {formatMoney(progress.budget)} este mes
+          <span className="money">{formatMoney(progress.spent)}</span> de <span className="money">{formatMoney(progress.budget)}</span> este mes
         </p>
         <button
           type="button"

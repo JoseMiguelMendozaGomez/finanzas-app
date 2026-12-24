@@ -182,9 +182,9 @@ export default function GoalCard({ goal }: GoalCardProps) {
       <div className="flex items-baseline justify-between mb-4">
         <p className="text-sm text-slate-600 dark:text-slate-400">
           <span className="font-semibold text-slate-900 dark:text-slate-50">
-            {formatMoney(goal.currentAmount)}
+            <span className="money">{formatMoney(goal.currentAmount)}</span>
           </span>{" "}
-          de {formatMoney(goal.targetAmount)}
+          de <span className="money">{formatMoney(goal.targetAmount)}</span>
         </p>
         <p className="text-xs text-slate-400 dark:text-slate-500">{progress}%</p>
       </div>

@@ -176,3 +176,12 @@ input[type="password"]::-ms-clear {
   .rounded-2xl, .rounded-3xl { break-inside: avoid; box-shadow: none !important; }
   .animate-page { animation: none; }
 }
+
+/* Ocultar montos (botón del ojo en la barra superior): se difuminan los montos marcados con .money */
+html.hide-money .money {
+  filter: blur(7px);
+  user-select: none;
+}
+@media print {
+  html.hide-money .money { filter: none; }
+}

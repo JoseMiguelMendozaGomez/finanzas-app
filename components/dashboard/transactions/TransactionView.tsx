@@ -736,7 +736,7 @@ export default function TransactionView({
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <span className={`text-sm font-semibold ${copy.amountColor} opacity-70`}>
-                    {copy.sign}{formatMoney(Number(p.amount.replace(",", ".")))}
+                    {copy.sign}<span className="money">{formatMoney(Number(p.amount.replace(",", ".")))}</span>
                   </span>
                   <button
                     type="button"

@@ -5,6 +5,7 @@ import AppLogo from "@/components/ui/AppLogo";
 import { QUICK_ADD_LINKS } from "@/components/dashboard/QuickAddFab";
 import UserAvatarImage from "@/components/ui/UserAvatarImage";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import HideAmountsToggle from "@/components/ui/HideAmountsToggle";
 import type { DashboardUser } from "@/components/dashboard/types";
 
 interface DashboardTopbarProps {
@@ -68,6 +69,7 @@ export default function DashboardTopbar({
 
       {/* Acciones del header */}
       <div className="flex items-center gap-2">
+        <HideAmountsToggle />
         <ThemeToggle />
 
         {/* Recordatorios */}
