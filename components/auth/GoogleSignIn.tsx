@@ -26,6 +26,11 @@ export default function GoogleSignIn({ error }: { error?: string }) {
           Continuar con Google
         </button>
       </form>
+      <p className="mt-2 text-xs text-center text-slate-400 dark:text-slate-500">
+        Al continuar con Google aceptas los{" "}
+        <a href="/terminos" className="underline">Términos</a> y la{" "}
+        <a href="/privacidad" className="underline">Política de privacidad</a>.
+      </p>
       {message && (
         <p className="mt-2 text-sm text-red-600 dark:text-red-400" role="alert">
           {message}

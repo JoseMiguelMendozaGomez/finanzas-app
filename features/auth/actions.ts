@@ -5,7 +5,8 @@ import { AuthError } from "next-auth";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma/client";
 import { hashPassword } from "@/lib/auth/password";
-import { signIn, signOut } from "@/lib/auth/config";
+import { revalidatePath } from "next/cache";
+import { auth, signIn, signOut } from "@/lib/auth/config";
 import { sendEmail } from "@/lib/email/send";
 import { securityEmail } from "@/lib/auth/security-email";
 import {
@@ -34,6 +35,7 @@ export async function registerAction(
     email: formData.get("email"),
     password: formData.get("password"),
     confirmPassword: formData.get("confirmPassword"),
+    acceptTerms: formData.get("acceptTerms") ?? undefined,
   });
 
   if (!parsed.success) {
@@ -54,6 +56,7 @@ export async function registerAction(
         name: parsed.data.name,
         email: parsed.data.email,
         hashedPassword,
+        termsAcceptedAt: new Date(),
       },
     });
   } catch (error) {
@@ -250,6 +253,14 @@ export async function resetPasswordAction(
   });
 
   return { success: true };
+}
+
+/** Aviso único para cuentas creadas antes de los términos: registra la aceptación. */
+export async function acceptTermsAction() {
+  const session = await auth();
+  if (!session?.user?.id) return;
+  await prisma.user.update({ where: { id: session.user.id }, data: { termsAcceptedAt: new Date() } });
+  revalidatePath("/", "layout");
 }
 
 /** "Continuar con Google": redirige a Google y, al volver, al dashboard. */

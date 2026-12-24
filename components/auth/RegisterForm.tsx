@@ -67,6 +67,32 @@ export default function RegisterForm() {
           error={state.errors?.confirmPassword?.[0]}
         />
 
+        <div>
+          <label className="flex items-start gap-2.5 cursor-pointer">
+            <input
+              type="checkbox"
+              name="acceptTerms"
+              className="mt-0.5 w-4 h-4 shrink-0 rounded border-slate-300 dark:border-slate-600 text-blue-600 dark:text-blue-400 focus:ring-blue-500"
+            />
+            <span className="text-sm text-slate-600 dark:text-slate-400 leading-snug">
+              Tengo 18 años o más y acepto los{" "}
+              <Link href="/terminos" target="_blank" className="text-blue-600 dark:text-blue-400 underline">
+                Términos y condiciones
+              </Link>{" "}
+              y la{" "}
+              <Link href="/privacidad" target="_blank" className="text-blue-600 dark:text-blue-400 underline">
+                Política de privacidad
+              </Link>
+              . Entiendo que Inverza no da asesoría financiera.
+            </span>
+          </label>
+          {state.errors?.acceptTerms?.[0] && (
+            <p className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+              {state.errors.acceptTerms[0]}
+            </p>
+          )}
+        </div>
+
         {state.message && (
           <p className="text-sm text-red-600 dark:text-red-400" role="alert">
             {state.message}

@@ -109,6 +109,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
       },
     }),
   ],
+  events: {
+    // Cuenta nueva con Google: aceptó los términos con el aviso junto al botón.
+    async createUser({ user }) {
+      if (user.id) await prisma.user.update({ where: { id: user.id }, data: { termsAcceptedAt: new Date() } });
+    },
+  },
   callbacks: {
     async jwt({ token, user, account }) {
       // "exp" solo se calcula al iniciar sesión (cuando "user" viene de

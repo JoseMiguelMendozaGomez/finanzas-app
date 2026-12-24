@@ -29,7 +29,10 @@ export default function Footer() {
 
         {/* Centro */}
         <p className="text-sm text-center">
-          Proyecto personal de gestión financiera ·{" "}
+          <Link href="/terminos" className="underline hover:text-white">
+            Términos
+          </Link>{" "}
+          ·{" "}
           <Link href="/privacidad" className="underline hover:text-white">
             Privacidad
           </Link>{" "}
@@ -42,6 +45,10 @@ export default function Footer() {
         {/* Año */}
         <p className="text-sm">© {currentYear}</p>
       </div>
+      <p className="max-w-6xl mx-auto mt-6 text-xs text-center text-slate-500">
+        Inverza es una herramienta para organizar tus finanzas personales. No es un banco ni ofrece asesoría
+        financiera, legal ni fiscal.
+      </p>
     </footer>
   );
 }

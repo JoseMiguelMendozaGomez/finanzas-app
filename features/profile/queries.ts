@@ -7,6 +7,7 @@ export async function getProfile(userId: string) {
       name: true,
       email: true,
       createdAt: true,
+      termsAcceptedAt: true,
       hashedPassword: true,
       avatar: { select: { updatedAt: true } },
     },

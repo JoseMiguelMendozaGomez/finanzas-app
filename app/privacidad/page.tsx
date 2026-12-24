@@ -1,88 +1,237 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import LegalPage from "@/components/legal/LegalPage";
+import { CONTACT_EMAIL, MIN_AGE, OPERATOR } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Política de privacidad — Inverza",
-  description: "Qué datos guarda Inverza, para qué y cómo eliminarlos.",
+  description: "Qué datos guarda Inverza, para qué, con quién se comparten, cuánto tiempo y cómo ejercer tus derechos.",
 };
 
-// Contacto que piden las tiendas de apps (Google Play y App Store).
-const CONTACT_EMAIL = "scriptraptorpty@gmail.com";
-const LAST_UPDATED = "20 de diciembre de 2026";
+const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-dvh bg-slate-50 dark:bg-slate-950 px-4 sm:px-6 pt-[calc(2.5rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
-      <article className="max-w-2xl mx-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-10 space-y-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-        <header className="space-y-1">
-          <Link href="/" className="text-blue-600 dark:text-blue-400 text-sm font-medium">
-            ← Volver a Inverza
-          </Link>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white pt-2">
-            Política de privacidad
-          </h1>
-          <p className="text-slate-500 dark:text-slate-400">Última actualización: {LAST_UPDATED}</p>
-        </header>
-
-        <section className="space-y-2">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">Qué datos guardamos</h2>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>Tu nombre y correo electrónico, para identificar tu cuenta.</li>
-            <li>Tu contraseña, guardada solo como un código cifrado (hash); nadie puede leerla.</li>
-            <li>La foto de perfil, si decides subir una.</li>
-            <li>
-              Lo que registras en la app: ingresos, gastos, categorías, metas de ahorro y
-              recordatorios.
-            </li>
-          </ul>
-          <p>No pedimos datos de tarjetas ni accedemos a tus cuentas bancarias.</p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">Para qué los usamos</h2>
-          <p>
-            Solo para que la app funcione: mostrarte tus finanzas, tus reportes y tus recordatorios,
-            y enviarte un correo cuando pides recuperar tu contraseña. No vendemos tus datos, no
-            mostramos publicidad y no usamos herramientas de analítica ni rastreo.
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">Dónde se guardan</h2>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>La base de datos está en Supabase.</li>
-            <li>La app se sirve desde Cloudflare.</li>
-            <li>Los correos de recuperación de contraseña se envían con Resend.</li>
-            <li>
-              En tu dispositivo se guarda la sesión (una cookie) y, si registras algo sin conexión,
-              esos movimientos quedan en espera en el navegador hasta que vuelve la señal.
-            </li>
-          </ul>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">Tus opciones</h2>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>Puedes editar tu nombre y foto en Perfil.</li>
-            <li>Puedes borrar todos tus ingresos y gastos desde Perfil.</li>
-            <li>
-              Puedes <strong>eliminar tu cuenta</strong> desde Perfil → Eliminar mi cuenta. Se borran
-              para siempre tu cuenta y todos tus datos.
-            </li>
-          </ul>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">Contacto</h2>
-          <p>
-            Para cualquier pregunta sobre tus datos escribe a{" "}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-600 dark:text-blue-400 underline">
-              {CONTACT_EMAIL}
-            </a>
-            .
-          </p>
-        </section>
-      </article>
-    </main>
+    <LegalPage
+      title="Política de privacidad"
+      intro={
+        <p>
+          Esta política explica qué datos personales trata Inverza, para qué, con quién los compartimos y cómo puedes
+          ejercer tus derechos. Se basa en la Ley 81 de 2019 de Protección de Datos Personales de la República de
+          Panamá y su reglamento, y respeta principios equivalentes para personas de otros países. La versión corta:
+          <strong> guardamos solo lo necesario para que la app funcione, no vendemos tus datos, no mostramos publicidad
+          y puedes borrar todo cuando quieras.</strong>
+        </p>
+      }
+      sections={[
+        {
+          id: "responsable",
+          title: "Quién es responsable de tus datos",
+          body: (
+            <p>
+              El responsable del tratamiento es {OPERATOR}. Para cualquier asunto de privacidad escríbenos a {mail}.
+            </p>
+          ),
+        },
+        {
+          id: "datos",
+          title: "Qué datos guardamos",
+          body: (
+            <>
+              <p><strong>De tu cuenta</strong></p>
+              <ul>
+                <li>Nombre y correo electrónico.</li>
+                <li>Contraseña, guardada solo como un código cifrado (hash) que nadie puede leer, ni nosotros.</li>
+                <li>Foto de perfil, si subes una.</li>
+                <li>Si entras con Google: el identificador de tu cuenta de Google, tu nombre, correo y foto.</li>
+                <li>
+                  Datos de seguridad: intentos fallidos de inicio de sesión, bloqueos temporales, la fecha en que
+                  aceptaste estos documentos y un número interno para cerrar sesiones.
+                </li>
+              </ul>
+              <p><strong>Lo que tú registras</strong></p>
+              <ul>
+                <li>Ingresos y gastos (monto, fecha, categoría, descripción y notas), categorías, reglas y presupuestos.</li>
+                <li>
+                  Cuentas y tarjetas que creas: nombre, tipo, saldo inicial, límite y días de corte y pago.{" "}
+                  <strong>Nunca pedimos números de tarjeta, claves bancarias ni acceso a tu banco.</strong>
+                </li>
+                <li>Transferencias entre tus cuentas, metas de ahorro y recordatorios.</li>
+                <li>Fotos de recibos que adjuntes (se comprimen en tu teléfono antes de subirlas).</li>
+                <li>
+                  Archivos del banco que importas: el archivo se lee <strong>solo en tu navegador</strong>; al servidor
+                  llegan únicamente los movimientos que eliges guardar.
+                </li>
+              </ul>
+              <p><strong>Datos técnicos</strong></p>
+              <ul>
+                <li>
+                  Registros de errores de la app (mensaje del error, página, fecha y, si estabas dentro, el
+                  identificador interno de tu cuenta), para detectar y corregir fallas.
+                </li>
+                <li>
+                  Nuestro proveedor de servidores (Cloudflare) procesa tu dirección IP y el tipo de navegador para
+                  entregar la app y protegerla de ataques.
+                </li>
+              </ul>
+              <p>No usamos herramientas de analítica, publicidad ni rastreo entre sitios.</p>
+            </>
+          ),
+        },
+        {
+          id: "dispositivo",
+          title: "Lo que se guarda en tu dispositivo",
+          body: (
+            <ul>
+              <li>Una cookie de sesión, necesaria para mantenerte dentro de tu cuenta.</li>
+              <li>Una cookie con tu zona horaria (por ejemplo «America/Panama»), para que «hoy» sea tu día.</li>
+              <li>
+                Preferencias en el navegador: tema claro u oscuro, montos ocultos, la última cuenta que usaste y si ya
+                viste avisos de la app.
+              </li>
+              <li>
+                Movimientos que anotas sin internet: quedan en espera en tu navegador hasta que vuelve la señal y se
+                suben solos.
+              </li>
+              <li>Una copia de partes de la app (service worker) para que abra rápido y funcione sin conexión.</li>
+            </ul>
+          ),
+        },
+        {
+          id: "finalidad",
+          title: "Para qué usamos tus datos y con qué base",
+          body: (
+            <ul>
+              <li>
+                <strong>Prestarte el servicio</strong> (mostrar tus finanzas, reportes, recordatorios, importar y
+                exportar): porque es necesario para cumplir lo que aceptas en los{" "}
+                <Link href="/terminos">Términos</Link>, y con tu consentimiento al registrarte.
+              </li>
+              <li>
+                <strong>Seguridad</strong> (bloqueo por intentos fallidos, avisos de cambio de contraseña, cierre de
+                sesiones, registro de errores): por nuestro interés legítimo en proteger tu cuenta y el servicio.
+              </li>
+              <li>
+                <strong>Correos necesarios</strong>: recuperar tu contraseña y avisos de seguridad. No enviamos
+                publicidad sin tu permiso.
+              </li>
+              <li><strong>Cumplir la ley</strong> si una autoridad competente lo exige.</li>
+            </ul>
+          ),
+        },
+        {
+          id: "proveedores",
+          title: "Con quién los compartimos",
+          body: (
+            <>
+              <p>No vendemos ni alquilamos tus datos. Solo los procesan estos proveedores, para que la app funcione:</p>
+              <ul>
+                <li><strong>Supabase</strong>: base de datos donde se guarda tu cuenta y lo que registras.</li>
+                <li><strong>Cloudflare</strong>: servidores que entregan la app y la protegen.</li>
+                <li><strong>Resend</strong>: envío de correos de recuperación y de seguridad.</li>
+                <li><strong>Google</strong>: solo si eliges «Continuar con Google».</li>
+              </ul>
+              <p>
+                Estos proveedores pueden tener servidores fuera de Panamá o de tu país (por ejemplo, en Estados Unidos).
+                Solo trabajamos con empresas que ofrecen medidas de seguridad y confidencialidad reconocidas, y les
+                compartimos lo mínimo necesario.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: "conservacion",
+          title: "Cuánto tiempo los guardamos",
+          body: (
+            <ul>
+              <li>Tu cuenta y lo que registras: mientras tengas la cuenta.</li>
+              <li>
+                Al eliminar la cuenta borramos de inmediato tu cuenta, tus registros, fotos y errores asociados. Las
+                copias de seguridad de nuestros proveedores pueden conservar datos por un período limitado hasta que se
+                renuevan.
+              </li>
+              <li>Registros de errores: se borran automáticamente a los 30 días.</li>
+              <li>Enlaces para recuperar la contraseña: vencen en 1 hora.</li>
+            </ul>
+          ),
+        },
+        {
+          id: "derechos",
+          title: "Tus derechos y cómo ejercerlos",
+          body: (
+            <>
+              <p>Donde sea que vivas, puedes:</p>
+              <ul>
+                <li><strong>Acceder</strong> a tus datos: los ves en la app y puedes pedirnos una copia.</li>
+                <li><strong>Rectificar</strong> datos incorrectos: edita tu nombre, foto y registros en la app.</li>
+                <li>
+                  <strong>Cancelar</strong> (eliminar) tus datos: borra movimientos o la cuenta completa desde Perfil.
+                </li>
+                <li><strong>Oponerte</strong> a un tratamiento concreto, cuando la ley lo permita.</li>
+                <li>
+                  <strong>Portabilidad</strong>: descarga tus movimientos en CSV desde Reportes o pídenos tus datos en un
+                  formato común.
+                </li>
+                <li><strong>Retirar tu consentimiento</strong> en cualquier momento, eliminando tu cuenta.</li>
+              </ul>
+              <p>
+                Para lo que no puedas hacer desde la app, escríbenos a {mail} desde el correo de tu cuenta. Te
+                respondemos dentro de los plazos que fija la ley. Si no quedas conforme, en Panamá puedes acudir a la
+                Autoridad Nacional de Transparencia y Acceso a la Información (ANTAI), o a la autoridad de protección de
+                datos de tu país.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: "seguridad",
+          title: "Cómo protegemos tus datos",
+          body: (
+            <ul>
+              <li>Conexión cifrada (HTTPS) en toda la app.</li>
+              <li>Contraseñas guardadas con hash; nunca en texto.</li>
+              <li>Bloqueo temporal tras 5 intentos fallidos y aviso por correo.</li>
+              <li>Cambiar la contraseña cierra todas tus sesiones; también puedes cerrarlas a mano desde Perfil.</li>
+              <li>Cada consulta verifica que los datos sean tuyos antes de mostrarlos o cambiarlos.</li>
+            </ul>
+          ),
+        },
+        {
+          id: "incidentes",
+          title: "Si algo sale mal",
+          body: (
+            <p>
+              Si ocurre un incidente de seguridad que afecte tus datos, te avisaremos sin demora indebida por correo,
+              junto con lo que pasó y lo que puedes hacer, y lo informaremos a la autoridad cuando la ley lo exija.
+            </p>
+          ),
+        },
+        {
+          id: "menores",
+          title: "Menores de edad",
+          body: (
+            <p>
+              Inverza es para personas de {MIN_AGE} años o más. No recogemos a sabiendas datos de menores; si crees que un
+              menor creó una cuenta, escríbenos y la eliminaremos.
+            </p>
+          ),
+        },
+        {
+          id: "cambios",
+          title: "Cambios a esta política",
+          body: (
+            <p>
+              Si cambiamos esta política de forma importante, te avisaremos dentro de la app o por correo antes de que
+              aplique.
+            </p>
+          ),
+        },
+        {
+          id: "contacto",
+          title: "Contacto",
+          body: <p>Escríbenos a {mail} para cualquier pregunta sobre tus datos.</p>,
+        },
+      ]}
+    />
   );
 }

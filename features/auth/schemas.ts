@@ -19,6 +19,7 @@ export const registerSchema = z
     email: z.string().min(1, "El correo es requerido").email("Correo inválido"),
     password: passwordRules,
     confirmPassword: z.string(),
+    acceptTerms: z.literal("on", { message: "Debes aceptar los términos y la política de privacidad" }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Las contraseñas no coinciden",

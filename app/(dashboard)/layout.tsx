@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { auth } from "@/lib/auth/config";
 import { getProfile } from "@/features/profile/queries";
+import TermsNotice from "@/components/legal/TermsNotice";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -32,5 +33,10 @@ export default async function DashboardLayout({
         }
       : session?.user;
 
-  return <DashboardShell user={user}>{children}</DashboardShell>;
+  return (
+    <DashboardShell user={user}>
+      {profile && !profile.termsAcceptedAt && <TermsNotice />}
+      {children}
+    </DashboardShell>
+  );
 }
