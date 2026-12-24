@@ -22,6 +22,8 @@ const paths: Record<NavIconName, string> = {
     "M9 19V6l6-3v13M9 19l-6-3V9m6 10l6-3M9 6L3 9m12 4l6-3m-6 3V7m6 6v6l-6 3",
   profile:
     "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z",
+  install:
+    "M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3",
 };
 
 export default function NavIcon({ name, className = "w-5 h-5" }: NavIconProps) {

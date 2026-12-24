@@ -1,3 +1,4 @@
+import Link from "next/link";
 import AppLogo from "@/components/ui/AppLogo";
 import BackLink from "@/components/ui/BackLink";
 
@@ -47,7 +48,10 @@ export default function AuthLayout({
         </div>
 
         {/* Enlace volver al inicio */}
-        <div className="mt-6 text-center">
+        <div className="mt-6 flex flex-col items-center gap-3 text-center">
+          <Link href="/instalar" className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
+            Usar Inverza como app en tu teléfono
+          </Link>
           <BackLink href="/" label="Volver al inicio" />
         </div>
       </div>

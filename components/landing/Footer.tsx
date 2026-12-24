@@ -32,6 +32,10 @@ export default function Footer() {
           Proyecto personal de gestión financiera ·{" "}
           <Link href="/privacidad" className="underline hover:text-white">
             Privacidad
+          </Link>{" "}
+          ·{" "}
+          <Link href="/instalar" className="underline hover:text-white">
+            Usar como App
           </Link>
         </p>
 
