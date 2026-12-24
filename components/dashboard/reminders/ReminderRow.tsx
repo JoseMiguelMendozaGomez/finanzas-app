@@ -16,14 +16,16 @@ type Reminder = Awaited<ReturnType<typeof getReminders>>[number];
 
 interface ReminderRowProps {
   reminder: Reminder;
+  today: DayParts;
 }
 
 import { dueDateStatus } from "@/lib/utils/reminders";
+import type { DayParts } from "@/lib/utils/timezone";
 
 const initialState: ActionState = {};
 
 
-export default function ReminderRow({ reminder }: ReminderRowProps) {
+export default function ReminderRow({ reminder, today }: ReminderRowProps) {
   const [editing, setEditing] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deletePending, setDeletePending] = useState(false);
@@ -59,7 +61,7 @@ export default function ReminderRow({ reminder }: ReminderRowProps) {
     await deleteReminderAction(reminder.id);
   }
 
-  const status = dueDateStatus(reminder.dueDate, reminder.status);
+  const status = dueDateStatus(reminder.dueDate, reminder.status, today);
 
   if (editing) {
     return (

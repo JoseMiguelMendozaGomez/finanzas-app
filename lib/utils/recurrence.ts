@@ -30,34 +30,37 @@ export const NOTIFY_OFFSET_LABELS: Record<string, string> = {
   SAME_DAY_MORNING: "El mismo día en la mañana",
 };
 
-export function addPeriod(date: Date, frequency: string): Date {
-  const d = new Date(date);
+/**
+ * La repetición número `n` contando desde `origin` (n = 1 es la siguiente).
+ * Se calcula siempre desde la fecha original, no desde la repetición anterior: así un
+ * pago del 31 cae el 28 de febrero y vuelve al 31 en marzo (antes se quedaba en el 28),
+ * y uno anual del 29 de febrero vuelve al 29 en los años bisiestos.
+ */
+export function addPeriods(origin: Date, frequency: string, n: number): Date {
+  const d = new Date(origin);
   switch (frequency) {
     case "WEEKLY":
-      d.setUTCDate(d.getUTCDate() + 7);
+      d.setUTCDate(d.getUTCDate() + 7 * n);
       return d;
     case "BIWEEKLY":
-      d.setUTCDate(d.getUTCDate() + 14);
+      d.setUTCDate(d.getUTCDate() + 14 * n);
       return d;
-    case "MONTHLY": {
-      const day = d.getUTCDate();
-      d.setUTCDate(1);
-      d.setUTCMonth(d.getUTCMonth() + 1);
-      const lastDay = daysInMonth(d.getUTCFullYear(), d.getUTCMonth());
-      d.setUTCDate(Math.min(day, lastDay));
-      return d;
-    }
+    case "MONTHLY":
     case "ANNUAL": {
-      const day = d.getUTCDate();
-      const month = d.getUTCMonth();
-      d.setUTCDate(1);
-      d.setUTCFullYear(d.getUTCFullYear() + 1);
-      d.setUTCMonth(month);
-      const lastDay = daysInMonth(d.getUTCFullYear(), month);
-      d.setUTCDate(Math.min(day, lastDay));
+      const months = frequency === "MONTHLY" ? n : 12 * n;
+      const total = d.getUTCFullYear() * 12 + d.getUTCMonth() + months;
+      const year = Math.floor(total / 12);
+      const month = total % 12;
+      const day = Math.min(origin.getUTCDate(), daysInMonth(year, month));
+      d.setUTCFullYear(year, month, day);
       return d;
     }
     default:
       return d;
   }
+}
+
+/** La siguiente repetición (recordatorios: de un vencimiento al próximo). */
+export function addPeriod(date: Date, frequency: string): Date {
+  return addPeriods(date, frequency, 1);
 }

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
 import { addPeriod } from "@/lib/utils/recurrence";
+import { nextPaymentDate } from "@/features/wallets/balances";
 import { createReminderSchema, updateReminderSchema } from "./schemas";
 
 export type ActionState = {
@@ -114,7 +115,14 @@ export async function toggleReminderStatusAction(reminderId: string) {
       // Recurrente: marcar "pagado" avanza a la próxima fecha en vez de
       // archivarlo — un recordatorio es un aviso, no un comprobante, así
       // que no hace falta guardar historial de cada vez que se pagó.
-      const nextDueDate = addPeriod(reminder.dueDate, reminder.recurrenceFrequency);
+      let nextDueDate = addPeriod(reminder.dueDate, reminder.recurrenceFrequency);
+      // El de una tarjeta vuelve siempre a su día de pago (un 31 no se queda en 28 tras febrero).
+      if (reminder.walletId) {
+        const wallet = await prisma.wallet.findFirst({ where: { id: reminder.walletId, userId }, select: { paymentDay: true } });
+        if (wallet?.paymentDay) {
+          nextDueDate = nextPaymentDate(wallet.paymentDay, new Date(reminder.dueDate.getTime() + 86_400_000));
+        }
+      }
       await prisma.reminder.update({
         where: { id: reminder.id },
         data: { dueDate: nextDueDate, status: "PENDING" },

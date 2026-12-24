@@ -7,8 +7,9 @@ export async function getReminders(userId: string) {
   });
 }
 
-export async function getPendingRemindersSummary(userId: string) {
-  const now = new Date();
+export async function getPendingRemindersSummary(userId: string, zonedNow: Date) {
+  // Medianoche de hoy (zona de la persona), igual que las fechas de vencimiento.
+  const now = new Date(Date.UTC(zonedNow.getUTCFullYear(), zonedNow.getUTCMonth(), zonedNow.getUTCDate()));
   const in7Days = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
   const pending = await prisma.reminder.findMany({

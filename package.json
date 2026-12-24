@@ -10,7 +10,8 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "test": "node --import ./tests/register.mjs --test \"tests/**/*.test.mts\""
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",

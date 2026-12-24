@@ -1,5 +1,6 @@
 import { computeCategoryBreakdown } from "@/features/reports/aggregate";
 import type { getAllTransactions } from "@/features/transactions/queries";
+import { sumMoney } from "@/lib/money";
 
 type Transactions = Awaited<ReturnType<typeof getAllTransactions>>;
 
@@ -69,7 +70,7 @@ export function computeTotalBudget(
   month: number
 ): TotalBudgetProgress | null {
   if (!amount || amount <= 0) return null;
-  const spent = computeCategoryBreakdown(transactions, "EXPENSE", year, month).reduce((s, c) => s + c.total, 0);
+  const spent = sumMoney(computeCategoryBreakdown(transactions, "EXPENSE", year, month).map((c) => c.total));
   const pct = (spent / amount) * 100;
   return { budget: amount, spent, pct, status: budgetStatus(pct) };
 }

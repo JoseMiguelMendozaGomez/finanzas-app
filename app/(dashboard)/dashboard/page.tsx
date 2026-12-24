@@ -16,6 +16,7 @@ import { computeBudgetProgress, computeTotalBudget } from "@/features/budgets/pr
 import { computeAchievements } from "@/features/achievements/compute";
 import { computeCardStatus, computeWalletBalances, netWorth } from "@/features/wallets/balances";
 import { buildOverview } from "@/features/dashboard/overview";
+import { getUserNow } from "@/lib/utils/user-time";
 import { getTransfers, getWallets } from "@/features/wallets/queries";
 import { getRules } from "@/features/rules/queries";
 
@@ -75,14 +76,14 @@ export default async function DashboardPage({
       getTransfers(userId),
     ]);
 
-  const now = new Date();
+  const now = await getUserNow(); // en la zona horaria de la persona
   const overview = buildOverview(transactions, now);
   const budgetProgress = computeBudgetProgress(
     transactions,
     budgets,
     expenseCategories.categories,
-    now.getFullYear(),
-    now.getMonth()
+    now.getUTCFullYear(),
+    now.getUTCMonth()
   );
 
   const activeWallets = wallets.filter((w) => !w.archived);
@@ -100,7 +101,7 @@ export default async function DashboardPage({
         data: overview,
         allTimeBalance: incomeTotal - expenseTotal,
         budgets: budgetProgress,
-        totalBudget: computeTotalBudget(transactions, monthlyBudget, now.getFullYear(), now.getMonth()),
+        totalBudget: computeTotalBudget(transactions, monthlyBudget, now.getUTCFullYear(), now.getUTCMonth()),
         wallets: activeWallets.length
           ? {
               netWorth: netWorth(wallets, balances),

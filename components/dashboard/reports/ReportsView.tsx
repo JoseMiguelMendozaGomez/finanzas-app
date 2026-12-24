@@ -16,6 +16,7 @@ import {
   Legend,
 } from "recharts";
 import Link from "next/link";
+import type { DayParts } from "@/lib/utils/timezone";
 import { PageHeader, CategoryIcon } from "@/components/ui";
 import { MONTH_NAMES, addMonths } from "@/lib/utils/dates";
 import {
@@ -32,19 +33,20 @@ import type { getAllTransactions } from "@/features/transactions/queries";
 import type { CategoryIconName } from "@/features/transactions/default-categories";
 import { CATEGORY_COLORS } from "@/lib/theme/palette";
 import { formatMoney } from "@/lib/format";
+import { sumMoney } from "@/lib/money";
 
 interface ReportsViewProps {
   transactions: Awaited<ReturnType<typeof getAllTransactions>>;
+  /** Hoy en la zona horaria de la persona (lo calcula el servidor). */
+  today: DayParts;
 }
 
 const FALLBACK_PALETTE = CATEGORY_COLORS;
 
-const now = new Date();
-
-export default function ReportsView({ transactions }: ReportsViewProps) {
+export default function ReportsView({ transactions, today }: ReportsViewProps) {
   const [{ year, month }, setCursor] = useState({
-    year: now.getFullYear(),
-    month: now.getMonth(),
+    year: today.year,
+    month: today.month,
   });
   const [breakdownType, setBreakdownType] = useState<"EXPENSE" | "INCOME">(
     "EXPENSE"
@@ -84,16 +86,16 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
     [transactions, year, month]
   );
 
-  const breakdownTotal = breakdown.reduce((sum, c) => sum + c.total, 0);
+  const breakdownTotal = sumMoney(breakdown.map((c) => c.total));
 
   // ── Comparación con el mes anterior ──
   const prev = addMonths(year, month, -1);
   const prevName = MONTH_NAMES[prev.month].toLowerCase();
-  const isCurrentMonth = year === now.getFullYear() && month === now.getMonth();
+  const isCurrentMonth = year === today.year && month === today.month;
   // Mes en curso: se compara hasta el mismo día del mes pasado (si no, siempre "gastas menos").
   const comparison = useMemo(() => {
     if (isCurrentMonth) {
-      const day = new Date().getDate();
+      const day = today.day;
       return { cur: monthToDate(transactions, year, month, day), prev: monthToDate(transactions, prev.year, prev.month, day) };
     }
     const p = computeReportSummary(transactions, prev.year, prev.month);

@@ -5,8 +5,8 @@ import {
   WEEKDAY_LABELS,
   daysInMonth,
   firstWeekdayOfMonth,
-  isToday,
 } from "@/lib/utils/dates";
+import type { DayParts } from "@/lib/utils/timezone";
 import {
   getMonthOccurrences,
   type MonthOccurrence,
@@ -14,6 +14,7 @@ import {
 import type { getAllTransactions } from "@/features/transactions/queries";
 import DayOccurrenceRow from "./DayOccurrenceRow";
 import { formatMoney, formatMoneyCompact } from "@/lib/format";
+import { addMoney } from "@/lib/money";
 
 type Transactions = Awaited<ReturnType<typeof getAllTransactions>>;
 
@@ -46,6 +47,8 @@ interface MonthCalendarProps {
   reminders?: CalendarReminder[];
   /** Colorea cada día según cuánto se gastó. */
   heat?: boolean;
+  /** Hoy en la zona horaria de la persona. */
+  today: DayParts;
   selectedDay: number | null;
   onSelectDay: (day: number) => void;
   onPrevMonth: () => void;
@@ -58,6 +61,7 @@ export default function MonthCalendar({
   transactions,
   reminders = [],
   heat = false,
+  today: todayParts,
   selectedDay,
   onSelectDay,
   onPrevMonth,
@@ -72,8 +76,8 @@ export default function MonthCalendar({
   for (const occ of occurrences) {
     const day = occ.date.getUTCDate();
     const entry = byDay.get(day) ?? { income: 0, expense: 0, items: [] };
-    if (occ.transaction.type === "INCOME") entry.income += occ.transaction.amount;
-    else entry.expense += occ.transaction.amount;
+    if (occ.transaction.type === "INCOME") entry.income = addMoney(entry.income, occ.transaction.amount);
+    else entry.expense = addMoney(entry.expense, occ.transaction.amount);
     entry.items.push(occ);
     byDay.set(day, entry);
   }
@@ -142,7 +146,7 @@ export default function MonthCalendar({
             return <div key={`blank-${i}`} className="aspect-square" />;
           }
           const totals = byDay.get(day);
-          const today = isToday(year, month, day);
+          const today = todayParts.year === year && todayParts.month === month && todayParts.day === day;
           const selected = selectedDay === day;
           const level = heat && totals?.expense && maxExpense > 0 ? Math.max(1, Math.ceil((totals.expense / maxExpense) * 4)) : 0;
           const dayReminders = remindersByDay.get(day);
@@ -152,6 +156,7 @@ export default function MonthCalendar({
               key={day}
               type="button"
               onClick={() => onSelectDay(day)}
+              aria-current={today ? "date" : undefined}
               aria-label={`${day}${dayReminders ? `, ${dayReminders.length} pago pendiente` : ""}`}
               className={`relative aspect-square rounded-xl border p-1.5 sm:p-2 flex flex-col items-start justify-start text-left transition-colors ${
                 selected

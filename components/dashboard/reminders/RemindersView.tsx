@@ -7,17 +7,20 @@ import {
   type ActionState,
 } from "@/features/reminders/actions";
 import ReminderRow from "./ReminderRow";
+import type { DayParts } from "@/lib/utils/timezone";
 import type { getReminders } from "@/features/reminders/queries";
 import { FREQUENCY_LABELS } from "@/lib/utils/recurrence";
 import { useFormFields } from "@/lib/hooks/useFormFields";
 
 interface RemindersViewProps {
   reminders: Awaited<ReturnType<typeof getReminders>>;
+  /** Hoy en la zona horaria de la persona. */
+  today: DayParts;
 }
 
 const initialState: ActionState = {};
 
-export default function RemindersView({ reminders }: RemindersViewProps) {
+export default function RemindersView({ reminders, today }: RemindersViewProps) {
   const [state, formAction, isPending] = useActionState(
     createReminderAction,
     initialState
@@ -172,7 +175,7 @@ export default function RemindersView({ reminders }: RemindersViewProps) {
             ) : (
               <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                 {pending.map((r) => (
-                  <ReminderRow key={r.id} reminder={r} />
+                  <ReminderRow key={r.id} reminder={r} today={today} />
                 ))}
               </ul>
             )}
@@ -185,7 +188,7 @@ export default function RemindersView({ reminders }: RemindersViewProps) {
               </h2>
               <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                 {paid.map((r) => (
-                  <ReminderRow key={r.id} reminder={r} />
+                  <ReminderRow key={r.id} reminder={r} today={today} />
                 ))}
               </ul>
             </div>

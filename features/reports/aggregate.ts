@@ -1,5 +1,6 @@
 import type { getAllTransactions } from "@/features/transactions/queries";
 import { getMonthOccurrences } from "@/features/transactions/recurrence";
+import { addMoney, sumMoney } from "@/lib/money";
 
 type Transactions = Awaited<ReturnType<typeof getAllTransactions>>;
 type TxType = "INCOME" | "EXPENSE";
@@ -35,7 +36,7 @@ export function computeCategoryBreakdown(
     if (t.type !== type) continue;
     const existing = totals.get(t.category.id);
     if (existing) {
-      existing.total += t.amount;
+      existing.total = addMoney(existing.total, t.amount);
     } else {
       totals.set(t.category.id, {
         categoryId: t.category.id,
@@ -78,8 +79,8 @@ export function computeMonthlyTrend(
 
   for (const bucket of buckets) {
     for (const occ of getMonthOccurrences(transactions, bucket.year, bucket.month)) {
-      if (occ.transaction.type === "INCOME") bucket.income += occ.transaction.amount;
-      else bucket.expense += occ.transaction.amount;
+      if (occ.transaction.type === "INCOME") bucket.income = addMoney(bucket.income, occ.transaction.amount);
+      else bucket.expense = addMoney(bucket.expense, occ.transaction.amount);
     }
   }
 
@@ -111,8 +112,8 @@ export function computeReportSummary(
     month
   );
 
-  const income = incomeBreakdown.reduce((sum, c) => sum + c.total, 0);
-  const expense = expenseBreakdown.reduce((sum, c) => sum + c.total, 0);
+  const income = sumMoney(incomeBreakdown.map((c) => c.total));
+  const expense = sumMoney(expenseBreakdown.map((c) => c.total));
 
   return {
     income,

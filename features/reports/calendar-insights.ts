@@ -2,6 +2,7 @@
 import { getMonthOccurrences } from "@/features/transactions/recurrence";
 import type { TransactionItem } from "@/features/transactions/recurrence";
 import { addMonths, daysInMonth } from "@/lib/utils/dates";
+import { addMoney } from "@/lib/money";
 
 export const WEEKDAY_NAMES = ["domingos", "lunes", "martes", "miércoles", "jueves", "viernes", "sábados"];
 
@@ -15,7 +16,7 @@ export interface CalendarInsights {
 }
 
 /** Fin del día de hoy (calendario UTC, igual que las fechas guardadas). */
-const endOfToday = (today: Date) => Date.UTC(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59);
+const endOfToday = (today: Date) => Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate(), 23, 59, 59);
 
 export function computeCalendarInsights(
   transactions: TransactionItem[],
@@ -30,27 +31,27 @@ export function computeCalendarInsights(
     if (occ.transaction.type !== "EXPENSE" || occ.date.getTime() > limit) continue;
     const d = occ.date.getUTCDate();
     byDay.set(d, (byDay.get(d) ?? 0) + occ.transaction.amount);
-    total += occ.transaction.amount;
+    total = addMoney(total, occ.transaction.amount);
   }
   let topDay: CalendarInsights["topDay"] = null;
   for (const [day, t] of byDay) if (!topDay || t > topDay.total) topDay = { day, total: t };
 
-  const isCurrent = year === today.getFullYear() && month === today.getMonth();
-  const isFuture = year > today.getFullYear() || (year === today.getFullYear() && month > today.getMonth());
-  const elapsed = isFuture ? 0 : isCurrent ? today.getDate() : daysInMonth(year, month);
+  const isCurrent = year === today.getUTCFullYear() && month === today.getUTCMonth();
+  const isFuture = year > today.getUTCFullYear() || (year === today.getUTCFullYear() && month > today.getUTCMonth());
+  const elapsed = isFuture ? 0 : isCurrent ? today.getUTCDate() : daysInMonth(year, month);
   const avgDaily = elapsed > 0 ? total / elapsed : 0;
 
   // Por día de la semana: últimos 3 meses (incluido el actual) hasta hoy.
   const sums = Array(7).fill(0);
   const counts = Array(7).fill(0);
-  const start = addMonths(today.getFullYear(), today.getMonth(), -2);
+  const start = addMonths(today.getUTCFullYear(), today.getUTCMonth(), -2);
   const from = Date.UTC(start.year, start.month, 1);
   for (let d = from; d <= limit; d += 86_400_000) counts[new Date(d).getUTCDay()]++;
   for (let i = 0; i < 3; i++) {
     const { year: y, month: m } = addMonths(start.year, start.month, i);
     for (const occ of getMonthOccurrences(transactions, y, m)) {
       if (occ.transaction.type !== "EXPENSE" || occ.date.getTime() > limit) continue;
-      sums[occ.date.getUTCDay()] += occ.transaction.amount;
+      sums[occ.date.getUTCDay()] = addMoney(sums[occ.date.getUTCDay()], occ.transaction.amount);
     }
   }
   const avgs = sums.map((s, i) => (counts[i] ? s / counts[i] : 0));

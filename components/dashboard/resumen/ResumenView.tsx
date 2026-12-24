@@ -5,23 +5,25 @@ import { PageHeader } from "@/components/ui";
 import BalanceSummary from "@/components/dashboard/resumen/BalanceSummary";
 import MonthCalendar, { type CalendarReminder } from "@/components/dashboard/resumen/MonthCalendar";
 import { computeCalendarInsights } from "@/features/reports/calendar-insights";
+import { dateFromParts, type DayParts } from "@/lib/utils/timezone";
 import { formatMoney } from "@/lib/format";
 import { MONTH_NAMES, addMonths } from "@/lib/utils/dates";
 import { getMonthOccurrences } from "@/features/transactions/recurrence";
 import type { getAllTransactions } from "@/features/transactions/queries";
+import { addMoney } from "@/lib/money";
 
 interface ResumenViewProps {
   transactions: Awaited<ReturnType<typeof getAllTransactions>>;
   reminders: CalendarReminder[];
+  /** Hoy en la zona horaria de la persona (lo calcula el servidor). */
+  today: DayParts;
 }
 
-const now = new Date();
-
-export default function ResumenView({ transactions, reminders }: ResumenViewProps) {
+export default function ResumenView({ transactions, reminders, today }: ResumenViewProps) {
   const [heat, setHeat] = useState(false);
   const [{ year, month }, setCursor] = useState({
-    year: now.getFullYear(),
-    month: now.getMonth(),
+    year: today.year,
+    month: today.month,
   });
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
@@ -29,13 +31,13 @@ export default function ResumenView({ transactions, reminders }: ResumenViewProp
     let income = 0;
     let expense = 0;
     for (const occ of getMonthOccurrences(transactions, year, month)) {
-      if (occ.transaction.type === "INCOME") income += occ.transaction.amount;
-      else expense += occ.transaction.amount;
+      if (occ.transaction.type === "INCOME") income = addMoney(income, occ.transaction.amount);
+      else expense = addMoney(expense, occ.transaction.amount);
     }
     return { income, expense };
   }, [transactions, year, month]);
 
-  const insights = useMemo(() => computeCalendarInsights(transactions, year, month), [transactions, year, month]);
+  const insights = useMemo(() => computeCalendarInsights(transactions, year, month, dateFromParts(today)), [transactions, year, month, today]);
 
   function goToMonth(delta: number) {
     setCursor((c) => addMonths(c.year, c.month, delta));
@@ -91,6 +93,7 @@ export default function ResumenView({ transactions, reminders }: ResumenViewProp
         month={month}
         transactions={transactions}
         reminders={reminders}
+        today={today}
         heat={heat}
         selectedDay={selectedDay}
         onSelectDay={(day) =>

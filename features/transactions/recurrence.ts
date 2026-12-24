@@ -1,5 +1,6 @@
-import { addPeriod } from "@/lib/utils/recurrence";
+import { addPeriods } from "@/lib/utils/recurrence";
 import type { getAllTransactions } from "./queries";
+import { addMoney } from "@/lib/money";
 
 type Transactions = Awaited<ReturnType<typeof getAllTransactions>>;
 export type TransactionItem = Transactions[number];
@@ -43,15 +44,16 @@ function getRecurringOccurrencesInMonth(
   const monthEnd = Date.UTC(year, month + 1, 1); // exclusivo
   const occurrences: Date[] = [];
 
-  let cursor = addPeriod(origin, frequency); // primera repetición (k=1)
-  let iterations = 0;
+  // Cada repetición k se calcula desde el origen (ver addPeriods): no se "corre" el día.
+  let k = 1;
+  let cursor = addPeriods(origin, frequency, k);
 
-  while (cursor.getTime() < monthEnd && iterations < MAX_ITERATIONS) {
+  while (cursor.getTime() < monthEnd && k <= MAX_ITERATIONS) {
     if (cursor.getTime() >= monthStart) {
-      occurrences.push(new Date(cursor));
+      occurrences.push(cursor);
     }
-    cursor = addPeriod(cursor, frequency);
-    iterations++;
+    k++;
+    cursor = addPeriods(origin, frequency, k);
   }
 
   return occurrences;
@@ -124,7 +126,7 @@ export function getAllTimeTotal(
     if (t.isRecurring && t.recurrenceFrequency) {
       recurring.push(t);
     } else {
-      total += t.amount;
+      total = addMoney(total, t.amount);
     }
   }
 
@@ -147,7 +149,7 @@ export function getAllTimeTotal(
 
   while (year < nowYear || (year === nowYear && month <= nowMonth)) {
     for (const occ of getMonthOccurrences(recurring, year, month)) {
-      total += occ.transaction.amount;
+      total = addMoney(total, occ.transaction.amount);
     }
     month++;
     if (month > 11) {

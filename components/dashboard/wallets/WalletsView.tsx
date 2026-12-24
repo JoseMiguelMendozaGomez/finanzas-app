@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import Link from "next/link";
+import type { DayParts } from "@/lib/utils/timezone";
 import { PageHeader, ConfirmDialog } from "@/components/ui";
 import {
   deleteTransferAction,
@@ -29,6 +30,8 @@ interface WalletsViewProps {
   cards: Record<string, CardStatus>;
   transfers: TransferRow[];
   netWorth: number;
+  /** Hoy en la zona horaria de la persona. */
+  today: DayParts;
 }
 
 type Panel = { type: "new" } | { type: "edit"; wallet: WalletLite } | { type: "transfer"; preset?: TransferPreset } | null;
@@ -36,7 +39,7 @@ type Panel = { type: "new" } | { type: "edit"; wallet: WalletLite } | { type: "t
 const card = "bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm";
 const fmtDate = (d: Date) => new Date(d).toLocaleDateString("es-PA", { day: "numeric", month: "short", timeZone: "UTC" });
 
-export default function WalletsView({ wallets, balances, cards, transfers, netWorth }: WalletsViewProps) {
+export default function WalletsView({ wallets, balances, cards, transfers, netWorth, today }: WalletsViewProps) {
   const [panel, setPanel] = useState<Panel>(null);
   const [confirmDelete, setConfirmDelete] = useState<WalletLite | null>(null);
   const [pending, setPending] = useState(false);
@@ -136,6 +139,7 @@ export default function WalletsView({ wallets, balances, cards, transfers, netWo
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {creditCards.map((w) => (
                   <CreditCardCard
+                    today={today}
                     key={w.id}
                     wallet={w}
                     status={cards[w.id]}
@@ -270,7 +274,9 @@ function CreditCardCard({
   onPay,
   onEdit,
   onDelete,
+  today,
 }: {
+  today: DayParts;
   wallet: WalletLite;
   status: CardStatus | undefined;
   canPay: boolean;
@@ -281,7 +287,7 @@ function CreditCardCard({
   const debt = status?.debt ?? 0;
   const usedPct = wallet.creditLimit ? Math.min(100, (debt / wallet.creditLimit) * 100) : null;
   const cycle = status?.cycle;
-  const daysToPay = cycle ? Math.ceil((cycle.paymentDue.getTime() - Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 86_400_000) : null;
+  const daysToPay = cycle ? Math.ceil((cycle.paymentDue.getTime() - Date.UTC(today.year, today.month, today.day)) / 86_400_000) : null;
 
   return (
     <div className={`${card} p-5 space-y-4`}>

@@ -2,6 +2,7 @@ import { getMonthOccurrences, isHiddenRecurrenceTemplate } from "@/features/tran
 import { computeCategoryBreakdown } from "@/features/reports/aggregate";
 import { addMonths, daysInMonth } from "@/lib/utils/dates";
 import type { getAllTransactions } from "@/features/transactions/queries";
+import { addMoney } from "@/lib/money";
 
 type Transactions = Awaited<ReturnType<typeof getAllTransactions>>;
 
@@ -20,8 +21,8 @@ export function monthToDate(transactions: Transactions, year: number, month: num
   const totals = { income: 0, expense: 0 };
   for (const occ of getMonthOccurrences(transactions, year, month)) {
     if (occ.date.getUTCDate() > limit) continue;
-    if (occ.transaction.type === "INCOME") totals.income += occ.transaction.amount;
-    else totals.expense += occ.transaction.amount;
+    if (occ.transaction.type === "INCOME") totals.income = addMoney(totals.income, occ.transaction.amount);
+    else totals.expense = addMoney(totals.expense, occ.transaction.amount);
   }
   return totals;
 }
@@ -35,6 +36,8 @@ export function percentChange(current: number, previous: number): number | null 
 export interface DashboardOverviewData {
   year: number;
   month: number;
+  /** Día de hoy (en la zona horaria de la persona). */
+  day: number;
   current: MonthToDate;
   previous: MonthToDate;
   expenseChangePct: number | null;
@@ -54,9 +57,9 @@ export interface DashboardOverviewData {
 
 /** Todo lo que el inicio necesita del historial de movimientos, ya calculado. */
 export function buildOverview(transactions: Transactions, today: Date = new Date()): DashboardOverviewData {
-  const year = today.getFullYear();
-  const month = today.getMonth();
-  const day = today.getDate();
+  const year = today.getUTCFullYear();
+  const month = today.getUTCMonth();
+  const day = today.getUTCDate();
   const prev = addMonths(year, month, -1);
 
   const current = monthToDate(transactions, year, month, day);
@@ -82,6 +85,7 @@ export function buildOverview(transactions: Transactions, today: Date = new Date
   return {
     year,
     month,
+    day,
     current,
     previous,
     expenseChangePct: percentChange(current.expense, previous.expense),

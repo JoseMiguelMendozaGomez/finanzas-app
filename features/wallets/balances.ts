@@ -3,6 +3,7 @@
 import { getMonthOccurrences } from "@/features/transactions/recurrence";
 import type { TransactionItem } from "@/features/transactions/recurrence";
 import { daysInMonth } from "@/lib/utils/dates";
+import { addMoney } from "@/lib/money";
 
 export type WalletKindValue = "CASH" | "BANK" | "SAVINGS" | "CREDIT_CARD";
 
@@ -38,7 +39,7 @@ type Tx = Pick<TransactionItem, "id" | "type" | "amount" | "date" | "isRecurring
 
 /** Fin del día de hoy (calendario UTC, igual que las fechas guardadas). */
 function endOfDay(today: Date) {
-  return Date.UTC(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59);
+  return Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate(), 23, 59, 59);
 }
 
 /** Todas las ocurrencias (reales + repeticiones) con fecha hasta hoy, de las transacciones dadas. */
@@ -58,8 +59,8 @@ export function occurrencesUpTo<T extends Tx>(transactions: T[], today: Date = n
       month = m;
     }
   }
-  const endYear = today.getFullYear();
-  const endMonth = today.getMonth();
+  const endYear = today.getUTCFullYear();
+  const endMonth = today.getUTCMonth();
   while (year < endYear || (year === endYear && month <= endMonth)) {
     // getMonthOccurrences solo usa los campos de Tx.
     for (const occ of getMonthOccurrences(transactions as unknown as TransactionItem[], year, month)) {
@@ -83,7 +84,7 @@ export function computeWalletBalances(
 ): Map<string, number> {
   const balances = new Map(wallets.map((w) => [w.id, w.initialBalance]));
   const add = (id: string | null, v: number) => {
-    if (id && balances.has(id)) balances.set(id, (balances.get(id) ?? 0) + v);
+    if (id && balances.has(id)) balances.set(id, addMoney(balances.get(id) ?? 0, v));
   };
 
   const withWallet = transactions.filter((t) => t.walletId);
@@ -119,9 +120,9 @@ export interface CardCycle {
 
 /** Fechas de corte y pago alrededor de hoy. */
 export function cardCycle(statementDay: number, paymentDay: number, today: Date = new Date()): CardCycle {
-  const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  let y = today.getFullYear();
-  let m = today.getMonth();
+  const todayUtc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  let y = today.getUTCFullYear();
+  let m = today.getUTCMonth();
   let lastStatement = dateWithDay(y, m, statementDay);
   if (lastStatement.getTime() > todayUtc) {
     m -= 1;
@@ -138,9 +139,9 @@ export function cardCycle(statementDay: number, paymentDay: number, today: Date 
 
 /** Próxima fecha de pago desde hoy (incluido): para el recordatorio automático. */
 export function nextPaymentDate(paymentDay: number, today: Date = new Date()): Date {
-  const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  const candidate = dateWithDay(today.getFullYear(), today.getMonth(), paymentDay);
-  return candidate.getTime() >= todayUtc ? candidate : dateWithDay(today.getFullYear(), today.getMonth() + 1, paymentDay);
+  const todayUtc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  const candidate = dateWithDay(today.getUTCFullYear(), today.getUTCMonth(), paymentDay);
+  return candidate.getTime() >= todayUtc ? candidate : dateWithDay(today.getUTCFullYear(), today.getUTCMonth() + 1, paymentDay);
 }
 
 export interface CardStatus {
@@ -176,11 +177,11 @@ export function computeCardStatus(
   for (const occ of occurrencesUpTo(transactions.filter((t) => t.walletId === card.id), today)) {
     if (occ.date.getTime() <= last) continue;
     const v = occ.transaction.type === "EXPENSE" ? occ.transaction.amount : -occ.transaction.amount;
-    if (v > 0) cycleSpent += v;
-    else paidSinceStatement += -v; // devoluciones o ingresos a la tarjeta
+    if (v > 0) cycleSpent = addMoney(cycleSpent, v);
+    else paidSinceStatement = addMoney(paidSinceStatement, -v); // devoluciones o ingresos a la tarjeta
   }
   for (const tr of transfers) {
-    if (tr.toWalletId === card.id && new Date(tr.date).getTime() > last) paidSinceStatement += tr.amount;
+    if (tr.toWalletId === card.id && new Date(tr.date).getTime() > last) paidSinceStatement = addMoney(paidSinceStatement, tr.amount);
   }
   // Deuda al corte = deuda de hoy - gastos del ciclo + pagos hechos después del corte.
   const statementAmount = Math.max(0, debt - cycleSpent + paidSinceStatement);

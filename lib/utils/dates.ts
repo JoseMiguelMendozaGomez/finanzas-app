@@ -45,20 +45,6 @@ export function addMonths(year: number, month: number, delta: number) {
   return { year: Math.floor(total / 12), month: ((total % 12) + 12) % 12 };
 }
 
-/**
- * "Hoy" se compara en hora local (es el día que el usuario está viviendo
- * ahora mismo) — a diferencia de las transacciones, aquí no hay ningún
- * valor guardado/transmitido que pueda desfasarse.
- */
-export function isToday(year: number, month: number, day: number) {
-  const now = new Date();
-  return (
-    now.getFullYear() === year &&
-    now.getMonth() === month &&
-    now.getDate() === day
-  );
-}
-
 /** Fecha local de hoy (o de hace N días) como "AAAA-MM-DD", para un <input type="date">. */
 export function localDateInput(daysAgo = 0) {
   const d = new Date();

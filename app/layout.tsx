@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { HIDE_MONEY_SCRIPT } from "@/lib/hide-money";
 import { INSTALL_PROMPT_SCRIPT } from "@/lib/install-prompt";
+import { TIME_ZONE_SCRIPT } from "@/lib/utils/timezone";
 import ServiceWorkerRegistration from "@/components/pwa/ServiceWorkerRegistration";
 import "./globals.css";
 
@@ -47,7 +48,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <script dangerouslySetInnerHTML={{ __html: HIDE_MONEY_SCRIPT + INSTALL_PROMPT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: HIDE_MONEY_SCRIPT + INSTALL_PROMPT_SCRIPT + TIME_ZONE_SCRIPT }} />
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <ServiceWorkerRegistration />
           {children}

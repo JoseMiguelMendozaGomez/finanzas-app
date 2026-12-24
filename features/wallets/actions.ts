@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
 import { walletSchema, transferSchema } from "./schemas";
 import { nextPaymentDate } from "./balances";
+import { getUserNow } from "@/lib/utils/user-time";
 
 export type WalletActionState = {
   errors?: Record<string, string[]>;
@@ -40,7 +41,7 @@ async function syncCardReminder(userId: string, walletId: string) {
   const data = {
     title: `Pagar tarjeta ${wallet.name}`,
     description: "Recordatorio automático de tu tarjeta de crédito.",
-    dueDate: nextPaymentDate(wallet.paymentDay!),
+    dueDate: nextPaymentDate(wallet.paymentDay!, await getUserNow()),
     isRecurring: true,
     recurrenceFrequency: "MONTHLY" as const,
     status: "PENDING" as const,

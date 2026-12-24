@@ -4,6 +4,7 @@ import { getMonthOccurrences, isHiddenRecurrenceTemplate } from "@/features/tran
 import type { TransactionItem } from "@/features/transactions/recurrence";
 import { computeCategoryBreakdown } from "@/features/reports/aggregate";
 import { addMonths } from "@/lib/utils/dates";
+import { addMoney, sumMoney } from "@/lib/money";
 
 export interface Achievement {
   id: string;
@@ -22,10 +23,9 @@ export interface AchievementsData {
 
 const DAY = 86_400_000;
 
-/** "Hoy" en Panamá como medianoche UTC (las fechas de movimientos se guardan así). */
+/** "Hoy" como medianoche UTC. `now` viene en la zona de la persona (ver lib/utils/timezone). */
 function todayKey(now: Date) {
-  const [y, m, d] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Panama" }).format(now).split("-").map(Number);
-  return Date.UTC(y, m - 1, d);
+  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 }
 
 /** Días seguidos con al menos un movimiento, terminando hoy (o ayer, si hoy aún no anotas nada). */
@@ -68,9 +68,9 @@ export function computeAchievements(input: {
   const count = real.length;
 
   // Mes pasado completo: ¿dentro del presupuesto? ¿en verde?
-  const prev = addMonths(now.getFullYear(), now.getMonth(), -1);
+  const prev = addMonths(now.getUTCFullYear(), now.getUTCMonth(), -1);
   const prevBreakdown = computeCategoryBreakdown(input.transactions, "EXPENSE", prev.year, prev.month);
-  const prevSpent = prevBreakdown.reduce((s, c) => s + c.total, 0);
+  const prevSpent = sumMoney(prevBreakdown.map((c) => c.total));
   const prevByCat = new Map(prevBreakdown.map((c) => [c.categoryId, c.total]));
   const hasBudgets = Boolean(input.monthlyBudget) || input.categoryBudgets.length > 0;
   const underBudget =
@@ -82,12 +82,12 @@ export function computeAchievements(input: {
   // Algún mes ya cerrado con más ingresos que gastos (últimos 12).
   let greenMonth = false;
   for (let i = 1; i <= 12 && !greenMonth; i++) {
-    const { year, month } = addMonths(now.getFullYear(), now.getMonth(), -i);
+    const { year, month } = addMonths(now.getUTCFullYear(), now.getUTCMonth(), -i);
     let inc = 0;
     let exp = 0;
     for (const occ of getMonthOccurrences(input.transactions, year, month)) {
-      if (occ.transaction.type === "INCOME") inc += occ.transaction.amount;
-      else exp += occ.transaction.amount;
+      if (occ.transaction.type === "INCOME") inc = addMoney(inc, occ.transaction.amount);
+      else exp = addMoney(exp, occ.transaction.amount);
     }
     greenMonth = inc > 0 && inc > exp;
   }

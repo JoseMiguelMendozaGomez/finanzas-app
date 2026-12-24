@@ -313,7 +313,7 @@ export default function DashboardOverview({
               ) : (
                 <ul className="divide-y divide-slate-100 dark:divide-slate-700/60">
                   {reminders.map((r) => {
-                    const st = dueDateStatus(new Date(r.dueDate), r.status);
+                    const st = dueDateStatus(new Date(r.dueDate), r.status, { year: data.year, month: data.month, day: data.day });
                     return (
                       <li key={r.id} className="flex items-center justify-between gap-3 py-2.5">
                         <div className="min-w-0">
