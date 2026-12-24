@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import Link from "next/link";
 import { PageHeader, ConfirmDialog } from "@/components/ui";
 import {
   deleteTransferAction,
@@ -62,7 +63,7 @@ export default function WalletsView({ wallets, balances, cards, transfers, netWo
     <div className="space-y-6">
       <PageHeader
         title="Cuentas"
-        description="Tu dinero en efectivo, bancos y tarjetas de crédito."
+        description={<>Tu dinero en efectivo, bancos y tarjetas de crédito. <Link href="/importar" className="text-blue-600 dark:text-blue-400 font-medium hover:underline">Importar movimientos del banco</Link></>}
         actions={[
           panel ? undefined : { label: "+ Nueva cuenta", onClick: () => setPanel({ type: "new" }) },
           panel || active.length < 2 ? undefined : { label: "Transferir", onClick: () => setPanel({ type: "transfer" }) },

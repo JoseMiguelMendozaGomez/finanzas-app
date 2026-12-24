@@ -15,6 +15,7 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
+import Link from "next/link";
 import { PageHeader, CategoryIcon } from "@/components/ui";
 import { MONTH_NAMES, addMonths } from "@/lib/utils/dates";
 import {
@@ -191,6 +192,9 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
         <button type="button" onClick={exportPdf} disabled={exporting} className={exportBtn}>
           <DownloadIcon /> {exporting ? "Generando PDF..." : `PDF de ${MONTH_NAMES[month].toLowerCase()}`}
         </button>
+        <Link href="/importar" className={exportBtn}>
+          Importar CSV del banco
+        </Link>
       </div>
       {pdfError && (
         <p className="text-sm text-red-600 dark:text-red-400 -mt-3" role="alert">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/config";
 import { getAllTransactions } from "@/features/transactions/queries";
+import { getReminders } from "@/features/reminders/queries";
 import ResumenView from "@/components/dashboard/resumen/ResumenView";
 
 export const metadata: Metadata = {
@@ -13,7 +14,12 @@ export default async function ResumenPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
-  const transactions = await getAllTransactions(session.user.id);
+  const [transactions, reminders] = await Promise.all([getAllTransactions(session.user.id), getReminders(session.user.id)]);
 
-  return <ResumenView transactions={transactions} />;
+  return (
+    <ResumenView
+      transactions={transactions}
+      reminders={reminders.filter((r) => r.status === "PENDING").map((r) => ({ id: r.id, title: r.title, dueDate: r.dueDate }))}
+    />
+  );
 }

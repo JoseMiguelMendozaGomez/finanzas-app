@@ -23,10 +23,29 @@ interface DayTotals {
   items: MonthOccurrence[];
 }
 
+export interface CalendarReminder {
+  id: string;
+  title: string;
+  dueDate: Date;
+}
+
+/** Intensidad del mapa de gasto: 4 niveles según el día de más gasto del mes. */
+const HEAT = [
+  "",
+  "bg-red-50 dark:bg-red-500/10 border-red-100 dark:border-red-500/20",
+  "bg-red-100 dark:bg-red-500/20 border-red-200 dark:border-red-500/30",
+  "bg-red-200 dark:bg-red-500/35 border-red-300 dark:border-red-500/40",
+  "bg-red-300 dark:bg-red-500/50 border-red-400 dark:border-red-500/60",
+];
+
 interface MonthCalendarProps {
   year: number;
   month: number; // 0-11
   transactions: Transactions;
+  /** Pagos pendientes, para marcarlos en su día. */
+  reminders?: CalendarReminder[];
+  /** Colorea cada día según cuánto se gastó. */
+  heat?: boolean;
   selectedDay: number | null;
   onSelectDay: (day: number) => void;
   onPrevMonth: () => void;
@@ -37,6 +56,8 @@ export default function MonthCalendar({
   year,
   month,
   transactions,
+  reminders = [],
+  heat = false,
   selectedDay,
   onSelectDay,
   onPrevMonth,
@@ -55,6 +76,14 @@ export default function MonthCalendar({
     else entry.expense += occ.transaction.amount;
     entry.items.push(occ);
     byDay.set(day, entry);
+  }
+
+  const maxExpense = Math.max(0, ...[...byDay.values()].map((d) => d.expense));
+  const remindersByDay = new Map<number, CalendarReminder[]>();
+  for (const r of reminders) {
+    const d = new Date(r.dueDate);
+    if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month) continue;
+    remindersByDay.set(d.getUTCDate(), [...(remindersByDay.get(d.getUTCDate()) ?? []), r]);
   }
 
   const cells: (number | null)[] = [
@@ -115,15 +144,20 @@ export default function MonthCalendar({
           const totals = byDay.get(day);
           const today = isToday(year, month, day);
           const selected = selectedDay === day;
+          const level = heat && totals?.expense && maxExpense > 0 ? Math.max(1, Math.ceil((totals.expense / maxExpense) * 4)) : 0;
+          const dayReminders = remindersByDay.get(day);
 
           return (
             <button
               key={day}
               type="button"
               onClick={() => onSelectDay(day)}
-              className={`aspect-square rounded-xl border p-1.5 sm:p-2 flex flex-col items-start justify-start text-left transition-colors ${
+              aria-label={`${day}${dayReminders ? `, ${dayReminders.length} pago pendiente` : ""}`}
+              className={`relative aspect-square rounded-xl border p-1.5 sm:p-2 flex flex-col items-start justify-start text-left transition-colors ${
                 selected
                   ? "bg-blue-50 dark:bg-blue-500/10 border-blue-300 dark:border-blue-500/50"
+                  : level
+                    ? `${HEAT[level]} ${today ? "ring-2 ring-blue-400" : ""}`
                   : today
                     ? "bg-slate-50 dark:bg-slate-800/60 border-slate-300 dark:border-slate-600"
                     : "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-800 hover:bg-slate-50"
@@ -136,6 +170,9 @@ export default function MonthCalendar({
               >
                 {day}
               </span>
+              {dayReminders && (
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500" aria-hidden="true" title={dayReminders.map((r) => r.title).join(", ")} />
+              )}
               <div className="mt-auto w-full space-y-0.5">
                 {totals?.income ? (
                   <p className="text-[9px] sm:text-xs font-medium text-emerald-600 dark:text-emerald-400 truncate" title={`+${formatMoney(totals.income)}`}>
@@ -163,6 +200,16 @@ export default function MonthCalendar({
           <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
             {selectedDay} de {MONTH_NAMES[month]}
           </h3>
+          {remindersByDay.get(selectedDay) && (
+            <ul className="mb-3 space-y-1">
+              {remindersByDay.get(selectedDay)!.map((r) => (
+                <li key={r.id} className="flex items-center gap-2 text-sm text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 rounded-lg px-3 py-2">
+                  <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" aria-hidden="true" />
+                  Pago pendiente: {r.title}
+                </li>
+              ))}
+            </ul>
+          )}
           {byDay.get(selectedDay)?.items.length ? (
             <ul className="space-y-1">
               {byDay.get(selectedDay)!.items.map((occ) => (
