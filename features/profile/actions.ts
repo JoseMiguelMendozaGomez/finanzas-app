@@ -4,6 +4,9 @@ import { revalidatePath } from "next/cache";
 import { auth, signOut } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import { invalidateAllSessions } from "@/lib/auth/sessions";
+import { sendEmail } from "@/lib/email/send";
+import { securityEmail } from "@/lib/auth/security-email";
 import {
   updateProfileSchema,
   changePasswordSchema,
@@ -87,12 +90,39 @@ export async function changePasswordAction(
   }
 
   const hashedPassword = await hashPassword(parsed.data.newPassword);
+  // Cambiar la contraseña cierra la sesión en todos los dispositivos (también en este).
   await prisma.user.update({
     where: { id: userId },
-    data: { hashedPassword },
+    data: { hashedPassword, sessionVersion: { increment: 1 } },
   });
+  await sendEmail({
+    to: user.email,
+    subject: "Tu contraseña cambió — Inverza",
+    html: securityEmail(
+      "La contraseña de tu cuenta de Inverza se cambió desde Perfil. Cerramos la sesión en todos tus dispositivos.",
+      "Si no fuiste tú, recupera tu cuenta con «¿Olvidaste tu contraseña?» en la pantalla de inicio de sesión."
+    ),
+  }).catch(() => {});
 
+  await signOut({ redirectTo: "/login?aviso=clave" });
   return { success: true };
+}
+
+/** "Cerrar sesión en todos los dispositivos": invalida todas las sesiones, también esta. */
+export async function signOutEverywhereAction() {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) return;
+  await invalidateAllSessions(userId);
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
+  if (user) {
+    await sendEmail({
+      to: user.email,
+      subject: "Cerraste sesión en todos tus dispositivos — Inverza",
+      html: securityEmail("Se cerró la sesión de tu cuenta de Inverza en todos los dispositivos."),
+    }).catch(() => {});
+  }
+  await signOut({ redirectTo: "/login?aviso=sesiones" });
 }
 
 const ALLOWED_AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -228,6 +258,7 @@ export async function deleteAccountAction(
   await prisma.$transaction([
     prisma.transaction.deleteMany({ where: { userId } }),
     prisma.verificationToken.deleteMany({ where: { identifier: user.email } }),
+    prisma.errorLog.deleteMany({ where: { userId } }),
     prisma.user.delete({ where: { id: userId } }),
   ]);
 

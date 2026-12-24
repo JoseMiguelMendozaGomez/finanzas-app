@@ -53,6 +53,11 @@ model User {
   hashedPassword      String?
   failedLoginAttempts Int       @default(0)
   lockedUntil         DateTime?
+  /// Sube en 1 al cerrar sesión en todos los dispositivos o cambiar la contraseña:
+  /// cualquier sesión con un número viejo deja de valer.
+  sessionVersion      Int       @default(0)
+  /// Cuándo aceptó los términos y la política de privacidad (al registrarse).
+  termsAcceptedAt     DateTime?
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
@@ -315,4 +320,20 @@ model Reminder {
   @@index([goalId])
   @@index([transactionId])
   @@index([walletId])
+}
+
+/// Errores de la app (servidor y navegador) para el panel /admin. Sin relación con User:
+/// el registro queda aunque se borre la cuenta (y al borrarla se limpian los suyos).
+model ErrorLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  /// "server" o "client"
+  source    String
+  message   String
+  path      String?
+  digest    String?
+  stack     String?
+  userId    String?
+
+  @@index([createdAt])
 }

@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma/client";
 import { hashPassword } from "@/lib/auth/password";
 import { signIn, signOut } from "@/lib/auth/config";
 import { sendEmail } from "@/lib/email/send";
+import { securityEmail } from "@/lib/auth/security-email";
 import {
   loginSchema,
   registerSchema,
@@ -21,6 +22,8 @@ export type ActionState = {
 };
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hora
+/** Entre dos correos de recuperación al mismo correo (evita llenar su bandeja). */
+const RESET_EMAIL_COOLDOWN_MS = 2 * 60 * 1000;
 
 export async function registerAction(
   _prevState: ActionState,
@@ -160,6 +163,17 @@ export async function requestPasswordResetAction(
   // Siempre devolvemos el mismo mensaje exista o no la cuenta, para no
   // revelar qué correos están registrados.
   if (user?.hashedPassword) {
+    // Si ya mandamos un enlace hace menos de 2 minutos, no se manda otro.
+    // (El token se crea con vencimiento = ahora + 1 hora.)
+    const recent = await prisma.verificationToken.findFirst({
+      where: {
+        identifier: parsed.data.email,
+        expires: { gt: new Date(Date.now() + RESET_TOKEN_TTL_MS - RESET_EMAIL_COOLDOWN_MS) },
+      },
+      select: { token: true },
+    });
+    if (recent) return { success: true, message: GENERIC_RESET_MESSAGE };
+
     await prisma.verificationToken.deleteMany({
       where: { identifier: parsed.data.email },
     });
@@ -176,11 +190,11 @@ export async function requestPasswordResetAction(
     const resetUrl = `${process.env.NEXTAUTH_URL}/reset-password?token=${token}`;
     await sendEmail({
       to: parsed.data.email,
-      subject: "Restablecé tu contraseña — Inverza",
+      subject: "Restablece tu contraseña — Inverza",
       html: `
         <p>Recibimos una solicitud para restablecer tu contraseña de Inverza.</p>
         <p><a href="${resetUrl}">Restablecer contraseña</a></p>
-        <p>Este enlace vence en 1 hora. Si no pediste esto, ignorá este correo — tu contraseña sigue igual.</p>
+        <p>Este enlace vence en 1 hora. Si no pediste esto, ignora este correo — tu contraseña sigue igual.</p>
       `,
     });
   }
@@ -208,15 +222,29 @@ export async function resetPasswordAction(
 
   if (!record || record.expires < new Date()) {
     return {
-      message: "Este enlace no es válido o ya venció. Solicitá uno nuevo.",
+      message: "Este enlace no es válido o ya venció. Solicita uno nuevo.",
     };
   }
 
   const hashedPassword = await hashPassword(parsed.data.password);
+  // La nueva contraseña también cierra todas las sesiones abiertas (sessionVersion + 1).
   await prisma.user.update({
     where: { email: record.identifier },
-    data: { hashedPassword, failedLoginAttempts: 0, lockedUntil: null },
+    data: {
+      hashedPassword,
+      failedLoginAttempts: 0,
+      lockedUntil: null,
+      sessionVersion: { increment: 1 },
+    },
   });
+  await sendEmail({
+    to: record.identifier,
+    subject: "Tu contraseña cambió — Inverza",
+    html: securityEmail(
+      "La contraseña de tu cuenta de Inverza se cambió con un enlace de recuperación. Cerramos la sesión en todos tus dispositivos.",
+      "Si no fuiste tú, pide un enlace nuevo en «¿Olvidaste tu contraseña?» y escríbenos."
+    ),
+  }).catch(() => {});
   await prisma.verificationToken.deleteMany({
     where: { identifier: record.identifier },
   });

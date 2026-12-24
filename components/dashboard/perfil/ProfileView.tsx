@@ -8,6 +8,7 @@ import {
 } from "@/features/profile/actions";
 import AvatarUploader from "./AvatarUploader";
 import ChangePasswordForm from "./ChangePasswordForm";
+import SessionsCard from "./SessionsCard";
 import ResetTransactionsCard from "./ResetTransactionsCard";
 import DeleteAccountCard from "./DeleteAccountCard";
 
@@ -114,6 +115,8 @@ export default function ProfileView({
       </div>
 
       <ChangePasswordForm hasPassword={hasPassword} />
+
+      <SessionsCard />
 
       <ResetTransactionsCard
         transactionCount={transactionCount}

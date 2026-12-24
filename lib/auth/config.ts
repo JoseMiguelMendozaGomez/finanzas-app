@@ -5,6 +5,8 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma/client";
 import { verifyPassword } from "@/lib/auth/password";
 import { loginSchema } from "@/features/auth/schemas";
+import { sendEmail } from "@/lib/email/send";
+import { securityEmail } from "@/lib/auth/security-email";
 
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_MINUTES = 15;
@@ -76,6 +78,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
                 : null,
             },
           });
+          if (lockingOut) {
+            // Aviso al dueño: si no fue él, sabe que alguien está probando su contraseña.
+            await sendEmail({
+              to: user.email,
+              subject: "Bloqueamos tu cuenta por intentos fallidos — Inverza",
+              html: securityEmail(
+                `Alguien intentó entrar a tu cuenta de Inverza con una contraseña incorrecta ${MAX_FAILED_ATTEMPTS} veces seguidas. Por seguridad, la bloqueamos durante ${LOCKOUT_MINUTES} minutos.`,
+                "Si no fuiste tú, te recomendamos cambiar tu contraseña cuando vuelvas a entrar."
+              ),
+            }).catch(() => {});
+          }
           return null;
         }
 
@@ -90,6 +103,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
           id: user.id,
           email: user.email,
           name: user.name,
+          sessionVersion: user.sessionVersion,
           rememberMe: credentials?.rememberMe === "true",
         };
       },
@@ -113,6 +127,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
           ? REMEMBER_ME_SESSION_SECONDS
           : SHORT_SESSION_SECONDS;
         token.exp = Math.floor(Date.now() / 1000) + maxAgeSeconds;
+        // Con Google, "user" viene de la base (adapter) y también trae sessionVersion.
+        token.sv = "sessionVersion" in user ? Number(user.sessionVersion) || 0 : 0;
+        return token;
+      }
+
+      // En cada visita: la sesión vale solo si su versión sigue siendo la de la cuenta.
+      // Cerrar sesión en todos los dispositivos o cambiar la contraseña sube la versión.
+      // (Sesiones anteriores a este cambio no traen "sv" y cuentan como 0.)
+      if (token.id) {
+        const current = await prisma.user.findUnique({
+          where: { id: token.id as string },
+          select: { sessionVersion: true },
+        });
+        if (!current || current.sessionVersion !== (Number(token.sv) || 0)) return null;
       }
 
       return token;
