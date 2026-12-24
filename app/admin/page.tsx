@@ -1,0 +1,107 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getAdminSession } from "@/lib/monitoring/admin";
+import { ERROR_LOG_RETENTION_DAYS } from "@/lib/monitoring/log-error";
+import { getAdminStats } from "@/lib/monitoring/stats";
+import AutoRefresh from "./AutoRefresh";
+
+export const metadata: Metadata = { title: "Panel de control — Inverza", robots: { index: false } };
+export const dynamic = "force-dynamic";
+
+function Stat({ label, value, tone = "slate" }: { label: string; value: string | number; tone?: "slate" | "red" | "green" }) {
+  const color = { slate: "text-slate-900 dark:text-white", red: "text-red-600 dark:text-red-400", green: "text-emerald-600 dark:text-emerald-400" }[tone];
+  return (
+    <div className="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4">
+      <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>
+      <p className={`mt-1 text-2xl font-bold ${color}`}>{value}</p>
+    </div>
+  );
+}
+
+const fmt = (d: Date) =>
+  d.toLocaleString("es-PA", { timeZone: "America/Panama", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+export default async function AdminPage() {
+  // Quien no es admin ve un 404: no revelamos que el panel existe.
+  if (!(await getAdminSession())) notFound();
+
+  const { dbOk, dbMs, users, users24h, users7d, tx24h, errors24h, errors7d, recent, groups } = await getAdminStats();
+
+  return (
+    <main className="min-h-screen bg-slate-50 dark:bg-slate-900 px-4 py-8">
+      <div className="max-w-6xl mx-auto space-y-8">
+        <header className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Panel de control</h1>
+            <p className="text-sm text-slate-500">Errores de los últimos {ERROR_LOG_RETENTION_DAYS} días · hora de Panamá</p>
+          </div>
+          <AutoRefresh />
+        </header>
+
+        <section className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <Stat label="Base de datos" value={dbOk ? `OK · ${dbMs} ms` : "SIN RESPUESTA"} tone={dbOk ? "green" : "red"} />
+          <Stat label="Errores 24 h" value={errors24h} tone={errors24h > 0 ? "red" : "green"} />
+          <Stat label="Errores 7 días" value={errors7d} tone={errors7d > 0 ? "red" : "green"} />
+          <Stat label="Movimientos 24 h" value={tx24h} />
+          <Stat label="Usuarios" value={users} />
+          <Stat label="Registros 24 h" value={users24h} />
+          <Stat label="Registros 7 días" value={users7d} />
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-3">Errores más repetidos (7 días)</h2>
+          {groups.length === 0 ? (
+            <p className="text-sm text-slate-500">Sin errores. 🎉</p>
+          ) : (
+            <ul className="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 divide-y divide-slate-200 dark:divide-slate-700">
+              {groups.map((g) => (
+                <li key={g.message} className="p-3 flex gap-3 items-start">
+                  <span className="shrink-0 min-w-10 text-center rounded-lg bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300 text-sm font-bold px-2 py-0.5">
+                    {g._count._all}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm text-slate-800 dark:text-slate-100 break-words">{g.message}</p>
+                    {g._max.createdAt && <p className="text-xs text-slate-500">Última vez: {fmt(g._max.createdAt)}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-3">Últimos 50 errores</h2>
+          {recent.length === 0 ? (
+            <p className="text-sm text-slate-500">Nada por aquí.</p>
+          ) : (
+            <ul className="space-y-2">
+              {recent.map((e) => (
+                <li key={e.id} className="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3">
+                  <details>
+                    <summary className="cursor-pointer list-none">
+                      <div className="flex flex-wrap gap-x-3 gap-y-1 items-center text-xs text-slate-500">
+                        <span className={`rounded px-1.5 py-0.5 font-semibold ${e.source === "server" ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300" : "bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300"}`}>
+                          {e.source === "server" ? "Servidor" : "Navegador"}
+                        </span>
+                        <span>{fmt(e.createdAt)}</span>
+                        {e.path && <span className="font-mono">{e.path}</span>}
+                        {e.userId && <span title="Usuario afectado">usuario …{e.userId.slice(-6)}</span>}
+                      </div>
+                      <p className="mt-1 text-sm text-slate-800 dark:text-slate-100 break-words">{e.message}</p>
+                    </summary>
+                    {(e.stack || e.digest) && (
+                      <pre className="mt-2 text-xs whitespace-pre-wrap break-all bg-slate-100 dark:bg-slate-900 rounded-lg p-2 text-slate-600 dark:text-slate-300 max-h-80 overflow-auto">
+                        {e.digest ? `digest: ${e.digest}\n` : ""}
+                        {e.stack}
+                      </pre>
+                    )}
+                  </details>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}
