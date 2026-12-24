@@ -1,15 +1,20 @@
 import { prisma } from "@/lib/prisma/client";
 
 export async function getProfile(userId: string) {
-  return prisma.user.findUnique({
+  const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
       name: true,
       email: true,
       createdAt: true,
+      hashedPassword: true,
       avatar: { select: { updatedAt: true } },
     },
   });
+  if (!user) return null;
+  // Solo se expone si tiene contraseña (quien entró con Google no tiene); el hash nunca sale de aquí.
+  const { hashedPassword, ...rest } = user;
+  return { ...rest, hasPassword: hashedPassword !== null };
 }
 
 export async function getAvatar(userId: string) {

@@ -10,7 +10,8 @@ import { useFormFields } from "@/lib/hooks/useFormFields";
 
 const initialState: ActionState = {};
 
-export default function ChangePasswordForm() {
+/** hasPassword=false: entró con Google y puede crear su primera contraseña (sin "actual"). */
+export default function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
   const [state, formAction, isPending] = useActionState(
     changePasswordAction,
     initialState
@@ -34,23 +35,27 @@ export default function ChangePasswordForm() {
     <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8 space-y-4">
       <div>
         <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-          Cambiar contraseña
+          {hasPassword ? "Cambiar contraseña" : "Crear una contraseña"}
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          Necesitas tu contraseña actual para poner una nueva.
+          {hasPassword
+            ? "Necesitas tu contraseña actual para poner una nueva."
+            : "Entraste con Google. Si creas una contraseña, también podrás entrar con tu correo."}
         </p>
       </div>
       <form key={formKey} action={formAction} className="space-y-4 max-w-sm">
-        <Input
-          id="currentPassword"
-          name="currentPassword"
-          label="Contraseña actual"
-          type="password"
-          autoComplete="current-password"
-          value={values.currentPassword}
-          onChange={handleChange}
-          error={state.errors?.currentPassword?.[0]}
-        />
+        {hasPassword && (
+          <Input
+            id="currentPassword"
+            name="currentPassword"
+            label="Contraseña actual"
+            type="password"
+            autoComplete="current-password"
+            value={values.currentPassword}
+            onChange={handleChange}
+            error={state.errors?.currentPassword?.[0]}
+          />
+        )}
         <Input
           id="newPassword"
           name="newPassword"
@@ -78,14 +83,16 @@ export default function ChangePasswordForm() {
           </p>
         )}
         {state.success && (
-          <p className="text-sm text-emerald-600 dark:text-emerald-400">Contraseña actualizada.</p>
+          <p className="text-sm text-emerald-600 dark:text-emerald-400">
+            {hasPassword ? "Contraseña actualizada." : "Contraseña creada."}
+          </p>
         )}
         <button
           type="submit"
           disabled={isPending}
           className="py-2.5 px-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors disabled:opacity-60"
         >
-          {isPending ? "Guardando..." : "Cambiar contraseña"}
+          {isPending ? "Guardando..." : hasPassword ? "Cambiar contraseña" : "Crear contraseña"}
         </button>
       </form>
     </div>

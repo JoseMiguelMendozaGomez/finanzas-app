@@ -1,5 +1,6 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import Google from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma/client";
 import { verifyPassword } from "@/lib/auth/password";
@@ -11,13 +12,34 @@ const LOCKOUT_MINUTES = 15;
 const SHORT_SESSION_SECONDS = 60 * 60 * 24; // 1 día (sesión normal)
 const REMEMBER_ME_SESSION_SECONDS = 60 * 60 * 24 * 30; // 30 días ("Recordarme")
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+/**
+ * "Entrar con Google" se activa solo si están AUTH_GOOGLE_ID y AUTH_GOOGLE_SECRET.
+ * Se lee en cada llamada (no al cargar el módulo): en el Worker las variables
+ * llegan con la petición.
+ */
+export function isGoogleEnabled() {
+  return Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
+}
+
+// Configuración perezosa (una función): así la lista de proveedores se arma con
+// las variables de entorno de la petición actual.
+export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
   adapter: PrismaAdapter(prisma),
   session: { strategy: "jwt", maxAge: REMEMBER_ME_SESSION_SECONDS },
   pages: {
     signIn: "/login",
   },
   providers: [
+    ...(isGoogleEnabled()
+      ? [
+          Google({
+            // Si ya existe una cuenta con ese correo (creada con contraseña), se une a
+            // ella en vez de dar error. Es seguro con Google porque Google confirma
+            // que el correo es de quien entra.
+            allowDangerousEmailAccountLinking: true,
+          }),
+        ]
+      : []),
     Credentials({
       credentials: {
         email: {},
@@ -74,14 +96,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, account }) {
       // "exp" solo se calcula al iniciar sesión (cuando "user" viene de
       // authorize()), no en cada request — si no, una sesión "de 1 día"
       // nunca vencería mientras el usuario siga activo, porque cada
       // request la extendería otras 24h desde ese momento.
       if (user) {
         token.id = user.id;
-        const rememberMe = "rememberMe" in user && Boolean(user.rememberMe);
+        // Con Google no hay casilla "Recordarme": se usa la sesión larga.
+        const rememberMe =
+          account?.provider === "google" ||
+          ("rememberMe" in user && Boolean(user.rememberMe));
         token.rememberMe = rememberMe;
 
         const maxAgeSeconds = rememberMe
@@ -97,4 +122,4 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return session;
     },
   },
-});
+}));

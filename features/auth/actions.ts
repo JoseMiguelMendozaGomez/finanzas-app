@@ -223,3 +223,8 @@ export async function resetPasswordAction(
 
   return { success: true };
 }
+
+/** "Continuar con Google": redirige a Google y, al volver, al dashboard. */
+export async function googleSignInAction() {
+  await signIn("google", { redirectTo: "/dashboard" });
+}

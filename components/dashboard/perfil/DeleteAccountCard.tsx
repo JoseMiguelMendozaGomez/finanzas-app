@@ -1,16 +1,16 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Input } from "@/components/ui";
+import ConfirmIdentityField from "./ConfirmIdentityField";
 import { deleteAccountAction, type ActionState } from "@/features/profile/actions";
 
 const initialState: ActionState = {};
 
 /**
- * Elimina la cuenta y todos sus datos. Pide la contraseña.
+ * Elimina la cuenta y todos sus datos. Pide la contraseña (o el correo si entró con Google).
  * Si sale bien, el servidor cierra la sesión y lleva a la portada (/?cuenta=eliminada).
  */
-export default function DeleteAccountCard() {
+export default function DeleteAccountCard({ hasPassword }: { hasPassword: boolean }) {
   const [state, formAction, isPending] = useActionState(deleteAccountAction, initialState);
   const [confirming, setConfirming] = useState(false);
 
@@ -36,15 +36,7 @@ export default function DeleteAccountCard() {
         </button>
       ) : (
         <form action={formAction} className="space-y-4 max-w-sm">
-          <Input
-            id="deleteAccountPassword"
-            name="password"
-            label="Escribe tu contraseña para confirmar"
-            type="password"
-            autoComplete="current-password"
-            autoFocus
-            error={state.errors?.password?.[0]}
-          />
+          <ConfirmIdentityField id="deleteAccountPassword" hasPassword={hasPassword} errors={state.errors} />
           {state.message && (
             <p className="text-sm text-red-600 dark:text-red-400" role="alert">
               {state.message}

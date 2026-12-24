@@ -6,7 +6,9 @@ export const updateProfileSchema = z.object({
 
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, "Ingresá tu contraseña actual"),
+    // Opcional aquí: quien entró con Google no tiene contraseña actual (la acción
+    // la exige solo si la cuenta ya tiene una).
+    currentPassword: z.string().optional().default(""),
     newPassword: z
       .string()
       .min(8, "Mínimo 8 caracteres")
@@ -19,10 +21,15 @@ export const changePasswordSchema = z
     path: ["confirmNewPassword"],
   });
 
-export const resetTransactionsSchema = z.object({
-  password: z.string().min(1, "Ingresa tu contraseña para confirmar"),
+/**
+ * Confirmación de acciones peligrosas: la contraseña, o el correo si la cuenta
+ * no tiene contraseña (entró con Google). La acción decide cuál exigir.
+ */
+const confirmIdentitySchema = z.object({
+  password: z.string().optional().default(""),
+  confirmEmail: z.string().trim().optional().default(""),
 });
 
-export const deleteAccountSchema = z.object({
-  password: z.string().min(1, "Ingresa tu contraseña para confirmar"),
-});
+export const resetTransactionsSchema = confirmIdentitySchema;
+
+export const deleteAccountSchema = confirmIdentitySchema;

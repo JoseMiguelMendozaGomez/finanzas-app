@@ -19,6 +19,8 @@ interface ProfileViewProps {
   avatarUpdatedAt?: number;
   transactionCount: number;
   linkedReminderCount: number;
+  /** false si entró con Google y no tiene contraseña. */
+  hasPassword: boolean;
 }
 
 const initialState: ActionState = {};
@@ -31,6 +33,7 @@ export default function ProfileView({
   avatarUpdatedAt,
   transactionCount,
   linkedReminderCount,
+  hasPassword,
 }: ProfileViewProps) {
   const [state, formAction, isPending] = useActionState(
     updateProfileAction,
@@ -110,14 +113,15 @@ export default function ProfileView({
         </div>
       </div>
 
-      <ChangePasswordForm />
+      <ChangePasswordForm hasPassword={hasPassword} />
 
       <ResetTransactionsCard
         transactionCount={transactionCount}
         linkedReminderCount={linkedReminderCount}
+        hasPassword={hasPassword}
       />
 
-      <DeleteAccountCard />
+      <DeleteAccountCard hasPassword={hasPassword} />
     </div>
   );
 }

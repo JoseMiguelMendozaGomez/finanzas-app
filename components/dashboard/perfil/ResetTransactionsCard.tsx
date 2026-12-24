@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Input } from "@/components/ui";
+import ConfirmIdentityField from "./ConfirmIdentityField";
 import {
   resetTransactionsAction,
   type ActionState,
@@ -13,17 +13,20 @@ interface ResetTransactionsCardProps {
   transactionCount: number;
   /** Recordatorios vinculados a un movimiento (se borran con él). */
   linkedReminderCount: number;
+  /** false si entró con Google: confirma con el correo en vez de la contraseña. */
+  hasPassword: boolean;
 }
 
 const initialState: ActionState = {};
 
 /**
  * "Zona de peligro" de Perfil: borra todos los ingresos y gastos para empezar de cero.
- * Pide la contraseña antes de borrar.
+ * Pide la contraseña (o el correo si entró con Google) antes de borrar.
  */
 export default function ResetTransactionsCard({
   transactionCount,
   linkedReminderCount,
+  hasPassword,
 }: ResetTransactionsCardProps) {
   const [state, formAction, isPending] = useActionState(
     resetTransactionsAction,
@@ -93,15 +96,7 @@ export default function ResetTransactionsCard({
         </button>
       ) : (
         <form action={formAction} className="space-y-4 max-w-sm">
-          <Input
-            id="resetPassword"
-            name="password"
-            label="Escribe tu contraseña para confirmar"
-            type="password"
-            autoComplete="current-password"
-            autoFocus
-            error={state.errors?.password?.[0]}
-          />
+          <ConfirmIdentityField id="resetPassword" hasPassword={hasPassword} errors={state.errors} />
           {!state.success && state.message && (
             <p className="text-sm text-red-600 dark:text-red-400" role="alert">
               {state.message}

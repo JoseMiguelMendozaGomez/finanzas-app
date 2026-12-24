@@ -56,7 +56,7 @@ export async function changePasswordAction(
   }
 
   const parsed = changePasswordSchema.safeParse({
-    currentPassword: formData.get("currentPassword"),
+    currentPassword: formData.get("currentPassword") ?? undefined,
     newPassword: formData.get("newPassword"),
     confirmNewPassword: formData.get("confirmNewPassword"),
   });
@@ -66,18 +66,24 @@ export async function changePasswordAction(
   }
 
   const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user?.hashedPassword) {
-    return { message: "No se pudo verificar tu contraseña actual." };
+  if (!user) {
+    return { message: "No se pudo verificar tu cuenta." };
   }
 
-  const isValid = await verifyPassword(
-    parsed.data.currentPassword,
-    user.hashedPassword
-  );
-  if (!isValid) {
-    return {
-      errors: { currentPassword: ["Contraseña actual incorrecta"] },
-    };
+  // Sin contraseña (entró con Google): puede crear la primera sin "actual".
+  if (user.hashedPassword) {
+    if (!parsed.data.currentPassword) {
+      return { errors: { currentPassword: ["Ingresa tu contraseña actual"] } };
+    }
+    const isValid = await verifyPassword(
+      parsed.data.currentPassword,
+      user.hashedPassword
+    );
+    if (!isValid) {
+      return {
+        errors: { currentPassword: ["Contraseña actual incorrecta"] },
+      };
+    }
   }
 
   const hashedPassword = await hashPassword(parsed.data.newPassword);
@@ -153,7 +159,8 @@ export async function resetTransactionsAction(
   }
 
   const parsed = resetTransactionsSchema.safeParse({
-    password: formData.get("password"),
+    password: formData.get("password") ?? undefined,
+    confirmEmail: formData.get("confirmEmail") ?? undefined,
   });
   if (!parsed.success) {
     return { errors: parsed.error.flatten().fieldErrors };
@@ -161,15 +168,13 @@ export async function resetTransactionsAction(
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { hashedPassword: true },
+    select: { email: true, hashedPassword: true },
   });
-  if (!user?.hashedPassword) {
-    return { message: "No se pudo verificar tu contraseña." };
+  if (!user) {
+    return { message: "No se pudo verificar tu cuenta." };
   }
-  const isValid = await verifyPassword(parsed.data.password, user.hashedPassword);
-  if (!isValid) {
-    return { errors: { password: ["Contraseña incorrecta"] } };
-  }
+  const identityError = await checkIdentity(user, parsed.data);
+  if (identityError) return identityError;
 
   const { count } = await prisma.transaction.deleteMany({ where: { userId } });
 
@@ -203,7 +208,8 @@ export async function deleteAccountAction(
   }
 
   const parsed = deleteAccountSchema.safeParse({
-    password: formData.get("password"),
+    password: formData.get("password") ?? undefined,
+    confirmEmail: formData.get("confirmEmail") ?? undefined,
   });
   if (!parsed.success) {
     return { errors: parsed.error.flatten().fieldErrors };
@@ -213,13 +219,11 @@ export async function deleteAccountAction(
     where: { id: userId },
     select: { email: true, hashedPassword: true },
   });
-  if (!user?.hashedPassword) {
-    return { message: "No se pudo verificar tu contraseña." };
+  if (!user) {
+    return { message: "No se pudo verificar tu cuenta." };
   }
-  const isValid = await verifyPassword(parsed.data.password, user.hashedPassword);
-  if (!isValid) {
-    return { errors: { password: ["Contraseña incorrecta"] } };
-  }
+  const identityError = await checkIdentity(user, parsed.data);
+  if (identityError) return identityError;
 
   await prisma.$transaction([
     prisma.transaction.deleteMany({ where: { userId } }),
@@ -230,4 +234,26 @@ export async function deleteAccountAction(
   // Cierra la sesión y lleva a la portada; signOut redirige (lanza), no devuelve.
   await signOut({ redirectTo: "/?cuenta=eliminada" });
   return { success: true };
+}
+
+/**
+ * Confirma que quien pide una acción peligrosa es el dueño de la cuenta: con su
+ * contraseña, o, si la cuenta no tiene (entró con Google), escribiendo su correo.
+ * Devuelve el error a mostrar, o null si está bien.
+ */
+async function checkIdentity(
+  user: { email: string; hashedPassword: string | null },
+  input: { password: string; confirmEmail: string }
+): Promise<ActionState | null> {
+  if (user.hashedPassword) {
+    if (!input.password) {
+      return { errors: { password: ["Ingresa tu contraseña para confirmar"] } };
+    }
+    const isValid = await verifyPassword(input.password, user.hashedPassword);
+    return isValid ? null : { errors: { password: ["Contraseña incorrecta"] } };
+  }
+  if (input.confirmEmail.toLowerCase() !== user.email.toLowerCase()) {
+    return { errors: { confirmEmail: ["Escribe tu correo tal como aparece en tu perfil"] } };
+  }
+  return null;
 }

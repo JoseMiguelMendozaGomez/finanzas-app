@@ -31,6 +31,7 @@ export default async function PerfilPage() {
       avatarUpdatedAt={profile.avatar?.updatedAt.getTime()}
       transactionCount={resetSummary.transactions}
       linkedReminderCount={resetSummary.linkedReminders}
+      hasPassword={profile.hasPassword}
     />
   );
 }

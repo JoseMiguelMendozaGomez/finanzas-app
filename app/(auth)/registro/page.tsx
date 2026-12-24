@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth/config";
+import { auth, isGoogleEnabled } from "@/lib/auth/config";
+import GoogleSignIn from "@/components/auth/GoogleSignIn";
 import AuthLayout from "@/components/auth/AuthLayout";
 import RegisterForm from "@/components/auth/RegisterForm";
 
@@ -19,6 +20,7 @@ export default async function RegistroPage() {
       title="Crea tu cuenta gratis"
       subtitle="Empieza a controlar tus finanzas en minutos"
     >
+      {isGoogleEnabled() && <GoogleSignIn />}
       <RegisterForm />
     </AuthLayout>
   );
