@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
-import { setBudgetSchema } from "./schemas";
+import { setBudgetSchema, setMonthlyBudgetSchema } from "./schemas";
 
 export type BudgetActionState = {
   errors?: Record<string, string[]>;
@@ -45,6 +45,27 @@ export async function setBudgetAction(
       create: { categoryId, userId, amount },
     });
   }
+
+  revalidatePath("/categorias");
+  revalidatePath("/dashboard");
+  return { success: true };
+}
+
+/** Crea, cambia o (vacío o 0) quita el tope total de gasto del mes. */
+export async function setMonthlyBudgetAction(
+  _prev: BudgetActionState,
+  formData: FormData
+): Promise<BudgetActionState> {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
+
+  const parsed = setMonthlyBudgetSchema.safeParse({ amount: formData.get("amount") ?? "" });
+  if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+
+  const { amount } = parsed.data;
+  if (amount === 0) await prisma.monthlyBudget.deleteMany({ where: { userId } });
+  else await prisma.monthlyBudget.upsert({ where: { userId }, update: { amount }, create: { userId, amount } });
 
   revalidatePath("/categorias");
   revalidatePath("/dashboard");

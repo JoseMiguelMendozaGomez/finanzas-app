@@ -58,3 +58,11 @@ export function isToday(year: number, month: number, day: number) {
     now.getDate() === day
   );
 }
+
+/** Fecha local de hoy (o de hace N días) como "AAAA-MM-DD", para un <input type="date">. */
+export function localDateInput(daysAgo = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}

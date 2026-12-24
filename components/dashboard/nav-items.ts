@@ -12,6 +12,7 @@ export interface NavItem {
 
 export type NavIconName =
   | "dashboard"
+  | "wallets"
   | "transactions"
   | "categories"
   | "goals"
@@ -21,6 +22,7 @@ export type NavIconName =
 
 export const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard",       href: "/dashboard",      icon: "dashboard"     },
+  { label: "Cuentas",         href: "/cuentas",        icon: "wallets"       },
   { label: "Resumen",         href: "/resumen",        icon: "transactions"  },
   { label: "Categorías",      href: "/categorias",     icon: "categories"    },
   { label: "Metas de ahorro", href: "/metas",          icon: "goals"         },

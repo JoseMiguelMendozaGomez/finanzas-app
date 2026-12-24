@@ -17,7 +17,7 @@ export interface PageHeaderProps {
   /** Texto pequeño encima del título (eyebrow) */
   eyebrow?: string;
   title: string;
-  description?: string;
+  description?: React.ReactNode;
   /** Badge de estado junto al título */
   badge?: PageHeaderBadge;
   /** Hasta dos acciones a la derecha del header */

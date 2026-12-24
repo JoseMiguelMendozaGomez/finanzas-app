@@ -28,6 +28,13 @@ import { useOnlineStatus } from "@/lib/offline/useOnlineStatus";
 import { FREQUENCY_LABELS, NOTIFY_OFFSET_LABELS } from "@/lib/utils/recurrence";
 import { useFormFields } from "@/lib/hooks/useFormFields";
 import { formatMoney } from "@/lib/format";
+import { localDateInput } from "@/lib/utils/dates";
+import { matchRule, type RuleLite } from "@/features/rules/match";
+import type { WalletLite } from "@/features/wallets/balances";
+import WalletPicker from "./WalletPicker";
+import ReceiptInput from "./ReceiptInput";
+import DateQuickPicks from "./DateQuickPicks";
+import HistoryFilters, { EMPTY_FILTERS, countActiveFilters, matchesFilters } from "./HistoryFilters";
 
 type Categories = Awaited<ReturnType<typeof getCategories>>;
 type Transactions = Awaited<ReturnType<typeof getTransactionsByType>>;
@@ -38,6 +45,8 @@ interface TransactionViewProps {
   suggestions: Categories["suggestions"];
   transactions: Transactions;
   total: number;
+  wallets: WalletLite[];
+  rules: RuleLite[];
   onBack: () => void;
 }
 
@@ -74,6 +83,8 @@ export default function TransactionView({
   suggestions,
   transactions,
   total,
+  wallets,
+  rules,
   onBack,
 }: TransactionViewProps) {
   const copy = COPY[type];
@@ -102,7 +113,17 @@ export default function TransactionView({
     amount: "",
     date: "",
     description: "",
+    notes: "",
   });
+  const [walletId, setWalletIdState] = useState("");
+  const [showNotes, setShowNotes] = useState(false);
+  // Si la persona eligió la categoría a mano, las reglas automáticas no la cambian.
+  const [manualCategory, setManualCategory] = useState(false);
+  const [ruleHint, setRuleHint] = useState<string | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [savedCount, setSavedCount] = useState(0);
+  const walletKey = `inverza-wallet-${type}`;
 
   // Limpia el formulario tras una creación exitosa — no en cada envío, para
   // no perder lo ya tipeado si la Server Action devuelve un error.
@@ -110,9 +131,63 @@ export default function TransactionView({
   if (state !== handledState) {
     setHandledState(state);
     if (!state.errors && !state.message) {
-      setValues({ amount: "", date: "", description: "" });
+      setValues({ amount: "", date: localDateInput(), description: "", notes: "" });
+      setShowNotes(false);
+      setManualCategory(false);
+      setRuleHint(null);
+      setSavedCount((n) => n + 1);
     }
   }
+
+  // Fecha de hoy y última cuenta usada: se leen en el navegador (el servidor
+  // no sabe la hora local ni lo guardado en este dispositivo).
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setValues((v) => (v.date ? v : { ...v, date: localDateInput() }));
+    const saved = localStorage.getItem(walletKey);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (saved && wallets.some((w) => w.id === saved)) setWalletIdState(saved);
+  }, [setValues, walletKey, wallets]);
+
+  function setWalletId(id: string) {
+    setWalletIdState(id);
+    localStorage.setItem(walletKey, id);
+  }
+
+  function pickCategory(next: Selection) {
+    setSelection(next);
+    setManualCategory(true);
+    setRuleHint(null);
+  }
+
+  function handleDescriptionChange(e: React.ChangeEvent<HTMLInputElement>) {
+    handleChange(e);
+    if (manualCategory) return;
+    const rule = matchRule(e.target.value, rules);
+    const category = rule && categories.find((c) => c.id === rule.categoryId);
+    if (category) {
+      setSelection({ mode: "existing", categoryId: category.id });
+      setRuleHint(`Elegimos "${category.name}" por tu regla "${rule.keyword}".`);
+    } else if (ruleHint) {
+      setSelection(null);
+      setRuleHint(null);
+    }
+  }
+
+  /** Copia un movimiento al formulario con la fecha de hoy, para guardarlo otra vez. */
+  function duplicate(t: Transactions[number]) {
+    setSelection({ mode: "existing", categoryId: t.categoryId });
+    setManualCategory(true);
+    setRuleHint(null);
+    setValues({ amount: t.amount.toFixed(2), date: localDateInput(), description: t.description ?? "", notes: t.notes ?? "" });
+    setShowNotes(Boolean(t.notes));
+    if (!t.walletId || wallets.some((w) => w.id === t.walletId)) setWalletIdState(t.walletId ?? "");
+    setIsRecurring(false);
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => document.getElementById("amount")?.focus({ preventScroll: true }), 300);
+  }
+
+  const walletName = (id: string | null | undefined) => (id ? wallets.find((w) => w.id === id)?.name ?? null : null);
 
   useEffect(() => {
     let cancelled = false;
@@ -160,6 +235,8 @@ export default function TransactionView({
       categoryId: selection.categoryId,
       categoryName: category?.name ?? "Categoría",
       categoryIcon: category?.icon ?? null,
+      walletId: walletId || undefined,
+      notes: String(fd.get("notes") ?? ""),
       isRecurring,
       recurrenceFrequency: isRecurring
         ? String(fd.get("recurrenceFrequency") ?? "")
@@ -167,8 +244,10 @@ export default function TransactionView({
     });
 
     formEl.reset();
-    setValues({ amount: "", date: "", description: "" });
+    setValues({ amount: "", date: localDateInput(), description: "", notes: "" });
+    setShowNotes(false);
     setSelection(null);
+    setManualCategory(false);
     setIsRecurring(false);
   }
 
@@ -186,12 +265,15 @@ export default function TransactionView({
     categoryName.toLowerCase().includes(query) ||
     (description ?? "").toLowerCase().includes(query);
 
-  const filteredPending = pending.filter((p) =>
-    matchesQuery(p.categoryName, p.description)
+  const filteredPending = pending.filter(
+    (p) =>
+      matchesQuery(p.categoryName, p.description) &&
+      matchesFilters({ ...p, amount: Number(p.amount.replace(",", ".")) }, filters)
   );
-  const filteredTransactions = transactions.filter((t) =>
-    matchesQuery(t.category.name, t.description)
+  const filteredTransactions = transactions.filter(
+    (t) => matchesQuery(t.category.name, `${t.description ?? ""} ${t.notes ?? ""}`) && matchesFilters(t, filters)
   );
+  const activeFilters = countActiveFilters(filters);
   const hasAnyData = pending.length > 0 || transactions.length > 0;
   const hasFilteredResults =
     filteredPending.length > 0 || filteredTransactions.length > 0;
@@ -211,7 +293,7 @@ export default function TransactionView({
         </button>
         <PageHeader
           title={copy.title}
-          description={`Total registrado: ${formatMoney(total)}`}
+          description={<>Total registrado: <span className="money">{formatMoney(total)}</span></>}
         />
       </div>
 
@@ -262,9 +344,7 @@ export default function TransactionView({
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() =>
-                    setSelection({ mode: "existing", categoryId: cat.id })
-                  }
+                  onClick={() => pickCategory({ mode: "existing", categoryId: cat.id })}
                   className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border text-sm font-medium transition-colors ${
                     active
                       ? "bg-blue-50 dark:bg-blue-500/10 border-blue-300 dark:border-blue-500/50 text-blue-700 dark:text-blue-400"
@@ -287,13 +367,7 @@ export default function TransactionView({
                 <button
                   key={sug.name}
                   type="button"
-                  onClick={() =>
-                    setSelection({
-                      mode: "new",
-                      name: sug.name,
-                      icon: sug.icon,
-                    })
-                  }
+                  onClick={() => pickCategory({ mode: "new", name: sug.name, icon: sug.icon })}
                   className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed text-sm font-medium transition-colors ${
                     active
                       ? "bg-blue-50 dark:bg-blue-500/10 border-blue-300 dark:border-blue-500/50 text-blue-700 dark:text-blue-400"
@@ -381,6 +455,9 @@ export default function TransactionView({
             </div>
           )}
 
+          {ruleHint && (
+            <p className="text-xs text-blue-600 dark:text-blue-400 mt-1.5">{ruleHint}</p>
+          )}
           {state.errors?.categoryId && (
             <p className="text-xs text-red-600 dark:text-red-400 mt-1.5">
               {state.errors.categoryId[0]}
@@ -392,6 +469,8 @@ export default function TransactionView({
             </p>
           )}
         </div>
+
+        <WalletPicker wallets={wallets} value={walletId} onChange={setWalletId} />
 
         {/* Monto + fecha */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -407,15 +486,18 @@ export default function TransactionView({
             onChange={handleChange}
             error={state.errors?.amount?.[0]}
           />
-          <Input
-            id="date"
-            name="date"
-            label="Fecha"
-            type="date"
-            value={values.date}
-            onChange={handleChange}
-            error={state.errors?.date?.[0]}
-          />
+          <div>
+            <Input
+              id="date"
+              name="date"
+              label="Fecha"
+              type="date"
+              value={values.date}
+              onChange={handleChange}
+              error={state.errors?.date?.[0]}
+            />
+            <DateQuickPicks value={values.date} onPick={(date) => setValues((v) => ({ ...v, date }))} />
+          </div>
         </div>
 
         <Input
@@ -424,8 +506,38 @@ export default function TransactionView({
           label="Descripción (opcional)"
           placeholder={type === "INCOME" ? "Ej: Pago de quincena" : "Ej: Supermercado"}
           value={values.description}
-          onChange={handleChange}
+          onChange={handleDescriptionChange}
         />
+
+        {/* Nota */}
+        {showNotes ? (
+          <div>
+            <label htmlFor="notes" className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">
+              Nota
+            </label>
+            <textarea
+              id="notes"
+              name="notes"
+              rows={2}
+              maxLength={500}
+              value={values.notes}
+              onChange={handleChange}
+              placeholder='Ej: "Cena con Ana", "Factura #123"'
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y"
+            />
+            {state.errors?.notes && <p className="text-xs text-red-600 dark:text-red-400 mt-1.5">{state.errors.notes[0]}</p>}
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowNotes(true)}
+            className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline -mt-2"
+          >
+            + Agregar nota
+          </button>
+        )}
+
+        {isOnline && <ReceiptInput id={`receipt-${type}`} resetKey={savedCount} />}
 
         {/* Recurrencia */}
         <div className="space-y-3">
@@ -543,7 +655,23 @@ export default function TransactionView({
             Historial de {type === "INCOME" ? "ingresos" : "gastos"}
           </h2>
           {hasAnyData && (
-            <div className="w-full sm:w-64">
+            <div className="w-full sm:w-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((v) => !v)}
+              aria-expanded={filtersOpen}
+              className={`shrink-0 inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-sm font-medium border transition-colors ${
+                filtersOpen || activeFilters
+                  ? "bg-blue-50 dark:bg-blue-500/10 border-blue-300 dark:border-blue-500/50 text-blue-700 dark:text-blue-400"
+                  : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
+              }`}
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M3 4.5h18M6.75 12h10.5M10.5 19.5h3" />
+              </svg>
+              Filtros{activeFilters ? ` (${activeFilters})` : ""}
+            </button>
+            <div className="flex-1 sm:w-64">
               <Input
                 id={`search-${type}`}
                 value={searchQuery}
@@ -558,14 +686,19 @@ export default function TransactionView({
                 }
               />
             </div>
+            </div>
           )}
         </div>
+
+        {filtersOpen && hasAnyData && (
+          <HistoryFilters value={filters} onChange={setFilters} categories={categories} wallets={wallets} />
+        )}
 
         {!hasAnyData ? (
           <p className="text-sm text-slate-500 dark:text-slate-400">{copy.emptyList}</p>
         ) : !hasFilteredResults ? (
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            No encontramos nada que coincida con &quot;{searchQuery}&quot;.
+            {searchQuery ? <>No encontramos nada que coincida con &quot;{searchQuery}&quot;.</> : "No hay movimientos con estos filtros."}
           </p>
         ) : (
           <ul className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -632,6 +765,10 @@ export default function TransactionView({
                     isRecurring={t.isRecurring}
                     recurrenceFrequency={t.recurrenceFrequency}
                     notifyOffset={t.notifyOffset}
+                    notes={t.notes}
+                    walletId={t.walletId}
+                    wallets={wallets}
+                    receiptVersion={t.receiptVersion}
                     categories={categories}
                     onDone={() => setEditingId(null)}
                     onCancel={() => setEditingId(null)}
@@ -670,13 +807,42 @@ export default function TransactionView({
                           timeZone: "UTC",
                         })}
                         {t.description ? ` · ${t.description}` : ""}
+                        {walletName(t.walletId) ? ` · ${walletName(t.walletId)}` : ""}
                       </p>
+                      {t.notes && (
+                        <p className="text-xs text-slate-500 dark:text-slate-400 italic mt-0.5 line-clamp-2">{t.notes}</p>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className={`text-sm font-semibold ${copy.amountColor}`}>
+                    <span className={`money text-sm font-semibold ${copy.amountColor}`}>
                       {copy.sign}{formatMoney(t.amount)}
                     </span>
+                    {t.receiptVersion && (
+                      <a
+                        href={`/api/receipt/${t.id}?v=${t.receiptVersion}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+                        aria-label="Ver foto del recibo"
+                        title="Ver recibo"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01l-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13" />
+                        </svg>
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => duplicate(t)}
+                      className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+                      aria-label="Duplicar"
+                      title="Duplicar con fecha de hoy"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+                      </svg>
+                    </button>
                     <button
                       type="button"
                       onClick={() => setEditingId(t.id)}

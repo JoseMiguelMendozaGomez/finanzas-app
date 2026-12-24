@@ -44,6 +44,8 @@ export default function OfflineSyncManager() {
           fd.set("date", item.date);
           fd.set("description", item.description);
           fd.set("categoryId", item.categoryId);
+          if (item.walletId) fd.set("walletId", item.walletId);
+          if (item.notes) fd.set("notes", item.notes);
           fd.set("isRecurring", item.isRecurring ? "on" : "off");
           if (item.recurrenceFrequency) {
             fd.set("recurrenceFrequency", item.recurrenceFrequency);

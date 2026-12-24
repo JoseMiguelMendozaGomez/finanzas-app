@@ -53,3 +53,23 @@ export function computeBudgetProgress(
     })
     .sort((a, b) => b.pct - a.pct);
 }
+
+export interface TotalBudgetProgress {
+  budget: number;
+  spent: number;
+  pct: number;
+  status: BudgetStatus;
+}
+
+/** Tope total del mes contra todo lo gastado (todas las categorías). */
+export function computeTotalBudget(
+  transactions: Transactions,
+  amount: number | null,
+  year: number,
+  month: number
+): TotalBudgetProgress | null {
+  if (!amount || amount <= 0) return null;
+  const spent = computeCategoryBreakdown(transactions, "EXPENSE", year, month).reduce((s, c) => s + c.total, 0);
+  const pct = (spent / amount) * 100;
+  return { budget: amount, spent, pct, status: budgetStatus(pct) };
+}

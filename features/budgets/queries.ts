@@ -10,3 +10,9 @@ export async function getBudgets(userId: string) {
 }
 
 export type BudgetItem = Awaited<ReturnType<typeof getBudgets>>[number];
+
+/** Tope total de gasto del mes, o null si no hay. */
+export async function getMonthlyBudget(userId: string): Promise<number | null> {
+  const row = await prisma.monthlyBudget.findUnique({ where: { userId } });
+  return row?.amount.toNumber() ?? null;
+}

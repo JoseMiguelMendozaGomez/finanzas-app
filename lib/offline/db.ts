@@ -14,6 +14,8 @@ export interface QueuedTransaction {
   categoryId: string;
   categoryName: string;
   categoryIcon: string | null;
+  walletId?: string;
+  notes?: string;
   isRecurring: boolean;
   recurrenceFrequency?: string;
   createdAt: number;

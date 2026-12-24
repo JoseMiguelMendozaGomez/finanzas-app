@@ -9,6 +9,8 @@ import {
 import type { getCategories } from "@/features/transactions/queries";
 import { FREQUENCY_LABELS, NOTIFY_OFFSET_LABELS } from "@/lib/utils/recurrence";
 import { useFormFields } from "@/lib/hooks/useFormFields";
+import type { WalletLite } from "@/features/wallets/balances";
+import ReceiptInput from "./ReceiptInput";
 
 type Categories = Awaited<ReturnType<typeof getCategories>>["categories"];
 
@@ -22,6 +24,10 @@ interface EditTransactionRowProps {
   isRecurring: boolean;
   recurrenceFrequency: string | null;
   notifyOffset: string | null;
+  notes: string | null;
+  walletId: string | null;
+  wallets: WalletLite[];
+  receiptVersion: number | null;
   categories: Categories;
   onDone: () => void;
   onCancel: () => void;
@@ -39,6 +45,10 @@ export default function EditTransactionRow({
   isRecurring,
   recurrenceFrequency,
   notifyOffset,
+  notes,
+  walletId,
+  wallets,
+  receiptVersion,
   categories,
   onDone,
   onCancel,
@@ -60,6 +70,7 @@ export default function EditTransactionRow({
     amount: amount.toFixed(2),
     date: dateValue,
     description: description ?? "",
+    notes: notes ?? "",
   });
 
   return (
@@ -122,6 +133,45 @@ export default function EditTransactionRow({
         onChange={handleChange}
         size="sm"
       />
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {wallets.length > 0 && (
+          <div>
+            <label htmlFor={`edit-wallet-${id}`} className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">
+              Cuenta
+            </label>
+            <select
+              id={`edit-wallet-${id}`}
+              name="walletId"
+              defaultValue={walletId ?? ""}
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+            >
+              <option value="">Sin cuenta</option>
+              {wallets.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+        <div className={wallets.length > 0 ? "" : "sm:col-span-2"}>
+          <label htmlFor={`edit-notes-${id}`} className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">
+            Nota (opcional)
+          </label>
+          <textarea
+            id={`edit-notes-${id}`}
+            name="notes"
+            rows={1}
+            maxLength={500}
+            value={values.notes}
+            onChange={handleChange}
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y"
+          />
+        </div>
+      </div>
+
+      <ReceiptInput id={`edit-receipt-${id}`} existingUrl={receiptVersion ? `/api/receipt/${id}?v=${receiptVersion}` : null} />
 
       <div className="space-y-2">
         <label className="flex items-center gap-2.5 cursor-pointer w-fit">

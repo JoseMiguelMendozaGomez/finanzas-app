@@ -14,3 +14,6 @@ export const setBudgetSchema = z.object({
     ])
   ),
 });
+
+/** Tope total del mes. Vacío o 0 = quitarlo. */
+export const setMonthlyBudgetSchema = setBudgetSchema.pick({ amount: true });

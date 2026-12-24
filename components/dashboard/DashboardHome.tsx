@@ -7,6 +7,8 @@ import type {
   getCategories,
   getTransactionsByType,
 } from "@/features/transactions/queries";
+import type { WalletLite } from "@/features/wallets/balances";
+import type { RuleLite } from "@/features/rules/match";
 
 type OverviewProps = React.ComponentProps<typeof DashboardOverview>;
 
@@ -17,6 +19,8 @@ export type DashboardHomeProps =
       categories: Awaited<ReturnType<typeof getCategories>>;
       transactions: Awaited<ReturnType<typeof getTransactionsByType>>;
       total: number;
+      wallets: WalletLite[];
+      rules: RuleLite[];
     };
 
 /** Inicio del dashboard: el resumen, o el registro de ingresos/gastos (?vista=ingreso|gasto). */
@@ -32,6 +36,8 @@ export default function DashboardHome(props: DashboardHomeProps) {
       suggestions={props.categories.suggestions}
       transactions={props.transactions}
       total={props.total}
+      wallets={props.wallets}
+      rules={props.rules}
       onBack={() => router.push("/dashboard")}
     />
   );

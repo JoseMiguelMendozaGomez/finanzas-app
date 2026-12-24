@@ -26,6 +26,31 @@ async function requireUserId() {
   return session?.user?.id ?? null;
 }
 
+/** La cuenta elegida, solo si es del usuario; si no, sin cuenta. */
+async function ownedWalletId(userId: string, walletId: string | undefined) {
+  if (!walletId) return null;
+  const wallet = await prisma.wallet.findFirst({ where: { id: walletId, userId }, select: { id: true } });
+  return wallet?.id ?? null;
+}
+
+const RECEIPT_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_RECEIPT_BYTES = 800 * 1024; // el navegador la reduce antes a ~200 KB
+
+/** Guarda la foto del recibo si el formulario trae una. Devuelve un error legible o null. */
+async function saveReceiptFromForm(transactionId: string, formData: FormData): Promise<string | null> {
+  const file = formData.get("receipt");
+  if (!(file instanceof File) || file.size === 0) return null;
+  if (!RECEIPT_TYPES.includes(file.type)) return "la foto debe ser JPG, PNG o WebP.";
+  if (file.size > MAX_RECEIPT_BYTES) return "la foto es demasiado grande.";
+  const data = Buffer.from(await file.arrayBuffer());
+  await prisma.receipt.upsert({
+    where: { transactionId },
+    create: { transactionId, data, mimeType: file.type },
+    update: { data, mimeType: file.type },
+  });
+  return null;
+}
+
 // ─── Transacciones ─────────────────────────────────────────────────────────
 
 export async function createTransactionAction(
@@ -42,6 +67,8 @@ export async function createTransactionAction(
     amount: formData.get("amount"),
     date: formData.get("date"),
     description: formData.get("description"),
+    notes: formData.get("notes") ?? "",
+    walletId: formData.get("walletId") || undefined,
     categoryId: formData.get("categoryId") || undefined,
     newCategoryName: formData.get("newCategoryName") || undefined,
     newCategoryIcon: formData.get("newCategoryIcon") || undefined,
@@ -56,6 +83,7 @@ export async function createTransactionAction(
   }
 
   const data = parsed.data;
+  const walletId = await ownedWalletId(userId, data.walletId);
   let categoryId = data.categoryId;
 
   if (!categoryId && data.newCategoryName) {
@@ -84,6 +112,8 @@ export async function createTransactionAction(
       amount: data.amount,
       date: new Date(data.date),
       description: data.description || null,
+      notes: data.notes || null,
+      walletId,
       isRecurring: data.isRecurring,
       recurrenceFrequency: data.isRecurring
         ? data.recurrenceFrequency
@@ -93,6 +123,8 @@ export async function createTransactionAction(
     },
     include: { category: true },
   });
+
+  const receiptError = await saveReceiptFromForm(transaction.id, formData);
 
   if (type === "EXPENSE" && data.notifyReminder && data.notifyOffset) {
     await prisma.reminder.create({
@@ -112,7 +144,9 @@ export async function createTransactionAction(
   revalidatePath("/dashboard");
   revalidatePath("/resumen");
   revalidatePath("/categorias");
-  return {};
+  revalidatePath("/cuentas");
+  // El movimiento ya quedó guardado; solo se avisa si la foto no se pudo subir.
+  return receiptError ? { message: `Se guardó, pero sin la foto: ${receiptError}` } : {};
 }
 
 export async function updateTransactionAction(
@@ -129,6 +163,8 @@ export async function updateTransactionAction(
     amount: formData.get("amount"),
     date: formData.get("date"),
     description: formData.get("description"),
+    notes: formData.get("notes") ?? "",
+    walletId: formData.get("walletId") || undefined,
     categoryId: formData.get("categoryId"),
     isRecurring: formData.get("isRecurring") === "on",
     recurrenceFrequency: formData.get("recurrenceFrequency") || undefined,
@@ -158,6 +194,8 @@ export async function updateTransactionAction(
       amount: data.amount,
       date: newDate,
       description: data.description || null,
+      notes: data.notes || null,
+      walletId: await ownedWalletId(userId, data.walletId),
       categoryId: data.categoryId,
       isRecurring: data.isRecurring,
       recurrenceFrequency: data.isRecurring
@@ -212,9 +250,17 @@ export async function updateTransactionAction(
     revalidatePath("/recordatorios");
   }
 
+  if (formData.get("removeReceipt") === "on") {
+    await prisma.receipt.deleteMany({ where: { transactionId: existing.id } });
+  } else {
+    const receiptError = await saveReceiptFromForm(existing.id, formData);
+    if (receiptError) return { message: receiptError };
+  }
+
   revalidatePath("/dashboard");
   revalidatePath("/resumen");
   revalidatePath("/categorias");
+  revalidatePath("/cuentas");
   return { success: true };
 }
 
@@ -273,6 +319,8 @@ export async function editOccurrenceAmountAction(
           amount: parsed.data.amount,
           date: occurrenceDate,
           description: transaction.description,
+          notes: transaction.notes,
+          walletId: transaction.walletId,
           categoryId: transaction.categoryId,
           isRecurring: false,
         },

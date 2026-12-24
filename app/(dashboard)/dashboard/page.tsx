@@ -14,6 +14,8 @@ import { getProfile } from "@/features/profile/queries";
 import { getBudgets } from "@/features/budgets/queries";
 import { computeBudgetProgress } from "@/features/budgets/progress";
 import { buildOverview } from "@/features/dashboard/overview";
+import { getWallets } from "@/features/wallets/queries";
+import { getRules } from "@/features/rules/queries";
 
 export const metadata: Metadata = {
   title: "Dashboard — Inverza",
@@ -37,12 +39,23 @@ export default async function DashboardPage({
   // Registro de ingresos o gastos: solo lo que ese formulario necesita.
   if (view) {
     const type = view === "income" ? "INCOME" : "EXPENSE";
-    const [categories, transactions, total] = await Promise.all([
+    const [categories, transactions, total, wallets, rules] = await Promise.all([
       getCategories(userId, type),
       getTransactionsByType(userId, type),
       getTransactionTotal(userId, type),
+      getWallets(userId),
+      getRules(userId),
     ]);
-    return <DashboardHome view={view} categories={categories} transactions={transactions} total={total} />;
+    return (
+      <DashboardHome
+        view={view}
+        categories={categories}
+        transactions={transactions}
+        total={total}
+        wallets={wallets.filter((w) => !w.archived)}
+        rules={rules.filter((r) => r.categoryType === type)}
+      />
+    );
   }
 
   const [transactions, incomeTotal, expenseTotal, goals, reminders, budgets, expenseCategories, profile] =

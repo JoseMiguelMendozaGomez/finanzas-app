@@ -24,6 +24,7 @@ export async function getTransactionsByType(userId: string, type: TxType) {
     include: {
       category: true,
       reminders: { select: { notifyOffset: true } },
+      receipt: { select: { updatedAt: true } },
     },
     orderBy: { date: "desc" },
   });
@@ -35,6 +36,9 @@ export async function getTransactionsByType(userId: string, type: TxType) {
       ...t,
       amount: t.amount.toNumber(),
       notifyOffset: t.reminders[0]?.notifyOffset ?? null,
+      // Versión de la foto, para que el navegador no muestre una vieja en caché.
+      receiptVersion: t.receipt?.updatedAt.getTime() ?? null,
+      receipt: undefined,
     }));
 }
 
