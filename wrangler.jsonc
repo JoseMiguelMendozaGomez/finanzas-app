@@ -2,7 +2,7 @@
 // Secretos (no van aquí): DATABASE_URL, AUTH_SECRET → `npx wrangler secret put <NOMBRE>`.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
+  "main": "custom-worker.ts",
   "name": "finanzas-app",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -23,5 +23,7 @@
     "NEXTAUTH_URL": "https://finanzas-app.proyectos-jose-mendoza.workers.dev"
   },
   "workers_dev": true,
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Correos de recordatorio: todos los días a las 13:00 UTC (8:00 a. m. en Panamá).
+  "triggers": { "crons": ["0 13 * * *"] }
 }
