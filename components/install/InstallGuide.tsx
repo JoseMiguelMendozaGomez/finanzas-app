@@ -19,7 +19,7 @@ const GUIDES: Record<Platform, { label: string; browser: string; video: string; 
   ios: {
     label: "iPhone",
     browser: "Safari",
-    video: "/videos/inverza-ios.mp4",
+    video: "/api/video/inverza-ios.mp4",
     poster: "/videos/inverza-ios.jpg",
     steps: [
       <>Abre Inverza en <strong>Safari</strong>. En otros navegadores no aparece la opción.</>,
@@ -33,7 +33,7 @@ const GUIDES: Record<Platform, { label: string; browser: string; video: string; 
   android: {
     label: "Android",
     browser: "Chrome",
-    video: "/videos/inverza-android.mp4",
+    video: "/api/video/inverza-android.mp4",
     poster: "/videos/inverza-android.jpg",
     steps: [
       <>Abre Inverza en <strong>Chrome</strong>. Si abajo aparece un aviso de <strong>«Instalar»</strong>, también sirve.</>,
