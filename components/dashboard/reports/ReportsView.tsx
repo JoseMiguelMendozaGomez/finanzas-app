@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { cloneElement, useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   ResponsiveContainer,
   PieChart,
@@ -17,10 +18,14 @@ import {
 import { PageHeader, CategoryIcon } from "@/components/ui";
 import { MONTH_NAMES, addMonths } from "@/lib/utils/dates";
 import {
+  compareBreakdowns,
   computeCategoryBreakdown,
   computeMonthlyTrend,
   computeReportSummary,
+  monthExportRows,
 } from "@/features/reports/aggregate";
+import { monthToDate, percentChange } from "@/features/dashboard/overview";
+import { toCsv, downloadCsv } from "@/lib/export/csv";
 import type { getAllTransactions } from "@/features/transactions/queries";
 import type { CategoryIconName } from "@/features/transactions/default-categories";
 import { CATEGORY_COLORS } from "@/lib/theme/palette";
@@ -43,6 +48,21 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
     "EXPENSE"
   );
 
+  // Al imprimir, el navegador cambia el tamaño de la página y los gráficos se
+  // vuelven a animar: el PDF los capturaría a medio dibujar. Se apaga la
+  // animación antes de imprimir (también con Ctrl+P) y se vuelve a encender después.
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    const before = () => flushSync(() => setPrinting(true));
+    const after = () => setPrinting(false);
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, []);
+
   function goToMonth(delta: number) {
     setCursor((c) => addMonths(c.year, c.month, delta));
   }
@@ -64,12 +84,85 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
 
   const breakdownTotal = breakdown.reduce((sum, c) => sum + c.total, 0);
 
+  // ── Comparación con el mes anterior ──
+  const prev = addMonths(year, month, -1);
+  const prevName = MONTH_NAMES[prev.month].toLowerCase();
+  const isCurrentMonth = year === now.getFullYear() && month === now.getMonth();
+  // Mes en curso: se compara hasta el mismo día del mes pasado (si no, siempre "gastas menos").
+  const comparison = useMemo(() => {
+    if (isCurrentMonth) {
+      const day = new Date().getDate();
+      return { cur: monthToDate(transactions, year, month, day), prev: monthToDate(transactions, prev.year, prev.month, day) };
+    }
+    const p = computeReportSummary(transactions, prev.year, prev.month);
+    return { cur: { income: summary.income, expense: summary.expense }, prev: { income: p.income, expense: p.expense } };
+  }, [transactions, year, month, prev.year, prev.month, isCurrentMonth, summary]);
+  const compareLabel = isCurrentMonth ? `vs ${prevName} a esta fecha` : `vs ${prevName}`;
+
+  const changes = useMemo(
+    () =>
+      compareBreakdowns(
+        computeCategoryBreakdown(transactions, breakdownType, year, month),
+        computeCategoryBreakdown(transactions, breakdownType, prev.year, prev.month)
+      ),
+    [transactions, breakdownType, year, month, prev.year, prev.month]
+  );
+  const changeById = new Map(changes.map((c) => [c.categoryId, c]));
+
+  const expenseChanges = useMemo(
+    () =>
+      compareBreakdowns(
+        computeCategoryBreakdown(transactions, "EXPENSE", year, month),
+        computeCategoryBreakdown(transactions, "EXPENSE", prev.year, prev.month)
+      ).sort((a, b) => b.diff - a.diff),
+    [transactions, year, month, prev.year, prev.month]
+  );
+  const biggestUp = expenseChanges[0]?.diff > 0.5 ? expenseChanges[0] : null;
+  const lastChange = expenseChanges[expenseChanges.length - 1];
+  const biggestDown = lastChange && lastChange.diff < -0.5 ? lastChange : null;
+
+  // ── Exportar ──
+  const CSV_HEADER = ["Fecha", "Tipo", "Categoría", "Descripción", "Monto", "Recurrente"];
+  function exportMonth() {
+    const rows = monthExportRows(transactions, year, month).map((r) => [r.date, r.type, r.category, r.description, r.amount, r.recurring]);
+    downloadCsv(`inverza-${year}-${String(month + 1).padStart(2, "0")}.csv`, toCsv([CSV_HEADER, ...rows]));
+  }
+  function exportAll() {
+    const rows = [...transactions]
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+      .map((t) => [
+        new Date(t.date).toISOString().slice(0, 10),
+        t.type === "INCOME" ? "Ingreso" : "Gasto",
+        t.category.name,
+        t.description ?? "",
+        t.amount.toFixed(2),
+        t.isRecurring ? "Sí" : "No",
+      ]);
+    downloadCsv("inverza-historial.csv", toCsv([CSV_HEADER, ...rows]));
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Reportes"
         description="Gráficos para entender en qué gastas y de dónde vienen tus ingresos."
       />
+
+      {/* Exportar (no se imprime) */}
+      <div className="flex flex-wrap gap-2 print:hidden">
+        <button type="button" onClick={exportMonth} className={exportBtn}>
+          <DownloadIcon /> CSV de {MONTH_NAMES[month].toLowerCase()}
+        </button>
+        <button type="button" onClick={exportAll} className={exportBtn}>
+          <DownloadIcon /> Todo el historial (CSV)
+        </button>
+        <button type="button" onClick={() => window.print()} className={exportBtn}>
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Guardar como PDF
+        </button>
+      </div>
 
       {/* Selector de mes */}
       <div className="flex items-center justify-center gap-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm px-4 py-3">
@@ -107,6 +200,7 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
           <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
             {formatMoney(summary.income)}
           </p>
+          <ChangeLine pct={percentChange(comparison.cur.income, comparison.prev.income)} label={compareLabel} goodWhenUp />
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-5">
           <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
@@ -115,6 +209,7 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
           <p className="text-2xl font-bold text-red-600 dark:text-red-400">
             {formatMoney(summary.expense)}
           </p>
+          <ChangeLine pct={percentChange(comparison.cur.expense, comparison.prev.expense)} label={compareLabel} />
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-5">
           <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">
@@ -129,6 +224,25 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
           </p>
         </div>
       </div>
+
+      {/* Lo que cambió frente al mes anterior */}
+      {(biggestUp || biggestDown) && (
+        <div className="rounded-2xl border border-blue-100 dark:border-blue-500/20 bg-blue-50/60 dark:bg-blue-500/10 px-5 py-4 text-sm text-slate-700 dark:text-slate-200">
+          <p className="font-semibold text-slate-900 dark:text-slate-50 mb-1">Frente a {prevName}</p>
+          <ul className="space-y-0.5">
+            {biggestUp && (
+              <li>
+                Gastaste <b className="text-red-600 dark:text-red-400">{formatMoney(biggestUp.diff)} más</b> en {biggestUp.name}.
+              </li>
+            )}
+            {biggestDown && (
+              <li>
+                Gastaste <b className="text-emerald-600 dark:text-emerald-400">{formatMoney(-biggestDown.diff)} menos</b> en {biggestDown.name}.
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
 
       {/* Desglose por categoría */}
       <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8">
@@ -170,9 +284,10 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
             <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
+              <ChartFrame printing={printing} printWidth={300} printHeight={256}>
                 <PieChart>
                   <Pie
+                    isAnimationActive={!printing}
                     data={breakdown}
                     dataKey="total"
                     nameKey="name"
@@ -191,7 +306,7 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
                     formatter={(value) => `${formatMoney(Number(value))}`}
                   />
                 </PieChart>
-              </ResponsiveContainer>
+              </ChartFrame>
             </div>
             <ul className="space-y-2.5">
               {breakdown.map((c, i) => {
@@ -223,6 +338,7 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
                           style={{ width: `${pct}%`, backgroundColor: color }}
                         />
                       </div>
+                      <CategoryDiff change={changeById.get(c.categoryId)} prevName={prevName} expense={breakdownType === "EXPENSE"} />
                     </div>
                   </li>
                 );
@@ -238,19 +354,86 @@ export default function ReportsView({ transactions }: ReportsViewProps) {
           Tendencia — últimos 6 meses
         </h2>
         <div className="h-72">
-          <ResponsiveContainer width="100%" height="100%">
+          <ChartFrame printing={printing} printWidth={620} printHeight={288}>
             <BarChart data={trend}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
               <XAxis dataKey="label" tick={{ fontSize: 12, fill: "var(--chart-axis)" }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 12, fill: "var(--chart-axis)" }} axisLine={false} tickLine={false} />
               <Tooltip formatter={(value) => `${formatMoney(Number(value))}`} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="income" name="Ingresos" fill="var(--color-emerald-600)" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="expense" name="Gastos" fill="var(--color-red-500)" radius={[4, 4, 0, 0]} />
+              <Bar isAnimationActive={!printing} dataKey="income" name="Ingresos" fill="var(--color-emerald-600)" radius={[4, 4, 0, 0]} />
+              <Bar isAnimationActive={!printing} dataKey="expense" name="Gastos" fill="var(--color-red-500)" radius={[4, 4, 0, 0]} />
             </BarChart>
-          </ResponsiveContainer>
+          </ChartFrame>
         </div>
       </div>
     </div>
+  );
+}
+
+const exportBtn =
+  "inline-flex items-center gap-2 h-9 px-3.5 rounded-xl text-sm font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors";
+
+function DownloadIcon() {
+  return (
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+    </svg>
+  );
+}
+
+/** "↑ 12% vs noviembre": verde cuando el cambio es bueno (más ingreso o menos gasto). */
+function ChangeLine({ pct, label, goodWhenUp = false }: { pct: number | null; label: string; goodWhenUp?: boolean }) {
+  if (pct === null) return <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Sin datos para comparar</p>;
+  if (Math.abs(pct) < 1) return <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Igual que el mes anterior</p>;
+  const good = goodWhenUp ? pct > 0 : pct < 0;
+  return (
+    <p className={`text-xs font-medium mt-1 ${good ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
+      {pct > 0 ? "↑" : "↓"} {Math.abs(Math.round(pct))}% {label}
+    </p>
+  );
+}
+
+function CategoryDiff({
+  change,
+  prevName,
+  expense,
+}: {
+  change: { diff: number; previous: number } | undefined;
+  prevName: string;
+  expense: boolean;
+}) {
+  if (!change || Math.abs(change.diff) < 0.5) return null;
+  if (change.previous === 0) return <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Nuevo este mes</p>;
+  const up = change.diff > 0;
+  const good = expense ? !up : up;
+  return (
+    <p className={`text-[11px] mt-0.5 ${good ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
+      {up ? "↑" : "↓"} {formatMoney(Math.abs(change.diff))} vs {prevName}
+    </p>
+  );
+}
+
+/**
+ * En pantalla el gráfico se adapta al ancho (ResponsiveContainer). Al imprimir
+ * usa un tamaño fijo que cabe en una hoja A4: el navegador no avisa a tiempo
+ * del cambio de ancho y el gráfico saldría cortado.
+ */
+function ChartFrame({
+  printing,
+  printWidth,
+  printHeight,
+  children,
+}: {
+  printing: boolean;
+  printWidth: number;
+  printHeight: number;
+  children: React.ReactElement<{ width?: number; height?: number }>;
+}) {
+  if (printing) return cloneElement(children, { width: printWidth, height: printHeight });
+  return (
+    <ResponsiveContainer width="100%" height="100%">
+      {children}
+    </ResponsiveContainer>
   );
 }

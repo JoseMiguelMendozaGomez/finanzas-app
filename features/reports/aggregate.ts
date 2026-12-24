@@ -121,3 +121,44 @@ export function computeReportSummary(
     topExpenseCategory: expenseBreakdown[0]?.name ?? null,
   };
 }
+
+export interface CategoryChange {
+  categoryId: string;
+  name: string;
+  current: number;
+  previous: number;
+  diff: number;
+}
+
+/** Cambio por categoría entre dos desgloses (mes actual contra mes anterior). */
+export function compareBreakdowns(
+  current: CategoryBreakdownItem[],
+  previous: CategoryBreakdownItem[]
+): CategoryChange[] {
+  const map = new Map<string, CategoryChange>();
+  for (const c of current) map.set(c.categoryId, { categoryId: c.categoryId, name: c.name, current: c.total, previous: 0, diff: c.total });
+  for (const p of previous) {
+    const e = map.get(p.categoryId);
+    if (e) {
+      e.previous = p.total;
+      e.diff = e.current - p.total;
+    } else {
+      map.set(p.categoryId, { categoryId: p.categoryId, name: p.name, current: 0, previous: p.total, diff: -p.total });
+    }
+  }
+  return [...map.values()];
+}
+
+/** Filas de un mes para exportar (incluye las repeticiones de los recurrentes). */
+export function monthExportRows(transactions: Transactions, year: number, month: number) {
+  return getMonthOccurrences(transactions, year, month)
+    .sort((a, b) => a.date.getTime() - b.date.getTime())
+    .map((occ) => ({
+      date: occ.date.toISOString().slice(0, 10),
+      type: occ.transaction.type === "INCOME" ? "Ingreso" : "Gasto",
+      category: occ.transaction.category.name,
+      description: occ.transaction.description ?? "",
+      amount: occ.transaction.amount.toFixed(2),
+      recurring: occ.transaction.isRecurring ? "Sí" : "No",
+    }));
+}

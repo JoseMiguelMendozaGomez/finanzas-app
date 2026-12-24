@@ -167,3 +167,12 @@ input[type="password"]::-ms-clear {
 @media (prefers-reduced-motion: reduce) {
   .animate-page, .animate-fade-up, .animate-fade-in { animation: none; }
 }
+
+/* Guardar como PDF (Reportes): hoja blanca, colores de gráficos tal cual y sin cortar tarjetas. */
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rounded-2xl, .rounded-3xl { break-inside: avoid; box-shadow: none !important; }
+  .animate-page { animation: none; }
+}

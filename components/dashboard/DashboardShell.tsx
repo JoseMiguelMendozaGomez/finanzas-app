@@ -25,7 +25,7 @@ export default function DashboardShell({
 
   return (
     // h-dvh: en el celular, 100vh incluye la barra del navegador y corta el final.
-    <div className="flex h-dvh bg-slate-50 dark:bg-slate-800/60 overflow-hidden">
+    <div className="flex h-dvh bg-slate-50 dark:bg-slate-800/60 overflow-hidden print:block print:h-auto print:overflow-visible print:bg-white">
       <IdleLogoutWatcher />
       <OfflineSyncManager />
       {/* Sidebar */}
@@ -36,11 +36,11 @@ export default function DashboardShell({
       />
 
       {/* Área derecha: topbar + contenido */}
-      <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
+      <div className="flex flex-col flex-1 min-w-0 overflow-hidden print:overflow-visible">
         <DashboardTopbar onMenuClick={() => setMobileOpen(true)} user={user} />
 
         {/* Scroll container del contenido */}
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 overflow-y-auto print:overflow-visible">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-[calc(2rem+env(safe-area-inset-bottom))]">
             {children}
           </div>
