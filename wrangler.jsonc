@@ -26,7 +26,9 @@
     "AUTH_TRUST_HOST": "true",
     "AUTH_URL": "https://inverza.dev",
     "NEXTAUTH_URL": "https://inverza.dev",
-    "EMAIL_FROM": "Inverza <no-responder@inverza.dev>"
+    "EMAIL_FROM": "Inverza <no-responder@inverza.dev>",
+    // Clave pública de Turnstile (la secreta va con wrangler secret put TURNSTILE_SECRET_KEY).
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAHEfO5zsaJxJvRI6"
   },
   // Dirección principal. Al publicar, Cloudflare crea solo los registros DNS de estos dominios.
   "routes": [
