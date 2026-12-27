@@ -27,6 +27,12 @@ async function requireUserId() {
 }
 
 /** La cuenta elegida, solo si es del usuario; si no, sin cuenta. */
+/** La categoría tiene que ser del usuario y del mismo tipo (ingreso/gasto); si no, null. */
+async function ownedCategoryId(userId: string, categoryId: string, type: TxType) {
+  const category = await prisma.category.findFirst({ where: { id: categoryId, userId, type }, select: { id: true } });
+  return category?.id ?? null;
+}
+
 async function ownedWalletId(userId: string, walletId: string | undefined) {
   if (!walletId) return null;
   const wallet = await prisma.wallet.findFirst({ where: { id: walletId, userId }, select: { id: true } });
@@ -84,7 +90,10 @@ export async function createTransactionAction(
 
   const data = parsed.data;
   const walletId = await ownedWalletId(userId, data.walletId);
-  let categoryId = data.categoryId;
+  let categoryId = data.categoryId ? await ownedCategoryId(userId, data.categoryId, type) : undefined;
+  if (data.categoryId && !categoryId) {
+    return { errors: { categoryId: ["Selecciona o crea una categoría"] } };
+  }
 
   if (!categoryId && data.newCategoryName) {
     const category = await prisma.category.upsert({
@@ -184,6 +193,9 @@ export async function updateTransactionAction(
   });
   if (!existing) {
     return { message: "No se pudo actualizar esta transacción." };
+  }
+  if (!(await ownedCategoryId(userId, data.categoryId, existing.type))) {
+    return { errors: { categoryId: ["Selecciona una categoría válida"] } };
   }
 
   const newDate = new Date(data.date);

@@ -12,6 +12,10 @@ export async function GET(
   }
 
   const { userId } = await params;
+  // Cada quien ve solo su foto (la app no tiene perfiles públicos).
+  if (userId !== session.user.id) {
+    return new NextResponse("No encontrado", { status: 404 });
+  }
   const avatar = await getAvatar(userId);
   if (!avatar) {
     return new NextResponse("No encontrado", { status: 404 });
