@@ -11,7 +11,14 @@ interface SendEmailInput {
  * completo (pedir reset, tomar el link, resetear) se puede probar sin
  * depender de un proveedor de correo real.
  */
-export async function sendEmail({ to, subject, html }: SendEmailInput) {
+/** Logo arriba de cada correo (PNG: Gmail y Outlook no muestran SVG). */
+function withLogo(html: string) {
+  const base = process.env.AUTH_URL ?? "https://inverza.dev";
+  return `<div style="max-width:480px"><img src="${base}/brand/logo-email.png" width="150" height="53" alt="Inverza" style="display:block;margin:0 0 16px"></div>${html}`;
+}
+
+export async function sendEmail({ to, subject, html: body }: SendEmailInput) {
+  const html = withLogo(body);
   // Se leen en cada envío (no al cargar el módulo): en el Worker de Cloudflare los secretos
   // llegan con la petición.
   const RESEND_API_KEY = process.env.RESEND_API_KEY;

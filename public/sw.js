@@ -12,7 +12,8 @@
 // reintenta cuando vuelve la señal.
 
 // v2: al activarse borra el caché v1, que podía guardar respuestas con error.
-const CACHE_VERSION = "inverza-v2";
+// v3: logo nuevo (íconos e imágenes de marca).
+const CACHE_VERSION = "inverza-v3";
 const OFFLINE_URL = "/offline";
 
 const PRECACHE_URLS = [OFFLINE_URL, "/icons/icon-192.png"];

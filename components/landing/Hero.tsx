@@ -24,7 +24,7 @@ export default function Hero() {
         <div className="inline-flex items-center gap-2 bg-white/70 dark:bg-slate-900/70 border border-blue-200 dark:border-blue-800 rounded-full px-4 py-2 mb-8 shadow-sm">
           <span className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" />
           <span className="text-blue-700 dark:text-blue-400 text-sm font-medium tracking-wide">
-            Gestión financiera personal
+            Gratis durante el lanzamiento
           </span>
         </div>
 
@@ -98,7 +98,7 @@ export default function Hero() {
                 clipRule="evenodd"
               />
             </svg>
-            <span>100% gratuito</span>
+            <span>Funciona sin internet</span>
           </div>
         </div>
       </div>

@@ -19,9 +19,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // Para que la imagen al compartir (app/opengraph-image.png) tenga dirección completa.
+  metadataBase: new URL(process.env.AUTH_URL ?? "https://inverza.dev"),
   title: "Inverza — Controla tus finanzas personales",
   description:
-    "Gestiona ingresos, gastos, metas de ahorro y recordatorios desde una sola plataforma. Gratis y fácil de usar.",
+    "Gestiona ingresos, gastos, metas de ahorro y recordatorios desde una sola plataforma. Gratis durante el lanzamiento.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

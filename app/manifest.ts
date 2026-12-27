@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Inverza — Finanzas personales",
     short_name: "Inverza",
     description:
-      "Controlá tus ingresos, gastos, metas de ahorro y recordatorios desde el celular.",
+      "Controla tus ingresos, gastos, metas de ahorro y recordatorios desde el celular.",
     start_url: "/dashboard",
     display: "standalone",
     background_color: PALETTE.background,

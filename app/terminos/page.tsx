@@ -132,8 +132,9 @@ export default function TermsPage() {
           body: (
             <>
               <p>
-                Hoy Inverza es gratuita. Si en el futuro agregamos funciones de pago, te lo diremos antes y nunca te
-                cobraremos sin que lo aceptes de forma expresa.
+                Inverza es gratis durante su etapa de lanzamiento. Si en el futuro ofrecemos planes de pago, te
+                avisaremos con al menos 30 días de anticipación, mantendremos una opción gratuita y nunca te cobraremos
+                sin que lo aceptes de forma expresa.
               </p>
               <p>
                 Podemos mejorar, cambiar o quitar funciones. Si decidimos cerrar el servicio, te avisaremos con al menos

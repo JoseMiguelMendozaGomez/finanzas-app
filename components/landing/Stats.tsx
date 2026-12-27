@@ -4,7 +4,7 @@ interface Stat {
 }
 
 const stats: Stat[] = [
-  { value: "100%", label: "Gratuito" },
+  { value: "$0", label: "Durante el lanzamiento" },
   { value: "5 min", label: "Para configurar" },
   { value: "6", label: "Módulos integrados" },
   { value: "1", label: "Plataforma unificada" },
