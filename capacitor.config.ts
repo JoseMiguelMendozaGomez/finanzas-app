@@ -14,7 +14,7 @@ const config: CapacitorConfig = {
   appendUserAgent: "InverzaApp",
   backgroundColor: "#fff8fc",
   server: {
-    url: "https://finanzas-app.proyectos-jose-mendoza.workers.dev",
+    url: "https://inverza.dev",
     cleartext: false,
     // Si al abrir no hay internet, se muestra esta página local en vez de un error.
     errorPath: "offline.html",

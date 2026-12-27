@@ -19,10 +19,16 @@
   ],
   "vars": {
     "AUTH_TRUST_HOST": "true",
-    "AUTH_URL": "https://finanzas-app.proyectos-jose-mendoza.workers.dev",
-    "NEXTAUTH_URL": "https://finanzas-app.proyectos-jose-mendoza.workers.dev",
+    "AUTH_URL": "https://inverza.dev",
+    "NEXTAUTH_URL": "https://inverza.dev",
     "EMAIL_FROM": "Inverza <no-responder@inverza.dev>"
   },
+  // Dirección principal. Al publicar, Cloudflare crea solo los registros DNS de estos dominios.
+  "routes": [
+    { "pattern": "inverza.dev", "custom_domain": true },
+    { "pattern": "www.inverza.dev", "custom_domain": true }
+  ],
+  // La dirección vieja sigue activa solo para redirigir a inverza.dev (ver custom-worker.ts).
   "workers_dev": true,
   "observability": { "enabled": true },
   // Correos de recordatorio: todos los días a las 13:00 UTC (8:00 a. m. en Panamá).

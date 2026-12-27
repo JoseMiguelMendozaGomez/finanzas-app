@@ -13,8 +13,20 @@ export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-nex
 type Env = { AUTH_URL?: string; CRON_SECRET?: string; AUTH_SECRET?: string };
 type Ctx = { waitUntil(p: Promise<unknown>): void };
 
+/** Dirección oficial: la vieja de workers.dev y www redirigen aquí, conservando la ruta. */
+const CANONICAL_HOST = "inverza.dev";
+
 export default {
-  fetch: handler.fetch,
+  fetch(request: Request, env: Env, ctx: Ctx) {
+    const url = new URL(request.url);
+    if (url.hostname.endsWith(".workers.dev") || url.hostname === `www.${CANONICAL_HOST}`) {
+      url.hostname = CANONICAL_HOST;
+      url.protocol = "https:";
+      url.port = "";
+      return Response.redirect(url.toString(), 301);
+    }
+    return handler.fetch(request, env, ctx);
+  },
 
   async scheduled(_controller: unknown, env: Env, ctx: Ctx) {
     const base = env.AUTH_URL ?? "https://finanzas-app.internal";
