@@ -376,6 +376,43 @@ export async function editOccurrenceAmountAction(
   return { success: true };
 }
 
+/**
+ * Borrar desde el calendario. Un movimiento recurrente se puede quitar solo de
+ * ese día (se agrega a excludedDates, igual que al editar un día) o completo.
+ */
+export async function deleteOccurrenceAction(
+  transactionId: string,
+  occurrenceDate: string,
+  scope: "day" | "all"
+): Promise<ActionState> {
+  const userId = await requireUserId();
+  if (!userId) return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
+  if (typeof transactionId !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(occurrenceDate)) {
+    return { message: "No se pudo borrar." };
+  }
+
+  const transaction = await prisma.transaction.findFirst({
+    where: { id: transactionId, userId },
+    select: { id: true, isRecurring: true },
+  });
+  if (!transaction) return { message: "Ese movimiento ya no existe." };
+
+  if (transaction.isRecurring && scope === "day") {
+    await prisma.transaction.update({
+      where: { id: transaction.id },
+      data: { excludedDates: { push: new Date(occurrenceDate) } },
+    });
+  } else {
+    await prisma.transaction.deleteMany({ where: { id: transaction.id, userId } });
+  }
+
+  revalidatePath("/dashboard");
+  revalidatePath("/resumen");
+  revalidatePath("/categorias");
+  revalidatePath("/cuentas");
+  return { success: true };
+}
+
 export async function deleteTransactionAction(transactionId: string) {
   const userId = await requireUserId();
   if (!userId) return;
