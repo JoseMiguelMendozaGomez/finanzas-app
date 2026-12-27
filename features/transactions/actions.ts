@@ -89,6 +89,19 @@ export async function createTransactionAction(
   }
 
   const data = parsed.data;
+
+  // Lo anotado sin red trae un identificador del teléfono. Si ya llegó antes
+  // (se reintentó al volver la señal, o desde otra pestaña), no se repite.
+  const rawClientId = formData.get("clientId");
+  const clientId = typeof rawClientId === "string" && /^[A-Za-z0-9-]{8,64}$/.test(rawClientId) ? rawClientId : null;
+  if (clientId) {
+    const already = await prisma.transaction.findUnique({
+      where: { userId_clientId: { userId, clientId } },
+      select: { id: true },
+    });
+    if (already) return {};
+  }
+
   const walletId = await ownedWalletId(userId, data.walletId);
   let categoryId = data.categoryId ? await ownedCategoryId(userId, data.categoryId, type) : undefined;
   if (data.categoryId && !categoryId) {
@@ -115,23 +128,32 @@ export async function createTransactionAction(
     return { errors: { categoryId: ["Selecciona o crea una categoría"] } };
   }
 
-  const transaction = await prisma.transaction.create({
-    data: {
-      type,
-      amount: data.amount,
-      date: new Date(data.date),
-      description: data.description || null,
-      notes: data.notes || null,
-      walletId,
-      isRecurring: data.isRecurring,
-      recurrenceFrequency: data.isRecurring
-        ? data.recurrenceFrequency
-        : null,
-      userId,
-      categoryId,
-    },
-    include: { category: true },
-  });
+  let transaction;
+  try {
+    transaction = await prisma.transaction.create({
+      data: {
+        type,
+        amount: data.amount,
+        date: new Date(data.date),
+        description: data.description || null,
+        notes: data.notes || null,
+        walletId,
+        isRecurring: data.isRecurring,
+        recurrenceFrequency: data.isRecurring
+          ? data.recurrenceFrequency
+          : null,
+        userId,
+        categoryId,
+        clientId,
+      },
+      include: { category: true },
+    });
+  } catch (error) {
+    // Dos envíos del mismo pendiente al mismo tiempo: el segundo choca con el
+    // índice único y se da por guardado.
+    if (clientId && error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return {};
+    throw error;
+  }
 
   const receiptError = await saveReceiptFromForm(transaction.id, formData);
 

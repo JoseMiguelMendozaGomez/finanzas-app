@@ -188,6 +188,10 @@ model Transaction {
   reminders Reminder[]
   receipt   Receipt?
 
+  /// Identificador que pone el teléfono a lo anotado sin red: si llega dos veces, se guarda una.
+  clientId  String?
+
+  @@unique([userId, clientId])
   @@index([userId, date])
   @@index([categoryId])
   @@index([walletId])

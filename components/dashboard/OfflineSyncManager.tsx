@@ -32,6 +32,17 @@ export default function OfflineSyncManager() {
     }
 
     async function syncQueue() {
+      // Una sola pestaña sincroniza a la vez (el servidor igual ignora repetidos).
+      if (navigator.locks) {
+        await navigator.locks.request("inverza-sync", { ifAvailable: true }, async (lock) => {
+          if (lock) await syncQueueNow();
+        });
+      } else {
+        await syncQueueNow();
+      }
+    }
+
+    async function syncQueueNow() {
       if (syncingRef.current) return;
       syncingRef.current = true;
       setSyncing(true);
@@ -47,6 +58,7 @@ export default function OfflineSyncManager() {
           if (item.walletId) fd.set("walletId", item.walletId);
           if (item.notes) fd.set("notes", item.notes);
           fd.set("isRecurring", item.isRecurring ? "on" : "off");
+          fd.set("clientId", item.localId);
           if (item.recurrenceFrequency) {
             fd.set("recurrenceFrequency", item.recurrenceFrequency);
           }
