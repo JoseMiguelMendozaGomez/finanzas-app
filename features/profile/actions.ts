@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { auth, signOut } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
+import { logError } from "@/lib/monitoring/log-error";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { invalidateAllSessions } from "@/lib/auth/sessions";
 import { sendEmail } from "@/lib/email/send";
@@ -128,6 +129,16 @@ export async function signOutEverywhereAction() {
 const ALLOWED_AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_AVATAR_BYTES = 3 * 1024 * 1024; // 3MB — el cliente ya lo redimensiona antes de subir
 
+/** Revisa las primeras bytes: el tipo que declara el navegador se puede falsificar. */
+function isRealImage(bytes: Uint8Array, type: string) {
+  const starts = (...sig: number[]) => sig.every((b, i) => bytes[i] === b);
+  if (type === "image/jpeg") return starts(0xff, 0xd8, 0xff);
+  if (type === "image/png") return starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+  if (type === "image/webp")
+    return starts(0x52, 0x49, 0x46, 0x46) && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+  return false;
+}
+
 export async function uploadAvatarAction(
   _prevState: ActionState,
   formData: FormData
@@ -149,13 +160,28 @@ export async function uploadAvatarAction(
     return { message: "La imagen es muy pesada." };
   }
 
-  const data = Buffer.from(await file.arrayBuffer());
+  const data = new Uint8Array(await file.arrayBuffer());
+  if (!isRealImage(data, file.type)) {
+    return { message: "Ese archivo no parece una foto. Usa una JPG, PNG o WEBP." };
+  }
 
-  await prisma.userAvatar.upsert({
-    where: { userId },
-    create: { userId, data, mimeType: file.type },
-    update: { data, mimeType: file.type },
-  });
+  try {
+    await prisma.userAvatar.upsert({
+      where: { userId },
+      create: { userId, data, mimeType: file.type },
+      update: { data, mimeType: file.type },
+    });
+  } catch (e) {
+    // Queda en /admin con el motivo real; a la persona le damos un mensaje claro.
+    await logError({
+      source: "server",
+      message: `Subir foto de perfil: ${e instanceof Error ? e.message : String(e)}`,
+      path: "/perfil",
+      stack: e instanceof Error ? e.stack : null,
+      userId,
+    });
+    return { message: "No pudimos guardar la foto. Intenta de nuevo en un momento." };
+  }
 
   revalidatePath("/perfil");
   revalidatePath("/dashboard");

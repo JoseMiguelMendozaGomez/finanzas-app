@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import { UserAvatarImage } from "@/components/ui";
 import {
   uploadAvatarAction,
@@ -31,6 +31,7 @@ export default function AvatarUploader({
   const [preview, setPreview] = useState<string | null>(null);
   const [localVersion, setLocalVersion] = useState(avatarUpdatedAt);
   const [removing, setRemoving] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -47,25 +48,37 @@ export default function AvatarUploader({
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    setLocalError(null);
 
     let resizedBlob: Blob;
     try {
       resizedBlob = await resizeImageFile(file);
     } catch {
-      return;
+      // El navegador no pudo leerla (ej. HEIC en Android). Si ya es un formato
+      // aceptado y no pesa mucho, se sube tal cual; si no, se explica qué pasó.
+      if (["image/jpeg", "image/png", "image/webp"].includes(file.type) && file.size <= 3 * 1024 * 1024) {
+        resizedBlob = file;
+      } else {
+        setLocalError("No pudimos leer esa foto. Prueba con una JPG o PNG (en iPhone, una captura de pantalla también sirve).");
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        return;
+      }
     }
 
     setPreview(URL.createObjectURL(resizedBlob));
 
-    const dataTransfer = new DataTransfer();
-    dataTransfer.items.add(
-      new File([resizedBlob], "avatar.jpg", { type: "image/jpeg" })
-    );
-    if (fileInputRef.current) {
-      fileInputRef.current.files = dataTransfer.files;
+    const type = resizedBlob.type || "image/jpeg";
+    try {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File([resizedBlob], "avatar." + (type.split("/")[1] || "jpg"), { type }));
+      if (fileInputRef.current) fileInputRef.current.files = dataTransfer.files;
+      formRef.current?.requestSubmit();
+    } catch {
+      // Navegadores sin DataTransfer: se envía el formulario armado a mano.
+      const fd = new FormData();
+      fd.set("photo", new File([resizedBlob], "avatar.jpg", { type }));
+      startTransition(() => formAction(fd));
     }
-
-    formRef.current?.requestSubmit();
   }
 
   async function handleRemove() {
@@ -128,9 +141,9 @@ export default function AvatarUploader({
             </button>
           )}
         </div>
-        {state.message && (
+        {(localError || state.message) && (
           <p className="text-xs text-red-600 dark:text-red-400 mt-1" role="alert">
-            {state.message}
+            {localError || state.message}
           </p>
         )}
       </div>
