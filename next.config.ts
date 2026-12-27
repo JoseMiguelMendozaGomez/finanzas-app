@@ -18,6 +18,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Fotos de perfil y recibos: si el navegador no puede reducirlas se envían tal cual (máx. 3 MB,
+  // lo revisa el servidor). Por defecto Next acepta solo 1 MB por envío.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   // Paquetes de desarrollo que el rastreo de archivos copiaba al servidor y que, en el Worker
   // de Cloudflare, inflaban el paquete de ~3 MiB a ~19 MiB (OpenNext empaqueta cada .wasm
   // rastreado). La app no los usa en producción: el CLI de Prisma y su base local (pglite),

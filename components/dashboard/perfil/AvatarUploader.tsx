@@ -7,7 +7,23 @@ import {
   deleteAvatarAction,
   type ActionState,
 } from "@/features/profile/actions";
-import { resizeImageFile } from "@/lib/utils/image";
+import { ImageReadError, resizeImageFile } from "@/lib/utils/image";
+
+/** Tope de la foto original cuando no se puede reducir (el servidor acepta envíos de hasta 4 MB). */
+const MAX_ORIGINAL_BYTES = 3 * 1024 * 1024;
+
+/** Deja en /admin por qué no se pudo leer una foto: tipo, tamaño y paso (sin el nombre del archivo). */
+function reportPhotoProblem(file: File, reason: string) {
+  fetch("/api/log", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: `Foto de perfil: ${reason} · tipo ${file.type || "(vacío)"} · ${Math.round(file.size / 1024)} KB · ${navigator.userAgent.slice(0, 120)}`,
+      path: "/perfil",
+    }),
+    keepalive: true,
+  }).catch(() => {});
+}
 
 interface AvatarUploaderProps {
   userId: string;
@@ -53,13 +69,21 @@ export default function AvatarUploader({
     let resizedBlob: Blob;
     try {
       resizedBlob = await resizeImageFile(file);
-    } catch {
-      // El navegador no pudo leerla (ej. HEIC en Android). Si ya es un formato
-      // aceptado y no pesa mucho, se sube tal cual; si no, se explica qué pasó.
-      if (["image/jpeg", "image/png", "image/webp"].includes(file.type) && file.size <= 3 * 1024 * 1024) {
+    } catch (err) {
+      reportPhotoProblem(file, err instanceof ImageReadError ? err.message : String(err));
+      // El navegador no pudo leerla. Si ya es un formato aceptado y no pesa
+      // mucho, se sube tal cual; si no, se explica qué pasó.
+      const isHeic = /hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
+      if (["image/jpeg", "image/png", "image/webp"].includes(file.type) && file.size <= MAX_ORIGINAL_BYTES) {
         resizedBlob = file;
       } else {
-        setLocalError("No pudimos leer esa foto. Prueba con una JPG o PNG (en iPhone, una captura de pantalla también sirve).");
+        setLocalError(
+          isHeic
+            ? "Esa foto está en formato HEIC (del iPhone) y este navegador no puede abrirla. Súbela desde el iPhone o guárdala como JPG."
+            : file.size > MAX_ORIGINAL_BYTES
+              ? "No pudimos reducir esa foto y pesa más de 3 MB. Prueba con otra o con una captura de pantalla."
+              : "No pudimos leer esa foto. Prueba con una JPG o PNG."
+        );
         if (fileInputRef.current) fileInputRef.current.value = "";
         return;
       }

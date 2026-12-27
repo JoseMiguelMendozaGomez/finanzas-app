@@ -76,7 +76,13 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   Nuestro proveedor de servidores (Cloudflare) procesa tu dirección IP y el tipo de navegador para
-                  entregar la app y protegerla de ataques.
+                  entregar la app y protegerla de ataques. Usamos tu dirección IP para limitar los intentos de entrar,
+                  registrarse o recuperar la contraseña; ese conteo dura un minuto y no se guarda.
+                </li>
+                <li>
+                  Al crear una cuenta o recuperar la contraseña, <strong>Cloudflare Turnstile</strong> revisa señales
+                  del navegador (no tus datos de Inverza) para comprobar que no eres un programa automático. No usa
+                  cookies de publicidad.
                 </li>
               </ul>
               <p>
@@ -137,7 +143,7 @@ export default function PrivacyPage() {
               <p>No vendemos ni alquilamos tus datos. Solo los procesan estos proveedores, para que la app funcione:</p>
               <ul>
                 <li><strong>Supabase</strong>: base de datos donde se guarda tu cuenta y lo que registras.</li>
-                <li><strong>Cloudflare</strong>: servidores que entregan la app y la protegen, y estadísticas de visitas sin cookies (Web Analytics).</li>
+                <li><strong>Cloudflare</strong>: servidores que entregan la app y la protegen, y estadísticas de visitas sin cookies (Web Analytics) y verificación anti-robots (Turnstile).</li>
                 <li><strong>Resend</strong>: envío de correos de recuperación y de seguridad.</li>
                 <li><strong>Google</strong>: solo si eliges «Continuar con Google».</li>
               </ul>

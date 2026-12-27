@@ -13,6 +13,11 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // Límite de intentos por IP (lib/security/rate-limit.ts). period solo admite 10 o 60 segundos.
+  "ratelimits": [
+    { "name": "AUTH_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "FORMS_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
+  ],
   "services": [
     // Referencia a sí mismo (la usa OpenNext); el nombre debe ser el del Worker.
     { "binding": "WORKER_SELF_REFERENCE", "service": "finanzas-app" }

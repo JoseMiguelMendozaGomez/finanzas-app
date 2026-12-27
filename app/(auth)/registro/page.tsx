@@ -4,6 +4,7 @@ import { auth, isGoogleEnabled } from "@/lib/auth/config";
 import GoogleSignIn from "@/components/auth/GoogleSignIn";
 import AuthLayout from "@/components/auth/AuthLayout";
 import RegisterForm from "@/components/auth/RegisterForm";
+import { turnstileSiteKey } from "@/lib/security/turnstile";
 
 export const metadata: Metadata = {
   title: "Crear cuenta — Inverza",
@@ -21,7 +22,7 @@ export default async function RegistroPage() {
       subtitle="Empieza a controlar tus finanzas en minutos"
     >
       {isGoogleEnabled() && <GoogleSignIn />}
-      <RegisterForm />
+      <RegisterForm turnstileSiteKey={turnstileSiteKey()} />
     </AuthLayout>
   );
 }

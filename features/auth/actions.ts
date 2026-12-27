@@ -1,7 +1,10 @@
 "use server";
 
 import { hashToken, newToken, VERIFY_PREFIX } from "@/lib/auth/tokens";
-import { AuthError } from "next-auth";
+import { AuthError, CredentialsSignin } from "next-auth";
+import { allowRequest, TOO_MANY_MESSAGE } from "@/lib/security/rate-limit";
+import { TURNSTILE_FAILED_MESSAGE, verifyTurnstile } from "@/lib/security/turnstile";
+import { TOO_MANY_LOGINS_CODE } from "@/lib/auth/limits";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma/client";
 import { hashPassword } from "@/lib/auth/password";
@@ -45,6 +48,8 @@ export async function registerAction(
   if (!parsed.success) {
     return { errors: parsed.error.flatten().fieldErrors };
   }
+  if (!(await allowRequest("FORMS_LIMITER", "registro"))) return { message: TOO_MANY_MESSAGE };
+  if (!(await verifyTurnstile(formData))) return { message: TURNSTILE_FAILED_MESSAGE };
 
   const existing = await prisma.user.findUnique({
     where: { email: parsed.data.email },
@@ -143,6 +148,9 @@ export async function loginAction(
       redirectTo: "/dashboard",
     });
   } catch (error) {
+    if (error instanceof CredentialsSignin && error.code === TOO_MANY_LOGINS_CODE) {
+      return { message: TOO_MANY_MESSAGE };
+    }
     if (error instanceof AuthError) {
       return { message: "Correo o contraseña incorrectos" };
     }
@@ -166,6 +174,8 @@ export async function requestPasswordResetAction(
   if (!parsed.success) {
     return { errors: parsed.error.flatten().fieldErrors };
   }
+  if (!(await allowRequest("FORMS_LIMITER", "recuperar"))) return { message: TOO_MANY_MESSAGE };
+  if (!(await verifyTurnstile(formData))) return { message: TURNSTILE_FAILED_MESSAGE };
 
   const user = await prisma.user.findUnique({
     where: { email: parsed.data.email },

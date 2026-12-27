@@ -5,12 +5,14 @@ import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
 import { hashToken, VERIFY_PREFIX } from "@/lib/auth/tokens";
 import { sendVerificationEmail } from "@/lib/auth/verify-email";
+import { allowRequest, TOO_MANY_MESSAGE } from "@/lib/security/rate-limit";
 
 export type ResendState = { message?: string };
 
 export async function resendVerificationAction(): Promise<ResendState> {
   const session = await auth();
   if (!session?.user?.id) return {};
+  if (!(await allowRequest("FORMS_LIMITER", "reenviar"))) return { message: TOO_MANY_MESSAGE };
   const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { email: true, emailVerified: true } });
   if (!user || user.emailVerified) return { message: "Tu correo ya está confirmado." };
   const r = await sendVerificationEmail(user.email);

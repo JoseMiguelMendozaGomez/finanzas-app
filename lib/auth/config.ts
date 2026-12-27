@@ -11,6 +11,8 @@ import { securityEmail } from "@/lib/auth/security-email";
 import { cookies } from "next/headers";
 import { cleanRef, REF_COOKIE } from "@/lib/analytics";
 import { hasBrowserSession } from "@/lib/auth/browser-session";
+import { allowRequest } from "@/lib/security/rate-limit";
+import { TooManyLogins } from "@/lib/auth/limits";
 
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_MINUTES = 15;
@@ -55,6 +57,8 @@ const nextAuth = NextAuth(() => ({
       async authorize(credentials) {
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
+        // Límite por IP (aquí y no en loginAction: así también cubre la ruta interna de Auth.js).
+        if (!(await allowRequest("AUTH_LIMITER", "entrar"))) throw new TooManyLogins();
 
         const user = await prisma.user.findUnique({
           where: { email: parsed.data.email },

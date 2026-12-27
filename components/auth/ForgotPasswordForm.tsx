@@ -8,10 +8,11 @@ import {
   type ActionState,
 } from "@/features/auth/actions";
 import { useFormFields } from "@/lib/hooks/useFormFields";
+import Turnstile from "@/components/auth/Turnstile";
 
 const initialState: ActionState = {};
 
-export default function ForgotPasswordForm() {
+export default function ForgotPasswordForm({ turnstileSiteKey }: { turnstileSiteKey?: string | null }) {
   const [state, formAction, isPending] = useActionState(
     requestPasswordResetAction,
     initialState
@@ -49,6 +50,8 @@ export default function ForgotPasswordForm() {
         onChange={handleChange}
         error={state.errors?.email?.[0]}
       />
+
+      {turnstileSiteKey && <Turnstile siteKey={turnstileSiteKey} resetSignal={state} />}
 
       {state.message && (
         <p className="text-sm text-red-600 dark:text-red-400" role="alert">
