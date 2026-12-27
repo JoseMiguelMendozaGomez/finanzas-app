@@ -48,7 +48,8 @@ export default function Turnstile({ siteKey, resetSignal }: { siteKey: string; r
           sitekey: siteKey,
           language: "es",
           theme: "auto",
-          size: "flexible",
+          // "flexible" necesita al menos 300 px; en celulares angostos se corta, así que se usa la compacta.
+          size: ref.current.offsetWidth >= 300 ? "flexible" : "compact",
           "error-callback": () => setFailed(true),
         });
       })
