@@ -12,6 +12,7 @@ import type { AchievementsData } from "@/features/achievements/compute";
 import type { WalletKindValue } from "@/features/wallets/balances";
 import WalletIcon from "@/components/dashboard/wallets/WalletIcon";
 import AchievementsCard from "@/components/dashboard/AchievementsCard";
+import OnboardingChecklist, { type OnboardingProgress } from "@/components/dashboard/OnboardingChecklist";
 import type { CategoryIconName } from "@/features/transactions/default-categories";
 import { MONTH_NAMES, addMonths } from "@/lib/utils/dates";
 import { dueDateStatus } from "@/lib/utils/reminders";
@@ -49,6 +50,7 @@ interface DashboardOverviewProps {
   goals: OverviewGoal[];
   reminders: OverviewReminder[];
   userName: string | null;
+  onboarding: OnboardingProgress;
 }
 
 const card = "bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-5 sm:p-6";
@@ -73,6 +75,7 @@ export default function DashboardOverview({
   goals,
   reminders,
   userName,
+  onboarding,
 }: DashboardOverviewProps) {
   // Saludo y fecha en el cliente: la hora local solo existe en el navegador
   // (igual que antes, evita un desajuste de hidratación).
@@ -110,9 +113,9 @@ export default function DashboardOverview({
         </h1>
       </div>
 
-      {!data.hasAnyTransaction ? (
-        <WelcomeCard />
-      ) : (
+      <OnboardingChecklist progress={onboarding} firstVisit={!data.hasAnyTransaction} />
+
+      {!data.hasAnyTransaction ? null : (
         <>
           {/* Balance del mes */}
           <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-blue-900 text-white shadow-lg shadow-blue-900/20 p-6 sm:p-8">
@@ -365,40 +368,5 @@ export default function DashboardOverview({
         </>
       )}
     </div>
-  );
-}
-
-/** Primera visita: sin movimientos todavía. */
-function WelcomeCard() {
-  const steps = [
-    { href: QUICK_ADD_LINKS.INCOME, title: "Registra tu primer ingreso", text: "Tu salario, un pago o lo que recibas." },
-    { href: QUICK_ADD_LINKS.EXPENSE, title: "Anota un gasto", text: "Aunque sea pequeño: así empiezas a ver en qué se va el dinero." },
-    { href: "/metas", title: "Crea una meta de ahorro", text: "Un viaje, un fondo de emergencia, algo que quieras comprar." },
-  ];
-  return (
-    <section className="rounded-3xl bg-gradient-to-br from-blue-50 to-accent-50 dark:from-blue-500/10 dark:to-accent-500/10 border border-blue-100 dark:border-blue-500/20 p-6 sm:p-8">
-      <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">Te damos la bienvenida a Inverza</h2>
-      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-        Tres pasos para empezar. En un par de minutos verás aquí tu balance del mes.
-      </p>
-      <ol className="mt-5 space-y-3">
-        {steps.map((s, i) => (
-          <li key={s.href}>
-            <Link
-              href={s.href}
-              className="flex items-center gap-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 p-4 hover:shadow-md transition-shadow"
-            >
-              <span className="w-8 h-8 rounded-full bg-blue-600 text-white text-sm font-bold flex items-center justify-center shrink-0">
-                {i + 1}
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{s.title}</span>
-                <span className="block text-xs text-slate-500 dark:text-slate-400">{s.text}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ol>
-    </section>
   );
 }
