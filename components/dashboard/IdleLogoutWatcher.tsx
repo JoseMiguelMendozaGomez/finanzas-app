@@ -1,42 +1,41 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { logoutAction } from "@/features/auth/actions";
 
 const IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutos sin actividad
-const ACTIVITY_EVENTS = [
-  "mousemove",
-  "keydown",
-  "click",
-  "scroll",
-  "touchstart",
-] as const;
+const CHECK_EVERY_MS = 60 * 1000;
+const ACTIVITY_EVENTS = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
 
 /**
- * Cierra la sesión automáticamente tras 30 minutos sin interacción.
- * Se monta una sola vez en DashboardShell — cubre todo el área autenticada.
+ * Cierra la sesión tras 30 minutos sin interacción. Guarda la hora de la última actividad en
+ * vez de reiniciar un temporizador en cada movimiento del mouse (más liviano), y revisa al
+ * volver a la pestaña: los navegadores congelan los temporizadores de las pestañas ocultas.
  */
 export default function IdleLogoutWatcher() {
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   useEffect(() => {
-    function resetTimer() {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => {
+    let last = Date.now();
+    let loggingOut = false;
+    const markActive = () => {
+      last = Date.now();
+    };
+    const check = () => {
+      if (!loggingOut && Date.now() - last >= IDLE_TIMEOUT_MS) {
+        loggingOut = true;
         logoutAction();
-      }, IDLE_TIMEOUT_MS);
-    }
+      }
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") check();
+    };
 
-    resetTimer();
-    ACTIVITY_EVENTS.forEach((event) =>
-      window.addEventListener(event, resetTimer, { passive: true })
-    );
-
+    ACTIVITY_EVENTS.forEach((e) => window.addEventListener(e, markActive, { passive: true }));
+    document.addEventListener("visibilitychange", onVisible);
+    const id = setInterval(check, CHECK_EVERY_MS);
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      ACTIVITY_EVENTS.forEach((event) =>
-        window.removeEventListener(event, resetTimer)
-      );
+      ACTIVITY_EVENTS.forEach((e) => window.removeEventListener(e, markActive));
+      document.removeEventListener("visibilitychange", onVisible);
+      clearInterval(id);
     };
   }, []);
 

@@ -12,8 +12,20 @@
 // reintenta cuando vuelve la señal.
 
 // v2: al activarse borra el caché v1, que podía guardar respuestas con error.
-// v3: logo nuevo (íconos e imágenes de marca).
-const CACHE_VERSION = "inverza-v3";
+// v4: la red tiene 6 s para responder una página; si no, se usa la copia guardada.
+const CACHE_VERSION = "inverza-v4";
+const NETWORK_TIMEOUT_MS = 6000;
+
+/** fetch con límite de tiempo: con señal débil no deja la app esperando indefinidamente. */
+function fetchWithTimeout(request) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("timeout")), NETWORK_TIMEOUT_MS);
+    fetch(request).then(
+      (r) => { clearTimeout(timer); resolve(r); },
+      (e) => { clearTimeout(timer); reject(e); }
+    );
+  });
+}
 const OFFLINE_URL = "/offline";
 
 const PRECACHE_URLS = [OFFLINE_URL, "/icons/icon-192.png"];
@@ -61,7 +73,7 @@ self.addEventListener("fetch", (event) => {
   // Navegación (HTML de página): red primero, caché como respaldo.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      fetchWithTimeout(request)
         .then((response) => {
           // Solo se guarda una página que cargó bien; nunca un error 4xx/5xx.
           if (response.ok) {
@@ -72,7 +84,13 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(async () => {
           const cached = await caches.match(request);
-          return cached || caches.match(OFFLINE_URL);
+          if (cached) return cached;
+          // Sin copia guardada: se espera a la red normal antes de mostrar "sin conexión".
+          try {
+            return await fetch(request);
+          } catch {
+            return caches.match(OFFLINE_URL);
+          }
         })
     );
     return;
