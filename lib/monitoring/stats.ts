@@ -36,5 +36,37 @@ export async function getAdminStats() {
       take: 10,
     }),
   ]);
-  return { dbOk, dbMs, users, users24h, users7d, tx24h, errors24h, errors7d, recent, groups };
+  const product = await getProductStats(now);
+  return { dbOk, dbMs, users, users24h, users7d, tx24h, errors24h, errors7d, recent, groups, ...product };
+}
+
+/** Uso real: activos, activación, retención, origen de los registros y comentarios. */
+async function getProductStats(now: number) {
+  const DAY = 24 * HOUR;
+  const since7d = new Date(now - 7 * DAY);
+  const since30d = new Date(now - 30 * DAY);
+  const [active7, active30, signups30, activated30, sources, feedback, retentionRows] = await Promise.all([
+    prisma.transaction.groupBy({ by: ["userId"], where: { createdAt: { gte: since7d } } }).then((r) => r.length),
+    prisma.transaction.groupBy({ by: ["userId"], where: { createdAt: { gte: since30d } } }).then((r) => r.length),
+    prisma.user.count({ where: { createdAt: { gte: since30d } } }),
+    prisma.user.count({ where: { createdAt: { gte: since30d }, transactions: { some: {} } } }),
+    prisma.user.groupBy({
+      by: ["signupSource"],
+      where: { createdAt: { gte: since30d } },
+      _count: { _all: true },
+      orderBy: { _count: { signupSource: "desc" } },
+    }),
+    prisma.feedback.findMany({ orderBy: { createdAt: "desc" }, take: 30 }),
+    // Retención: de quienes se registraron hace 14–60 días, cuántos anotaron algo 7 días o más después.
+    prisma.$queryRaw<{ total: number; returned: number }[]>`
+      SELECT COUNT(*)::int AS total,
+             COUNT(*) FILTER (WHERE EXISTS (
+               SELECT 1 FROM "Transaction" t
+               WHERE t."userId" = u.id AND t."createdAt" >= u."createdAt" + interval '7 days'
+             ))::int AS returned
+      FROM "User" u
+      WHERE u."createdAt" < now() - interval '14 days' AND u."createdAt" >= now() - interval '60 days'`,
+  ]);
+  const retention = retentionRows[0] ?? { total: 0, returned: 0 };
+  return { active7, active30, signups30, activated30, sources, feedback, retention };
 }

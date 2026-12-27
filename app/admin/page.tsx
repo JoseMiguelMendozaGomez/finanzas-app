@@ -25,7 +25,12 @@ export default async function AdminPage() {
   // Quien no es admin ve un 404: no revelamos que el panel existe.
   if (!(await getAdminSession())) notFound();
 
-  const { dbOk, dbMs, users, users24h, users7d, tx24h, errors24h, errors7d, recent, groups } = await getAdminStats();
+  const {
+    dbOk, dbMs, users, users24h, users7d, tx24h, errors24h, errors7d, recent, groups,
+    active7, active30, signups30, activated30, sources, feedback, retention,
+  } = await getAdminStats();
+  const pct = (part: number, total: number) => (total ? `${Math.round((part / total) * 100)}%` : "—");
+  const KIND_LABEL: Record<string, string> = { problema: "Problema", idea: "Idea", otro: "Otro" };
 
   return (
     <main className="min-h-screen bg-slate-50 dark:bg-slate-900 px-4 py-8">
@@ -46,6 +51,66 @@ export default async function AdminPage() {
           <Stat label="Usuarios" value={users} />
           <Stat label="Registros 24 h" value={users24h} />
           <Stat label="Registros 7 días" value={users7d} />
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-1">Uso de la app</h2>
+          <p className="text-sm text-slate-500 mb-3">
+            Visitas, países y de dónde llega la gente: panel de Cloudflare → Web Analytics → inverza.dev.
+          </p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <Stat label="Activos 7 días" value={active7} />
+            <Stat label="Activos 30 días" value={active30} />
+            <Stat label={`Activación (${activated30}/${signups30})`} value={pct(activated30, signups30)} />
+            <Stat label={`Vuelven la 2.ª semana (${retention.returned}/${retention.total})`} value={pct(retention.returned, retention.total)} />
+          </div>
+          <p className="mt-2 text-xs text-slate-500">
+            Activos: anotaron algo en ese período. Activación: de los registrados en 30 días, cuántos anotaron al menos un
+            movimiento. Vuelven: de los registrados hace 14 a 60 días, cuántos anotaron algo una semana o más después.
+          </p>
+        </section>
+
+        <section className="grid md:grid-cols-2 gap-6">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-1">De dónde llegan (registros, 30 días)</h2>
+            <p className="text-sm text-slate-500 mb-3">
+              Usa enlaces como <span className="font-mono">inverza.dev/?ref=tiktok-video1</span> en cada publicación.
+            </p>
+            {sources.length === 0 ? (
+              <p className="text-sm text-slate-500">Sin registros en 30 días.</p>
+            ) : (
+              <ul className="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 divide-y divide-slate-200 dark:divide-slate-700">
+                {sources.map((src) => (
+                  <li key={src.signupSource ?? "-"} className="p-3 flex justify-between gap-3 text-sm">
+                    <span className={src.signupSource ? "font-mono text-slate-800 dark:text-slate-100" : "text-slate-500"}>
+                      {src.signupSource ?? "Sin enlace (directo)"}
+                    </span>
+                    <span className="font-semibold text-slate-900 dark:text-white">{src._count._all}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-3">Comentarios recientes</h2>
+            {feedback.length === 0 ? (
+              <p className="text-sm text-slate-500">Todavía no hay comentarios.</p>
+            ) : (
+              <ul className="space-y-2 max-h-[28rem] overflow-auto">
+                {feedback.map((f) => (
+                  <li key={f.id} className="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3">
+                    <div className="flex flex-wrap gap-x-3 text-xs text-slate-500">
+                      <span className="font-semibold text-blue-700 dark:text-blue-300">{KIND_LABEL[f.kind] ?? f.kind}</span>
+                      <span>{fmt(f.createdAt)}</span>
+                      {f.page && <span className="font-mono">{f.page}</span>}
+                      <span>usuario …{f.userId.slice(-6)}</span>
+                    </div>
+                    <p className="mt-1 text-sm text-slate-800 dark:text-slate-100 whitespace-pre-wrap break-words">{f.message}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
 
         <section>

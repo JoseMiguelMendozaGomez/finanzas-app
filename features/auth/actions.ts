@@ -6,6 +6,8 @@ import { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma/client";
 import { hashPassword } from "@/lib/auth/password";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { cleanRef, REF_COOKIE } from "@/lib/analytics";
 import { auth, signIn, signOut } from "@/lib/auth/config";
 import { sendEmail } from "@/lib/email/send";
 import { securityEmail } from "@/lib/auth/security-email";
@@ -57,6 +59,7 @@ export async function registerAction(
         email: parsed.data.email,
         hashedPassword,
         termsAcceptedAt: new Date(),
+        signupSource: cleanRef((await cookies()).get(REF_COOKIE)?.value),
       },
     });
   } catch (error) {

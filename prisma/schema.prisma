@@ -58,6 +58,8 @@ model User {
   sessionVersion      Int       @default(0)
   /// Cuándo aceptó los términos y la política de privacidad (al registrarse).
   termsAcceptedAt     DateTime?
+  /// De dónde llegó al registrarse (?ref= del enlace de un video o anuncio), si se sabe.
+  signupSource        String?
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
@@ -324,6 +326,19 @@ model Reminder {
 
 /// Errores de la app (servidor y navegador) para el panel /admin. Sin relación con User:
 /// el registro queda aunque se borre la cuenta (y al borrarla se limpian los suyos).
+/// Comentarios y reportes que los usuarios envían desde la app (se leen en /admin).
+model Feedback {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  userId    String
+  kind      String
+  message   String
+  page      String?
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}
+
 model ErrorLog {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())

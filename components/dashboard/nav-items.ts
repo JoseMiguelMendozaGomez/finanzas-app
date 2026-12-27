@@ -19,7 +19,8 @@ export type NavIconName =
   | "reminders"
   | "reports"
   | "profile"
-  | "install";
+  | "install"
+  | "feedback";
 
 export const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard",       href: "/dashboard",      icon: "dashboard"     },
@@ -31,4 +32,5 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Reportes",        href: "/reportes",       icon: "reports"       },
   { label: "Perfil",          href: "/perfil",         icon: "profile"       },
   { label: "Usar como App",   href: "/usar-como-app",  icon: "install"       },
+  { label: "Enviar comentario", href: "/comentarios",  icon: "feedback"      },
 ];

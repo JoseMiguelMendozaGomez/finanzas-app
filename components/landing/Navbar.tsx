@@ -16,7 +16,8 @@ export default function Navbar() {
           <Button href="/login" variant="outline" size="sm">
             Iniciar sesión
           </Button>
-          <Button href="/registro" variant="primary" size="sm">
+          {/* En el celular los botones grandes de la portada ya invitan a crear cuenta: aquí solo "Iniciar sesión". */}
+          <Button href="/registro" variant="primary" size="sm" className="max-sm:hidden">
             Crear cuenta
           </Button>
         </div>

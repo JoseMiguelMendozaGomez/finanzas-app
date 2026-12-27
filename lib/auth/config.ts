@@ -7,6 +7,8 @@ import { verifyPassword } from "@/lib/auth/password";
 import { loginSchema } from "@/features/auth/schemas";
 import { sendEmail } from "@/lib/email/send";
 import { securityEmail } from "@/lib/auth/security-email";
+import { cookies } from "next/headers";
+import { cleanRef, REF_COOKIE } from "@/lib/analytics";
 
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_MINUTES = 15;
@@ -112,7 +114,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
   events: {
     // Cuenta nueva con Google: aceptó los términos con el aviso junto al botón.
     async createUser({ user }) {
-      if (user.id) await prisma.user.update({ where: { id: user.id }, data: { termsAcceptedAt: new Date() } });
+      if (!user.id) return;
+      let signupSource: string | null = null;
+      try {
+        signupSource = cleanRef((await cookies()).get(REF_COOKIE)?.value);
+      } catch {
+        // fuera de una petición no hay cookies
+      }
+      await prisma.user.update({ where: { id: user.id }, data: { termsAcceptedAt: new Date(), signupSource } });
     },
   },
   callbacks: {

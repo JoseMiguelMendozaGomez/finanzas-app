@@ -5,6 +5,7 @@ import { ThemeProvider } from "next-themes";
 import { HIDE_MONEY_SCRIPT } from "@/lib/hide-money";
 import { INSTALL_PROMPT_SCRIPT } from "@/lib/install-prompt";
 import { TIME_ZONE_SCRIPT } from "@/lib/utils/timezone";
+import { CF_ANALYTICS_TOKEN, REF_SCRIPT } from "@/lib/analytics";
 import ServiceWorkerRegistration from "@/components/pwa/ServiceWorkerRegistration";
 import "./globals.css";
 
@@ -50,11 +51,19 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <script dangerouslySetInnerHTML={{ __html: HIDE_MONEY_SCRIPT + INSTALL_PROMPT_SCRIPT + TIME_ZONE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: HIDE_MONEY_SCRIPT + INSTALL_PROMPT_SCRIPT + TIME_ZONE_SCRIPT + REF_SCRIPT }} />
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <ServiceWorkerRegistration />
           {children}
         </ThemeProvider>
+        {/* Cloudflare Web Analytics: solo en producción, para no contar las pruebas locales. */}
+        {process.env.NODE_ENV === "production" && (
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: CF_ANALYTICS_TOKEN })}
+          />
+        )}
       </body>
     </html>
   );

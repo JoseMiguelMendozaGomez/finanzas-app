@@ -48,6 +48,11 @@ export default function PrivacyPage() {
                   Datos de seguridad: intentos fallidos de inicio de sesión, bloqueos temporales, la fecha en que
                   aceptaste estos documentos y un número interno para cerrar sesiones.
                 </li>
+                <li>
+                  De dónde llegaste al registrarte, si fue desde un enlace nuestro con una etiqueta (por ejemplo, el de
+                  un video). Sirve para saber qué publicaciones funcionan.
+                </li>
+                <li>Los comentarios o reportes que nos envíes desde «Enviar comentario».</li>
               </ul>
               <p><strong>Lo que tú registras</strong></p>
               <ul>
@@ -74,7 +79,11 @@ export default function PrivacyPage() {
                   entregar la app y protegerla de ataques.
                 </li>
               </ul>
-              <p>No usamos herramientas de analítica, publicidad ni rastreo entre sitios.</p>
+              <p>
+                Para contar visitas usamos <strong>Cloudflare Web Analytics</strong>: mide de forma agregada qué páginas
+                se ven, desde qué país y tipo de dispositivo, <strong>sin cookies</strong> y sin identificarte. No usamos
+                publicidad ni rastreo entre sitios.
+              </p>
             </>
           ),
         },
@@ -85,6 +94,7 @@ export default function PrivacyPage() {
             <ul>
               <li>Una cookie de sesión, necesaria para mantenerte dentro de tu cuenta.</li>
               <li>Una cookie con tu zona horaria (por ejemplo «America/Panama»), para que «hoy» sea tu día.</li>
+              <li>Si llegaste por un enlace con etiqueta (por ejemplo, el de un video), una cookie que la guarda 30 días.</li>
               <li>
                 Preferencias en el navegador: tema claro u oscuro, montos ocultos, la última cuenta que usaste y si ya
                 viste avisos de la app.
@@ -127,7 +137,7 @@ export default function PrivacyPage() {
               <p>No vendemos ni alquilamos tus datos. Solo los procesan estos proveedores, para que la app funcione:</p>
               <ul>
                 <li><strong>Supabase</strong>: base de datos donde se guarda tu cuenta y lo que registras.</li>
-                <li><strong>Cloudflare</strong>: servidores que entregan la app y la protegen.</li>
+                <li><strong>Cloudflare</strong>: servidores que entregan la app y la protegen, y estadísticas de visitas sin cookies (Web Analytics).</li>
                 <li><strong>Resend</strong>: envío de correos de recuperación y de seguridad.</li>
                 <li><strong>Google</strong>: solo si eliges «Continuar con Google».</li>
               </ul>
@@ -151,6 +161,7 @@ export default function PrivacyPage() {
                 renuevan.
               </li>
               <li>Registros de errores: se borran automáticamente a los 30 días.</li>
+              <li>Comentarios que nos envíes: mientras tengas la cuenta; se borran al eliminarla.</li>
               <li>Enlaces para recuperar la contraseña: vencen en 1 hora.</li>
             </ul>
           ),
