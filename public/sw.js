@@ -13,7 +13,9 @@
 
 // v2: al activarse borra el caché v1, que podía guardar respuestas con error.
 // v4: la red tiene 6 s para responder una página; si no, se usa la copia guardada.
-const CACHE_VERSION = "inverza-v4";
+// v5: guarda las páginas principales al entrar (mensaje "precache") con su JS y CSS,
+//     y nunca guarda una página que terminó redirigiendo (ej. al login).
+const CACHE_VERSION = "inverza-v5";
 const NETWORK_TIMEOUT_MS = 6000;
 
 /** fetch con límite de tiempo: con señal débil no deja la app esperando indefinidamente. */
@@ -54,6 +56,39 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+/**
+ * Guarda una página (con la sesión del navegador) y los archivos de
+ * /_next/static que su HTML menciona, para que cargue completa sin red.
+ */
+const ASSET_RE = /\/_next\/static\/[A-Za-z0-9_\-./~%]+/g;
+
+async function precachePage(cache, path) {
+  const response = await fetch(path, { credentials: "same-origin" });
+  if (!response.ok || response.redirected) return;
+  await cache.put(path, response.clone());
+  const html = await response.text();
+  const assets = new Set(html.match(ASSET_RE) || []);
+  for (const asset of assets) {
+    if (await cache.match(asset)) continue;
+    const r = await fetch(asset).catch(() => null);
+    if (r && r.ok) await cache.put(asset, r);
+  }
+}
+
+self.addEventListener("message", (event) => {
+  const data = event.data || {};
+  if (data.type !== "precache" || !Array.isArray(data.urls)) return;
+  event.waitUntil(
+    caches.open(CACHE_VERSION).then(async (cache) => {
+      // Una por una: no satura la red ni el servidor.
+      for (const url of data.urls) {
+        if (typeof url !== "string" || !url.startsWith("/")) continue;
+        await precachePage(cache, url).catch(() => {});
+      }
+    })
+  );
+});
+
 function isStaticAsset(url) {
   return (
     url.pathname.startsWith("/_next/static/") ||
@@ -75,15 +110,16 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetchWithTimeout(request)
         .then((response) => {
-          // Solo se guarda una página que cargó bien; nunca un error 4xx/5xx.
-          if (response.ok) {
+          // Solo se guarda una página que cargó bien; nunca un error 4xx/5xx
+          // ni una redirección (la sesión venció y mandó al login).
+          if (response.ok && !response.redirected) {
             const copy = response.clone();
             caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
           }
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match(request);
+          const cached = await caches.match(request, { ignoreVary: true });
           if (cached) return cached;
           // Sin copia guardada: se espera a la red normal antes de mostrar "sin conexión".
           try {

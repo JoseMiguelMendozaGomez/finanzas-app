@@ -7,6 +7,7 @@ import CtaFinal from "@/components/landing/CtaFinal";
 import Footer from "@/components/landing/Footer";
 import AccountDeletedNotice from "@/components/landing/AccountDeletedNotice";
 import { Suspense } from "react";
+import ClearPrivateCache from "@/components/pwa/ClearPrivateCache";
 
 export default function Home() {
   return (
@@ -14,6 +15,7 @@ export default function Home() {
       <Suspense fallback={null}>
         <AccountDeletedNotice />
       </Suspense>
+      <ClearPrivateCache />
       <Hero />
       <Stats />
       <Showcase />

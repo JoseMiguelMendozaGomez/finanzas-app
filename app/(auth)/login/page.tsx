@@ -4,6 +4,7 @@ import { auth, isGoogleEnabled } from "@/lib/auth/config";
 import GoogleSignIn from "@/components/auth/GoogleSignIn";
 import AuthLayout from "@/components/auth/AuthLayout";
 import LoginForm from "@/components/auth/LoginForm";
+import ClearPrivateCache from "@/components/pwa/ClearPrivateCache";
 
 export const metadata: Metadata = {
   title: "Iniciar sesión — Inverza",
@@ -30,6 +31,7 @@ export default async function LoginPage({
       title="Bienvenido de vuelta"
       subtitle="Ingresa tus datos para acceder a tu cuenta"
     >
+      <ClearPrivateCache />
       {notice && (
         <p className="mb-5 rounded-xl border px-4 py-3 text-sm bg-emerald-50 border-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-300" role="status">
           {notice}

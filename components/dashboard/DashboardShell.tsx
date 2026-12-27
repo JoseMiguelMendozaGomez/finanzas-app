@@ -5,6 +5,7 @@ import Sidebar from "@/components/dashboard/Sidebar";
 import DashboardTopbar from "@/components/dashboard/DashboardTopbar";
 import IdleLogoutWatcher from "@/components/dashboard/IdleLogoutWatcher";
 import OfflineSyncManager from "@/components/dashboard/OfflineSyncManager";
+import OfflinePages from "@/components/pwa/OfflinePages";
 import QuickAddFab from "@/components/dashboard/QuickAddFab";
 import type { DashboardUser } from "@/components/dashboard/types";
 
@@ -28,6 +29,7 @@ export default function DashboardShell({
     <div className="flex h-dvh bg-slate-50 dark:bg-slate-800/60 overflow-hidden print:block print:h-auto print:overflow-visible print:bg-white">
       <IdleLogoutWatcher />
       <OfflineSyncManager />
+      <OfflinePages />
       {/* Sidebar */}
       <Sidebar
         mobileOpen={mobileOpen}
