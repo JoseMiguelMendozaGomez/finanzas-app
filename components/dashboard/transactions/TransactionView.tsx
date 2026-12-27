@@ -52,6 +52,8 @@ interface TransactionViewProps {
 
 const initialState: ActionState = {};
 
+const HISTORY_PAGE = 100;
+
 type Selection =
   | { mode: "existing"; categoryId: string }
   | { mode: "new"; name: string; icon: CategoryIconName };
@@ -122,6 +124,8 @@ export default function TransactionView({
   const [ruleHint, setRuleHint] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
+  // Con miles de movimientos, pintar todos a la vez traba el celular.
+  const [visibleCount, setVisibleCount] = useState(HISTORY_PAGE);
   const [savedCount, setSavedCount] = useState(0);
   const walletKey = `inverza-wallet-${type}`;
 
@@ -221,7 +225,12 @@ export default function TransactionView({
     const amount = String(fd.get("amount") ?? "").trim();
     const date = String(fd.get("date") ?? "").trim();
     if (!amount || !date) {
-      setOfflineError("Completá el monto y la fecha.");
+      setOfflineError("Completa el monto y la fecha.");
+      return;
+    }
+    const amountNumber = Number(amount.replace(",", "."));
+    if (!/^[0-9]+([.,][0-9]{1,2})?$/.test(amount) || !(amountNumber > 0) || amountNumber > 9_999_999_999) {
+      setOfflineError("Escribe un monto mayor a 0, con hasta 2 decimales.");
       return;
     }
 
@@ -273,6 +282,8 @@ export default function TransactionView({
   const filteredTransactions = transactions.filter(
     (t) => matchesQuery(t.category.name, `${t.description ?? ""} ${t.notes ?? ""}`) && matchesFilters(t, filters)
   );
+  const visibleTransactions = filteredTransactions.slice(0, visibleCount);
+  const hiddenCount = filteredTransactions.length - visibleTransactions.length;
   const activeFilters = countActiveFilters(filters);
   const hasAnyData = pending.length > 0 || transactions.length > 0;
   const hasFilteredResults =
@@ -525,6 +536,9 @@ export default function TransactionView({
               placeholder='Ej: "Cena con Ana", "Factura #123"'
               className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y"
             />
+            <p className={`text-xs mt-1 text-right ${values.notes.length >= 500 ? "text-red-600 dark:text-red-400 font-medium" : "text-slate-400 dark:text-slate-500"}`} aria-live="polite">
+              {values.notes.length}/500{values.notes.length >= 500 ? " — llegaste al máximo" : ""}
+            </p>
             {state.errors?.notes && <p className="text-xs text-red-600 dark:text-red-400 mt-1.5">{state.errors.notes[0]}</p>}
           </div>
         ) : (
@@ -719,9 +733,15 @@ export default function TransactionView({
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
                       {p.categoryName}
-                      <span className="ml-2 text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-1.5 py-0.5 rounded">
-                        Pendiente de sincronizar
-                      </span>
+                      {p.error ? (
+                        <span className="ml-2 text-xs font-medium text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-500/10 px-1.5 py-0.5 rounded">
+                          No se guardó
+                        </span>
+                      ) : (
+                        <span className="ml-2 text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-1.5 py-0.5 rounded">
+                          Pendiente de sincronizar
+                        </span>
+                      )}
                     </p>
                     <p className="text-xs text-slate-400 dark:text-slate-500">
                       {new Date(p.date).toLocaleDateString("es-PA", {
@@ -732,6 +752,11 @@ export default function TransactionView({
                       })}
                       {p.description ? ` · ${p.description}` : ""}
                     </p>
+                    {p.error && (
+                      <p className="text-xs text-red-600 dark:text-red-400" role="alert">
+                        {p.error.replace(/[.\s]*$/, ".")} Anótalo de nuevo y quita este con la ✕.
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -752,7 +777,7 @@ export default function TransactionView({
                 </div>
               </li>
             ))}
-            {filteredTransactions.map((t) =>
+            {visibleTransactions.map((t) =>
               editingId === t.id ? (
                 <li key={t.id} className="py-3">
                   <EditTransactionRow
@@ -769,6 +794,7 @@ export default function TransactionView({
                     walletId={t.walletId}
                     wallets={wallets}
                     receiptVersion={t.receiptVersion}
+                    updatedAt={t.updatedAt}
                     categories={categories}
                     onDone={() => setEditingId(null)}
                     onCancel={() => setEditingId(null)}
@@ -868,6 +894,15 @@ export default function TransactionView({
               )
             )}
           </ul>
+        )}
+        {hasFilteredResults && hiddenCount > 0 && (
+          <button
+            type="button"
+            onClick={() => setVisibleCount((n) => n + HISTORY_PAGE)}
+            className="mt-3 w-full py-2.5 text-sm font-medium text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+          >
+            Ver más ({hiddenCount} {hiddenCount === 1 ? "restante" : "restantes"})
+          </button>
         )}
       </div>
 

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
+import { MAX_AMOUNT, MAX_AMOUNT_MESSAGE } from "@/lib/validation";
 import {
   createGoalSchema,
   updateGoalSchema,
@@ -161,6 +162,9 @@ export async function contributeToGoalAction(
   });
   if (!goal) {
     return { message: "Meta no encontrada." };
+  }
+  if (Number(goal.currentAmount) + parsed.data.amount > MAX_AMOUNT) {
+    return { errors: { amount: [MAX_AMOUNT_MESSAGE] } };
   }
 
   await prisma.goal.update({

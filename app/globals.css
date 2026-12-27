@@ -177,6 +177,15 @@ input[type="password"]::-ms-clear {
   .animate-page { animation: none; }
 }
 
+/* Tema claro: el gris de textos secundarios (slate-400) se leía apenas sobre blanco
+   (2.6:1). Se usa un tono más oscuro (~4:1). Misma especificidad que la utilidad, así
+   que hover: y dark: siguen mandando. */
+@layer utilities {
+  :where(html:not(.dark)) .text-slate-400 {
+    color: var(--color-slate-500);
+  }
+}
+
 /* Ocultar montos (botón del ojo en la barra superior): se difuminan los montos marcados con .money */
 html.hide-money .money {
   filter: blur(7px);

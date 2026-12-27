@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_AMOUNT, MAX_AMOUNT_MESSAGE, dateOnly } from "@/lib/validation";
 import { CATEGORY_ICON_NAMES } from "./default-categories";
 import { NOTIFY_OFFSETS } from "@/lib/utils/recurrence";
 
@@ -16,12 +17,13 @@ const amountSchema = z.preprocess(
   z.coerce
     .number({ message: "Ingresa un monto válido" })
     .positive("El monto debe ser mayor a 0")
+    .max(MAX_AMOUNT, MAX_AMOUNT_MESSAGE)
 );
 
 export const createTransactionSchema = z
   .object({
     amount: amountSchema,
-    date: z.string().min(1, "Selecciona una fecha"),
+    date: dateOnly(),
     description: z.string().trim().max(200).optional().or(z.literal("")),
     notes: z.string().trim().max(500, "Máximo 500 caracteres").optional().or(z.literal("")),
     walletId: z.string().optional(),
@@ -52,7 +54,7 @@ export const updateTransactionSchema = z
   .object({
     id: z.string().min(1),
     amount: amountSchema,
-    date: z.string().min(1, "Selecciona una fecha"),
+    date: dateOnly(),
     description: z.string().trim().max(200).optional().or(z.literal("")),
     notes: z.string().trim().max(500, "Máximo 500 caracteres").optional().or(z.literal("")),
     walletId: z.string().optional(),
@@ -82,7 +84,7 @@ export const createCategorySchema = z.object({
 
 export const editOccurrenceSchema = z.object({
   transactionId: z.string().min(1),
-  occurrenceDate: z.string().min(1),
+  occurrenceDate: dateOnly(),
   amount: amountSchema,
 });
 

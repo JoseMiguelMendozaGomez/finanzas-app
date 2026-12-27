@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
+import { isRealDate } from "@/lib/validation";
 
 const MAX_ROWS = 1000;
 
@@ -12,7 +13,7 @@ const importSchema = z.object({
   rows: z
     .array(
       z.object({
-        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        date: z.string().refine(isRealDate, "Hay una fecha que no existe en el archivo"),
         description: z.string().trim().max(200),
         amount: z.number().positive().max(9_999_999_999),
         type: z.enum(["INCOME", "EXPENSE"]),

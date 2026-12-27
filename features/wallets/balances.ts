@@ -146,6 +146,8 @@ export function nextPaymentDate(paymentDay: number, today: Date = new Date()): D
 
 export interface CardStatus {
   debt: number;
+  /** Saldo a favor: se pagó más de lo que se debía. */
+  credit: number;
   available: number | null;
   cycle: CardCycle | null;
   /** Gastos del ciclo abierto (desde el último corte). */
@@ -165,9 +167,10 @@ export function computeCardStatus(
   today: Date = new Date()
 ): CardStatus {
   const debt = Math.max(0, -balance);
+  const credit = Math.round(Math.max(0, balance) * 100) / 100;
   const available = card.creditLimit != null ? Math.round((card.creditLimit - debt) * 100) / 100 : null;
   if (!card.statementDay || !card.paymentDay) {
-    return { debt, available, cycle: null, cycleSpent: 0, toPay: 0, statementAmount: 0, paidSinceStatement: 0 };
+    return { debt, credit, available, cycle: null, cycleSpent: 0, toPay: 0, statementAmount: 0, paidSinceStatement: 0 };
   }
   const cycle = cardCycle(card.statementDay, card.paymentDay, today);
   const last = cycle.lastStatement.getTime();
@@ -189,6 +192,7 @@ export function computeCardStatus(
   const r = (v: number) => Math.round(v * 100) / 100;
   return {
     debt: r(debt),
+    credit,
     available,
     cycle,
     cycleSpent: r(cycleSpent),

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dateOnly } from "@/lib/validation";
 
 const money = (msg = "Ingresa un monto válido") =>
   z.preprocess(
@@ -38,7 +39,7 @@ export const transferSchema = z
     fromWalletId: z.string().min(1, "Elige la cuenta de origen"),
     toWalletId: z.string().min(1, "Elige la cuenta de destino"),
     amount: money().refine((v) => v > 0, "El monto debe ser mayor a 0"),
-    date: z.string().min(1, "Selecciona una fecha"),
+    date: dateOnly(),
     note: z.string().trim().max(120).optional().or(z.literal("")),
   })
   .refine((d) => d.fromWalletId !== d.toWalletId, {

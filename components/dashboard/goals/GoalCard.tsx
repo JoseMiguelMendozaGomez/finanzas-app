@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useSyncExternalStore } from "react";
 import { Input, ConfirmDialog } from "@/components/ui";
 import {
   contributeToGoalAction,
@@ -12,6 +12,14 @@ import {
 import type { getGoals } from "@/features/goals/queries";
 import { useFormFields } from "@/lib/hooks/useFormFields";
 import { formatMoney } from "@/lib/format";
+import { localDateInput } from "@/lib/utils/dates";
+
+// La fecha de hoy depende de la zona horaria del navegador: en el servidor no
+// se calcula (null) para que el HTML inicial coincida con el del cliente.
+const noSubscribe = () => () => {};
+function useToday() {
+  return useSyncExternalStore(noSubscribe, () => localDateInput(), () => null);
+}
 
 type Goal = Awaited<ReturnType<typeof getGoals>>[number];
 
@@ -33,6 +41,12 @@ export default function GoalCard({ goal }: GoalCardProps) {
     Math.round((goal.currentAmount / goal.targetAmount) * 100)
   );
   const achieved = goal.currentAmount >= goal.targetAmount;
+  const today = useToday();
+  const overdue =
+    !achieved &&
+    today !== null &&
+    goal.deadline !== null &&
+    new Date(goal.deadline).toISOString().slice(0, 10) < today;
 
   const [contribState, contributeAction, contributePending] = useActionState(
     contributeToGoalAction,
@@ -161,6 +175,11 @@ export default function GoalCard({ goal }: GoalCardProps) {
             </p>
           )}
         </div>
+        {overdue && (
+          <span className="text-xs font-medium text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-500/10 px-2 py-1 rounded-full shrink-0">
+            Vencida
+          </span>
+        )}
         {achieved && (
           <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-1 rounded-full shrink-0">
             Completada

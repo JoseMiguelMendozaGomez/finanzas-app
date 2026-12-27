@@ -19,6 +19,8 @@ export interface QueuedTransaction {
   isRecurring: boolean;
   recurrenceFrequency?: string;
   createdAt: number;
+  /** Motivo por el que el servidor lo rechazó. Ya no se reintenta: la persona decide. */
+  error?: string;
 }
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
@@ -65,6 +67,15 @@ export async function getQueuedTransactions(): Promise<QueuedTransaction[]> {
 export async function removeQueuedTransaction(localId: string): Promise<void> {
   const db = await getDb();
   await db.delete(STORE, localId);
+  notifyQueueChanged();
+}
+
+/** Deja el pendiente en la lista con el motivo del rechazo, en vez de perderlo. */
+export async function markQueuedFailed(localId: string, error: string): Promise<void> {
+  const db = await getDb();
+  const item = (await db.get(STORE, localId)) as QueuedTransaction | undefined;
+  if (!item) return;
+  await db.put(STORE, { ...item, error });
   notifyQueueChanged();
 }
 

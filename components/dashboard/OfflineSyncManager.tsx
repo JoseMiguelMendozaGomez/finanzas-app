@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   getQueuedTransactions,
+  markQueuedFailed,
   removeQueuedTransaction,
 } from "@/lib/offline/db";
 import { QUEUE_CHANGED_EVENT } from "@/lib/offline/events";
@@ -28,7 +29,7 @@ export default function OfflineSyncManager() {
 
     async function refreshCount() {
       const items = await getQueuedTransactions();
-      setPendingCount(items.length);
+      setPendingCount(items.filter((i) => !i.error).length);
     }
 
     async function syncQueue() {
@@ -47,7 +48,7 @@ export default function OfflineSyncManager() {
       syncingRef.current = true;
       setSyncing(true);
       try {
-        const items = await getQueuedTransactions();
+        const items = (await getQueuedTransactions()).filter((i) => !i.error);
         let syncedAny = false;
         for (const item of items) {
           const fd = new FormData();
@@ -68,10 +69,12 @@ export default function OfflineSyncManager() {
               await removeQueuedTransaction(item.localId);
               syncedAny = true;
             } else {
-              // El servidor rechazó este pendiente (ej. la categoría se
-              // borró mientras tanto) — se descarta para no bloquear el
-              // resto de la cola.
-              await removeQueuedTransaction(item.localId);
+              // El servidor rechazó este pendiente (ej. la categoría se borró
+              // mientras tanto). Queda en la lista con el motivo para que la
+              // persona lo vea y decida; no bloquea al resto de la cola.
+              const reason =
+                Object.values(result.errors ?? {}).flat()[0] ?? result.message ?? "El servidor no lo aceptó.";
+              await markQueuedFailed(item.localId, reason);
             }
           } catch {
             // Sigue sin conexión de verdad — se reintenta en el próximo "online".

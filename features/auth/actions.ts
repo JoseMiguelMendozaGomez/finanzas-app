@@ -10,6 +10,7 @@ import { cookies } from "next/headers";
 import { cleanRef, REF_COOKIE } from "@/lib/analytics";
 import { sendVerificationEmail } from "@/lib/auth/verify-email";
 import { auth, signIn, signOut } from "@/lib/auth/config";
+import { markBrowserSession } from "@/lib/auth/browser-session";
 import { sendEmail } from "@/lib/email/send";
 import { securityEmail } from "@/lib/auth/security-email";
 import {
@@ -79,6 +80,8 @@ export async function registerAction(
   }
 
   try {
+    // Al registrarse se entra con sesión corta (sin "Recordarme").
+    await markBrowserSession();
     await signIn("credentials", {
       email: parsed.data.email,
       password: parsed.data.password,
@@ -132,6 +135,7 @@ export async function loginAction(
   }
 
   try {
+    if (!rememberMe) await markBrowserSession();
     await signIn("credentials", {
       email: parsed.data.email,
       password: parsed.data.password,

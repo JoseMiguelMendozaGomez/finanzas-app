@@ -11,7 +11,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthLayout
       title="¿Olvidaste tu contraseña?"
-      subtitle="Ingresá tu correo y te mandamos un enlace para restablecerla"
+      subtitle="Ingresa tu correo y te enviamos un enlace para restablecerla"
     >
       <ForgotPasswordForm />
     </AuthLayout>

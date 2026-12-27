@@ -28,6 +28,8 @@ interface EditTransactionRowProps {
   walletId: string | null;
   wallets: WalletLite[];
   receiptVersion: number | null;
+  /** Para avisar si el movimiento cambió en otra pestaña mientras se editaba. */
+  updatedAt: Date;
   categories: Categories;
   onDone: () => void;
   onCancel: () => void;
@@ -49,6 +51,7 @@ export default function EditTransactionRow({
   walletId,
   wallets,
   receiptVersion,
+  updatedAt,
   categories,
   onDone,
   onCancel,
@@ -79,6 +82,7 @@ export default function EditTransactionRow({
       className="py-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 px-3 space-y-3"
     >
       <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="version" value={new Date(updatedAt).getTime()} />
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <Input
@@ -168,6 +172,9 @@ export default function EditTransactionRow({
             onChange={handleChange}
             className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y"
           />
+          <p className={`text-xs mt-1 text-right ${values.notes.length >= 500 ? "text-red-600 dark:text-red-400 font-medium" : "text-slate-400 dark:text-slate-500"}`} aria-live="polite">
+            {values.notes.length}/500{values.notes.length >= 500 ? " — llegaste al máximo" : ""}
+          </p>
         </div>
       </div>
 

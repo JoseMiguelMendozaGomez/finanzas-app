@@ -42,6 +42,7 @@ const fmtDate = (d: Date) => new Date(d).toLocaleDateString("es-PA", { day: "num
 export default function WalletsView({ wallets, balances, cards, transfers, netWorth, today }: WalletsViewProps) {
   const [panel, setPanel] = useState<Panel>(null);
   const [confirmDelete, setConfirmDelete] = useState<WalletLite | null>(null);
+  const [confirmTransfer, setConfirmTransfer] = useState<WalletsViewProps["transfers"][number] | null>(null);
   const [pending, setPending] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const closePanel = useCallback(() => setPanel(null), []);
@@ -53,6 +54,14 @@ export default function WalletsView({ wallets, balances, cards, transfers, netWo
   const inAccounts = accounts.reduce((s, w) => s + (balances[w.id] ?? 0), 0);
   const cardDebt = creditCards.reduce((s, w) => s + (cards[w.id]?.debt ?? 0), 0);
   const nameOf = (id: string) => wallets.find((w) => w.id === id)?.name ?? "Cuenta borrada";
+
+  async function handleDeleteTransfer() {
+    if (!confirmTransfer) return;
+    setPending(true);
+    await deleteTransferAction(confirmTransfer.id);
+    setPending(false);
+    setConfirmTransfer(null);
+  }
 
   async function handleDelete() {
     if (!confirmDelete) return;
@@ -79,7 +88,7 @@ export default function WalletsView({ wallets, balances, cards, transfers, netWo
             {panel.type === "new" ? "Nueva cuenta" : panel.type === "edit" ? `Editar ${panel.wallet.name}` : "Transferir entre cuentas"}
           </h2>
           {panel.type === "transfer" ? (
-            <TransferForm wallets={active} preset={panel.preset} onDone={closePanel} />
+            <TransferForm wallets={active} balances={balances} preset={panel.preset} onDone={closePanel} />
           ) : (
             <WalletForm key={panel.type === "edit" ? panel.wallet.id : "new"} wallet={panel.type === "edit" ? panel.wallet : undefined} onDone={closePanel} />
           )}
@@ -204,7 +213,7 @@ export default function WalletsView({ wallets, balances, cards, transfers, netWo
                       <span className="money text-sm font-semibold text-slate-700 dark:text-slate-200">{formatMoney(t.amount)}</span>
                       <button
                         type="button"
-                        onClick={() => deleteTransferAction(t.id)}
+                        onClick={() => setConfirmTransfer(t)}
                         className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-red-50 hover:text-red-500 transition-colors"
                         aria-label="Eliminar transferencia"
                       >
@@ -220,6 +229,21 @@ export default function WalletsView({ wallets, balances, cards, transfers, netWo
           )}
         </>
       )}
+
+      <ConfirmDialog
+        open={confirmTransfer !== null}
+        title="¿Eliminar esta transferencia?"
+        description={
+          confirmTransfer
+            ? `${nameOf(confirmTransfer.fromWalletId)} → ${nameOf(confirmTransfer.toWalletId)} por ${formatMoney(confirmTransfer.amount)}. Los saldos de las dos cuentas vuelven a como estaban.`
+            : ""
+        }
+        confirmLabel="Eliminar"
+        danger
+        pending={pending}
+        onConfirm={handleDeleteTransfer}
+        onCancel={() => setConfirmTransfer(null)}
+      />
 
       <ConfirmDialog
         open={confirmDelete !== null}
@@ -285,6 +309,8 @@ function CreditCardCard({
   onDelete: () => void;
 }) {
   const debt = status?.debt ?? 0;
+  const credit = status?.credit ?? 0;
+  const overLimit = wallet.creditLimit != null && debt > wallet.creditLimit ? debt - wallet.creditLimit : 0;
   const usedPct = wallet.creditLimit ? Math.min(100, (debt / wallet.creditLimit) * 100) : null;
   const cycle = status?.cycle;
   const daysToPay = cycle ? Math.ceil((cycle.paymentDue.getTime() - Date.UTC(today.year, today.month, today.day)) / 86_400_000) : null;
@@ -302,8 +328,17 @@ function CreditCardCard({
           </div>
         </div>
         <div className="text-right shrink-0">
-          <p className="text-xs text-slate-400 dark:text-slate-500">Debes</p>
-          <p className="money text-xl font-bold text-slate-900 dark:text-slate-50">{formatMoney(debt)}</p>
+          {credit > 0 ? (
+            <>
+              <p className="text-xs text-slate-400 dark:text-slate-500">Saldo a favor</p>
+              <p className="money text-xl font-bold text-emerald-600 dark:text-emerald-400">{formatMoney(credit)}</p>
+            </>
+          ) : (
+            <>
+              <p className="text-xs text-slate-400 dark:text-slate-500">Debes</p>
+              <p className="money text-xl font-bold text-slate-900 dark:text-slate-50">{formatMoney(debt)}</p>
+            </>
+          )}
         </div>
       </div>
 
@@ -319,6 +354,11 @@ function CreditCardCard({
             Disponible <span className="money font-semibold">{formatMoney(Math.max(0, status?.available ?? 0))}</span> de{" "}
             <span className="money">{formatMoney(wallet.creditLimit)}</span>
           </p>
+          {overLimit > 0 && (
+            <p className="text-xs font-medium text-red-600 dark:text-red-400 mt-1" role="alert">
+              Te pasaste del límite por <span className="money">{formatMoney(overLimit)}</span>.
+            </p>
+          )}
         </div>
       )}
 

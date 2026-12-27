@@ -67,6 +67,7 @@ export default function NewCategoryForm({
         <input
           type="text"
           name="name"
+          aria-label="Nombre de la categoría"
           placeholder="Nombre de la categoría"
           autoFocus
           value={values.name}

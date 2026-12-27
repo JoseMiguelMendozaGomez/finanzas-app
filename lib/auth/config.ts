@@ -10,6 +10,7 @@ import { sendEmail } from "@/lib/email/send";
 import { securityEmail } from "@/lib/auth/security-email";
 import { cookies } from "next/headers";
 import { cleanRef, REF_COOKIE } from "@/lib/analytics";
+import { hasBrowserSession } from "@/lib/auth/browser-session";
 
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_MINUTES = 15;
@@ -152,6 +153,9 @@ const nextAuth = NextAuth(() => ({
       // En cada visita: la sesión vale solo si su versión sigue siendo la de la cuenta.
       // Cerrar sesión en todos los dispositivos o cambiar la contraseña sube la versión.
       // (Sesiones anteriores a este cambio no traen "sv" y cuentan como 0.)
+      // Sesión sin "Recordarme": termina al cerrar el navegador.
+      if (token.rememberMe === false && !(await hasBrowserSession())) return null;
+
       if (token.id) {
         const current = await prisma.user.findUnique({
           where: { id: token.id as string },

@@ -158,7 +158,7 @@ export default function RemindersView({ reminders, today }: RemindersViewProps) 
       {reminders.length === 0 ? (
         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-8 text-center">
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Todavía no tienes recordatorios. Creá el primero para no olvidar
+            Todavía no tienes recordatorios. Crea el primero para no olvidar
             un pago importante.
           </p>
         </div>

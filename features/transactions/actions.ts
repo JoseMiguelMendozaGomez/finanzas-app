@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
+import { isRealImage } from "@/lib/utils/image-bytes";
 import {
   createTransactionSchema,
   updateTransactionSchema,
@@ -49,6 +50,7 @@ async function saveReceiptFromForm(transactionId: string, formData: FormData): P
   if (!RECEIPT_TYPES.includes(file.type)) return "la foto debe ser JPG, PNG o WebP.";
   if (file.size > MAX_RECEIPT_BYTES) return "la foto es demasiado grande.";
   const data = Buffer.from(await file.arrayBuffer());
+  if (!isRealImage(data, file.type)) return "ese archivo no parece una foto.";
   await prisma.receipt.upsert({
     where: { transactionId },
     create: { transactionId, data, mimeType: file.type },
@@ -215,6 +217,12 @@ export async function updateTransactionAction(
   });
   if (!existing) {
     return { message: "No se pudo actualizar esta transacción." };
+  }
+  // Si se editó en otra pestaña o dispositivo mientras este formulario estaba
+  // abierto, no se pisa ese cambio sin que la persona lo vea.
+  const version = Number(formData.get("version"));
+  if (version && existing.updatedAt.getTime() !== version) {
+    return { message: "Este movimiento cambió en otra pestaña; recarga para ver el cambio." };
   }
   if (!(await ownedCategoryId(userId, data.categoryId, existing.type))) {
     return { errors: { categoryId: ["Selecciona una categoría válida"] } };

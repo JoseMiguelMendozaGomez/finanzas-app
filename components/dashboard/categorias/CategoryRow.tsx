@@ -102,6 +102,7 @@ export default function CategoryRow({
           <input
             type="text"
             name="name"
+            aria-label="Nombre de la categoría"
             value={values.name}
             onChange={handleChange}
             className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"

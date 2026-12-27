@@ -6,6 +6,7 @@ import { createTransferAction, type WalletActionState } from "@/features/wallets
 import type { WalletLite } from "@/features/wallets/balances";
 import { useFormFields } from "@/lib/hooks/useFormFields";
 import { localDateInput } from "@/lib/utils/dates";
+import { formatMoney } from "@/lib/format";
 
 const initialState: WalletActionState = {};
 const select =
@@ -21,10 +22,13 @@ export interface TransferPreset {
 /** Pasar dinero entre cuentas. No cuenta como ingreso ni gasto. */
 export default function TransferForm({
   wallets,
+  balances = {},
   preset,
   onDone,
 }: {
   wallets: WalletLite[];
+  /** Saldo actual de cada cuenta (en tarjetas, negativo = deuda), para avisar antes de transferir. */
+  balances?: Record<string, number>;
   preset?: TransferPreset;
   onDone: () => void;
 }) {
@@ -46,6 +50,20 @@ export default function TransferForm({
   useEffect(() => {
     if (state.success) onDone();
   }, [state.success, onDone]);
+
+  // Avisos (no bloquean): la cuenta de origen queda en negativo, o se paga más de lo que se debe.
+  const amountNumber = Number(values.amount.replace(",", "."));
+  const fromWallet = wallets.find((w) => w.id === from);
+  const toWallet = wallets.find((w) => w.id === to);
+  const warnings: string[] = [];
+  if (amountNumber > 0 && fromWallet && fromWallet.kind !== "CREDIT_CARD") {
+    const after = Math.round(((balances[from] ?? 0) - amountNumber) * 100) / 100;
+    if (after < 0) warnings.push(`${fromWallet.name} quedará en -${formatMoney(-after)}.`);
+  }
+  if (amountNumber > 0 && toWallet?.kind === "CREDIT_CARD" && from !== to) {
+    const debt = Math.max(0, -(balances[to] ?? 0));
+    if (amountNumber > debt) warnings.push(`Pagas más de lo que debes: ${toWallet.name} quedará con ${formatMoney(amountNumber - debt)} a favor.`);
+  }
 
   return (
     <form action={formAction} className="space-y-4">
@@ -100,6 +118,11 @@ export default function TransferForm({
         value={values.note}
         onChange={handleChange}
       />
+      {warnings.map((w) => (
+        <p key={w} className="text-sm text-amber-700 dark:text-amber-400" role="status">
+          {w}
+        </p>
+      ))}
       {state.message && (
         <p className="text-sm text-red-600 dark:text-red-400" role="alert">
           {state.message}

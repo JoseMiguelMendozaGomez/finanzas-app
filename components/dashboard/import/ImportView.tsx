@@ -20,6 +20,9 @@ import { matchRule, type RuleLite } from "@/features/rules/match";
 import type { WalletLite } from "@/features/wallets/balances";
 import { formatMoney } from "@/lib/format";
 
+/** El servidor acepta hasta 1000 por vez (features/import/actions.ts). */
+const MAX_IMPORT_ROWS = 1000;
+
 type Category = { id: string; name: string; type: "INCOME" | "EXPENSE" };
 type SignMode = "negative-expense" | "positive-expense" | "all-expense" | "all-income";
 
@@ -150,6 +153,8 @@ export default function ImportView({ categories, wallets, rules, existingKeys }:
   }, [body, mapping, dateFormat, signMode, existing, rules, defaultExpense, defaultIncome, overrides]);
 
   const selected = preview.filter((p) => p.include);
+  // El servidor acepta hasta 1000 por vez (features/import/actions.ts).
+  const tooMany = selected.length > MAX_IMPORT_ROWS;
   const duplicates = preview.filter((p) => p.duplicate).length;
   const errors = preview.filter((p) => p.error).length;
 
@@ -347,12 +352,18 @@ export default function ImportView({ categories, wallets, rules, existingKeys }:
               <button
                 type="button"
                 onClick={doImport}
-                disabled={pending || selected.length === 0}
+                disabled={pending || selected.length === 0 || tooMany}
                 className="py-2.5 px-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors disabled:opacity-60"
               >
                 {pending ? "Importando..." : `Importar ${selected.length} ${selected.length === 1 ? "movimiento" : "movimientos"}`}
               </button>
-              <p className="text-xs text-slate-400 dark:text-slate-500">Los posibles repetidos quedan sin marcar; márcalos si sí quieres guardarlos.</p>
+              {tooMany ? (
+                <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+                  Máximo {MAX_IMPORT_ROWS} movimientos por vez. Desmarca {selected.length - MAX_IMPORT_ROWS} o divide el archivo en partes.
+                </p>
+              ) : (
+                <p className="text-xs text-slate-400 dark:text-slate-500">Los posibles repetidos quedan sin marcar; márcalos si sí quieres guardarlos.</p>
+              )}
             </div>
           </div>
         </>
