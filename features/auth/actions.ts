@@ -1,6 +1,6 @@
 "use server";
 
-import { randomBytes } from "crypto";
+import { hashToken, newToken, VERIFY_PREFIX } from "@/lib/auth/tokens";
 import { AuthError } from "next-auth";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma/client";
@@ -8,6 +8,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { cleanRef, REF_COOKIE } from "@/lib/analytics";
+import { sendVerificationEmail } from "@/lib/auth/verify-email";
 import { auth, signIn, signOut } from "@/lib/auth/config";
 import { sendEmail } from "@/lib/email/send";
 import { securityEmail } from "@/lib/auth/security-email";
@@ -62,6 +63,7 @@ export async function registerAction(
         signupSource: cleanRef((await cookies()).get(REF_COOKIE)?.value),
       },
     });
+    await sendVerificationEmail(parsed.data.email).catch(() => {});
   } catch (error) {
     // Dos registros casi simultáneos con el mismo correo pueden pasar el
     // chequeo de "existing" de arriba antes de que el otro termine de
@@ -184,11 +186,11 @@ export async function requestPasswordResetAction(
       where: { identifier: parsed.data.email },
     });
 
-    const token = randomBytes(32).toString("hex");
+    const { token, hash } = newToken();
     await prisma.verificationToken.create({
       data: {
         identifier: parsed.data.email,
-        token,
+        token: hash,
         expires: new Date(Date.now() + RESET_TOKEN_TTL_MS),
       },
     });
@@ -223,10 +225,10 @@ export async function resetPasswordAction(
   }
 
   const record = await prisma.verificationToken.findUnique({
-    where: { token: parsed.data.token },
+    where: { token: hashToken(parsed.data.token) },
   });
 
-  if (!record || record.expires < new Date()) {
+  if (!record || record.expires < new Date() || record.identifier.startsWith(VERIFY_PREFIX)) {
     return {
       message: "Este enlace no es válido o ya venció. Solicita uno nuevo.",
     };
@@ -241,6 +243,8 @@ export async function resetPasswordAction(
       failedLoginAttempts: 0,
       lockedUntil: null,
       sessionVersion: { increment: 1 },
+      // Abrir el enlace prueba que el correo es suyo.
+      emailVerified: new Date(),
     },
   });
   await sendEmail({

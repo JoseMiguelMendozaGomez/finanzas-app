@@ -257,7 +257,7 @@ export async function deleteAccountAction(
 
   await prisma.$transaction([
     prisma.transaction.deleteMany({ where: { userId } }),
-    prisma.verificationToken.deleteMany({ where: { identifier: user.email } }),
+    prisma.verificationToken.deleteMany({ where: { identifier: { in: [user.email, `verify:${user.email}`] } } }),
     prisma.errorLog.deleteMany({ where: { userId } }),
     prisma.feedback.deleteMany({ where: { userId } }),
     prisma.user.delete({ where: { id: userId } }),

@@ -28,6 +28,8 @@ export async function GET(req: NextRequest) {
   const dueReminders = await prisma.reminder.findMany({
     where: {
       status: "PENDING",
+      // Solo a correos confirmados: nadie recibe recordatorios de una cuenta creada con su correo por otra persona.
+      user: { emailVerified: { not: null } },
       AND: [
         {
           OR: [

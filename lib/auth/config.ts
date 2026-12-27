@@ -1,4 +1,5 @@
 import NextAuth from "next-auth";
+import { cache } from "react";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
@@ -27,7 +28,7 @@ export function isGoogleEnabled() {
 
 // Configuración perezosa (una función): así la lista de proveedores se arma con
 // las variables de entorno de la petición actual.
-export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
+const nextAuth = NextAuth(() => ({
   adapter: PrismaAdapter(prisma),
   session: { strategy: "jwt", maxAge: REMEMBER_ME_SESSION_SECONDS },
   pages: {
@@ -121,7 +122,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
       } catch {
         // fuera de una petición no hay cookies
       }
-      await prisma.user.update({ where: { id: user.id }, data: { termsAcceptedAt: new Date(), signupSource } });
+      // Google ya verificó el correo.
+      await prisma.user.update({ where: { id: user.id }, data: { termsAcceptedAt: new Date(), signupSource, emailVerified: new Date() } });
     },
   },
   callbacks: {
@@ -166,3 +168,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
     },
   },
 }));
+
+export const { handlers, signIn, signOut } = nextAuth;
+
+/**
+ * Sesión actual. Con cache(), el layout y la página de una misma visita comparten una sola
+ * lectura (cada lectura consulta la base para validar la sesión).
+ */
+export const auth = cache(() => nextAuth.auth());

@@ -4,7 +4,7 @@ import ResetPasswordForm from "@/components/auth/ResetPasswordForm";
 
 export const metadata: Metadata = {
   title: "Restablecer contraseña — Inverza",
-  description: "Elegí una nueva contraseña para tu cuenta.",
+  description: "Elige una nueva contraseña para tu cuenta.",
 };
 
 interface ResetPasswordPageProps {
@@ -35,7 +35,7 @@ export default async function ResetPasswordPage({
   return (
     <AuthLayout
       title="Restablecer contraseña"
-      subtitle="Elegí una nueva contraseña para tu cuenta"
+      subtitle="Elige una nueva contraseña para tu cuenta"
     >
       <ResetPasswordForm token={token} />
     </AuthLayout>
