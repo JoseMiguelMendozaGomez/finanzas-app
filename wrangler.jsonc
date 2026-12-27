@@ -20,7 +20,8 @@
   "vars": {
     "AUTH_TRUST_HOST": "true",
     "AUTH_URL": "https://finanzas-app.proyectos-jose-mendoza.workers.dev",
-    "NEXTAUTH_URL": "https://finanzas-app.proyectos-jose-mendoza.workers.dev"
+    "NEXTAUTH_URL": "https://finanzas-app.proyectos-jose-mendoza.workers.dev",
+    "EMAIL_FROM": "Inverza <no-responder@inverza.dev>"
   },
   "workers_dev": true,
   "observability": { "enabled": true },
