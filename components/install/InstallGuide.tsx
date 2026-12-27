@@ -19,8 +19,8 @@ const GUIDES: Record<Platform, { label: string; browser: string; video: string; 
   ios: {
     label: "iPhone",
     browser: "Safari",
-    video: "/api/video/inverza-ios.mp4",
-    poster: "/videos/inverza-ios.jpg",
+    video: "/api/video/inverza-ios.mp4?v=2",
+    poster: "/videos/inverza-ios.jpg?v=2",
     steps: [
       <>Abre Inverza en <strong>Safari</strong>. En otros navegadores no aparece la opción.</>,
       <>Toca el botón <strong>Compartir</strong> (el cuadrito con la flecha hacia arriba). Si no lo ves, toca <strong>⋯</strong> y luego <strong>Compartir</strong>.</>,
@@ -33,8 +33,8 @@ const GUIDES: Record<Platform, { label: string; browser: string; video: string; 
   android: {
     label: "Android",
     browser: "Chrome",
-    video: "/api/video/inverza-android.mp4",
-    poster: "/videos/inverza-android.jpg",
+    video: "/api/video/inverza-android.mp4?v=2",
+    poster: "/videos/inverza-android.jpg?v=2",
     steps: [
       <>Abre Inverza en <strong>Chrome</strong>. Si abajo aparece un aviso de <strong>«Instalar»</strong>, también sirve.</>,
       <>Toca los <strong>tres puntos ⋮</strong> arriba a la derecha.</>,
