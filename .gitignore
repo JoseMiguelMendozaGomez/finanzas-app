@@ -47,3 +47,6 @@ next-env.d.ts
 /.open-next/
 /.wrangler/
 .dev.vars*
+
+# resultados y capturas de las pruebas E2E
+/e2e/out/
