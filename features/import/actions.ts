@@ -5,6 +5,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
 import { isRealDate } from "@/lib/validation";
+import { NEW_CATEGORY_PREFIX, suggestedCategory } from "@/features/import/suggested";
 
 const MAX_ROWS = 1000;
 
@@ -17,7 +18,8 @@ const importSchema = z.object({
         description: z.string().trim().max(200),
         amount: z.number().positive().max(9_999_999_999),
         type: z.enum(["INCOME", "EXPENSE"]),
-        categoryId: z.string().min(1),
+        /** Id de una categoría propia, o "new:<Nombre>" de una sugerida (features/import/suggested.ts). */
+        categoryId: z.string().min(1).max(100),
       })
     )
     .min(1, "No hay movimientos para importar")
@@ -34,7 +36,37 @@ export async function importTransactionsAction(input: unknown): Promise<ImportRe
 
   const parsed = importSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Datos inválidos" };
-  const { rows, walletId } = parsed.data;
+  const { walletId } = parsed.data;
+  let rows = parsed.data.rows;
+
+  // Sugeridas que aún no existen: se crean solo las que se usan (y solo nombres de la lista).
+  const wanted = new Map<string, { type: "INCOME" | "EXPENSE"; name: string }>();
+  for (const r of rows) {
+    if (!r.categoryId.startsWith(NEW_CATEGORY_PREFIX)) continue;
+    const name = r.categoryId.slice(NEW_CATEGORY_PREFIX.length);
+    if (!suggestedCategory(r.type, name)) {
+      return { ok: false, message: "Revisa las categorías: cada movimiento necesita una categoría de su tipo." };
+    }
+    wanted.set(`${r.type}|${name}`, { type: r.type, name });
+  }
+  if (wanted.size) {
+    const created = new Map<string, string>();
+    for (const [key, { type, name }] of wanted) {
+      const def = suggestedCategory(type, name)!;
+      const category = await prisma.category.upsert({
+        where: { userId_name_type: { userId, name, type } },
+        update: {},
+        create: { userId, name, type, icon: def.icon, color: def.color },
+        select: { id: true },
+      });
+      created.set(key, category.id);
+    }
+    rows = rows.map((r) =>
+      r.categoryId.startsWith(NEW_CATEGORY_PREFIX)
+        ? { ...r, categoryId: created.get(`${r.type}|${r.categoryId.slice(NEW_CATEGORY_PREFIX.length)}`)! }
+        : r
+    );
+  }
 
   // Solo categorías y cuenta del usuario, y del tipo correcto.
   const categories = await prisma.category.findMany({

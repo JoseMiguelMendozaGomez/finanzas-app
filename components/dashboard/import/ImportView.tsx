@@ -19,6 +19,7 @@ import { importTransactionsAction, type ImportResult } from "@/features/import/a
 import { matchRule, type RuleLite } from "@/features/rules/match";
 import type { WalletLite } from "@/features/wallets/balances";
 import { formatMoney } from "@/lib/format";
+import { FALLBACK_CATEGORY, NEW_CATEGORY_PREFIX, suggestedCategoryNames } from "@/features/import/suggested";
 
 /** El servidor acepta hasta 1000 por vez (features/import/actions.ts). */
 const MAX_IMPORT_ROWS = 1000;
@@ -54,6 +55,24 @@ interface Mapping {
   credit: number;
 }
 
+/** Opciones de categoría: las propias y, aparte, las sugeridas que se crean al importar. */
+function CategoryOptions({ own, suggested }: { own: Category[]; suggested: { id: string; name: string }[] }) {
+  return (
+    <>
+      {own.map((c) => (
+        <option key={c.id} value={c.id}>{c.name}</option>
+      ))}
+      {suggested.length > 0 && (
+        <optgroup label="Nuevas (se crean al importar)">
+          {suggested.map((c) => (
+            <option key={c.id} value={c.id}>{c.name}</option>
+          ))}
+        </optgroup>
+      )}
+    </>
+  );
+}
+
 export default function ImportView({ categories, wallets, rules, existingKeys }: ImportViewProps) {
   const [fileName, setFileName] = useState<string | null>(null);
   const [raw, setRaw] = useState<string[][]>([]);
@@ -65,7 +84,17 @@ export default function ImportView({ categories, wallets, rules, existingKeys }:
   const [walletId, setWalletId] = useState("");
   const expenseCats = categories.filter((c) => c.type === "EXPENSE");
   const incomeCats = categories.filter((c) => c.type === "INCOME");
-  const pickDefault = (list: Category[]) => (list.find((c) => /otro/i.test(c.name)) ?? list[0])?.id ?? "";
+  // Sugeridas que la cuenta aún no tiene: se crean al importar (features/import/suggested.ts).
+  const suggestedFor = (type: "INCOME" | "EXPENSE", list: Category[]) => {
+    const have = new Set(list.map((c) => c.name.toLowerCase()));
+    return suggestedCategoryNames(type)
+      .filter((n) => !have.has(n.toLowerCase()))
+      .map((n) => ({ id: NEW_CATEGORY_PREFIX + n, name: n }));
+  };
+  const expenseNew = suggestedFor("EXPENSE", expenseCats);
+  const incomeNew = suggestedFor("INCOME", incomeCats);
+  const pickDefault = (list: Category[]) =>
+    (list.find((c) => /otro/i.test(c.name)) ?? list[0])?.id ?? NEW_CATEGORY_PREFIX + FALLBACK_CATEGORY;
   const [defaultExpense, setDefaultExpense] = useState(pickDefault(expenseCats));
   const [defaultIncome, setDefaultIncome] = useState(pickDefault(incomeCats));
   const [overrides, setOverrides] = useState<Record<number, { include?: boolean; categoryId?: string }>>({});
@@ -285,15 +314,13 @@ export default function ImportView({ categories, wallets, rules, existingKeys }:
               <div>
                 <label htmlFor="map-def-exp" className={lbl}>Categoría para gastos sin regla</label>
                 <select id="map-def-exp" value={defaultExpense} onChange={(e) => setDefaultExpense(e.target.value)} className={field}>
-                  {expenseCats.length === 0 && <option value="">Crea una categoría de gasto</option>}
-                  {expenseCats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  <CategoryOptions own={expenseCats} suggested={expenseNew} />
                 </select>
               </div>
               <div>
                 <label htmlFor="map-def-inc" className={lbl}>Categoría para ingresos sin regla</label>
                 <select id="map-def-inc" value={defaultIncome} onChange={(e) => setDefaultIncome(e.target.value)} className={field}>
-                  {incomeCats.length === 0 && <option value="">Crea una categoría de ingreso</option>}
-                  {incomeCats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  <CategoryOptions own={incomeCats} suggested={incomeNew} />
                 </select>
               </div>
             </div>
@@ -309,6 +336,7 @@ export default function ImportView({ categories, wallets, rules, existingKeys }:
             <ul className="divide-y divide-slate-100 dark:divide-slate-700/60 max-h-[32rem] overflow-y-auto -mx-2 px-2">
               {preview.map((p) => {
                 const cats = p.type === "EXPENSE" ? expenseCats : incomeCats;
+                const extra = p.type === "EXPENSE" ? expenseNew : incomeNew;
                 return (
                   <li key={p.idx} className={`py-2.5 flex items-start gap-3 ${p.include ? "" : "opacity-60"}`}>
                     <input
@@ -340,7 +368,7 @@ export default function ImportView({ categories, wallets, rules, existingKeys }:
                           aria-label="Categoría"
                           className="max-w-[9rem] rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs text-slate-700 dark:text-slate-200"
                         >
-                          {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                          <CategoryOptions own={cats} suggested={extra} />
                         </select>
                       </div>
                     )}
