@@ -16,9 +16,6 @@ export default function HeroV2() {
 
       <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-6 grid grid-cols-1 gap-12 lg:grid-cols-[1.2fr_1fr] lg:items-center">
         <div className="text-center lg:text-left">
-          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 text-sm font-medium text-accent-200 mb-6">
-            Hecha en Panamá · gratis
-          </p>
 
           <h1 className="text-[2.15rem] leading-[1.1] sm:text-5xl lg:text-6xl font-bold tracking-tight text-white">
             ¿Cobraste la quincena y{" "}
