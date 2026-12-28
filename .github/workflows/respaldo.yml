@@ -1,0 +1,113 @@
+# Respaldo semanal de la base de datos (Supabase) en Cloudflare R2.
+#
+# Qué hace: vuelca el esquema public (todo lo de la app), comprueba que el volcado
+# se puede restaurar en un Postgres vacío, lo cifra con una frase que solo tú
+# tienes y lo sube al bucket privado inverza-respaldos. Cómo restaurar: docs/RESPALDO.md.
+#
+# El repositorio es público: este workflow no imprime datos ni conteos, y el
+# volcado sin cifrar nunca sale de la máquina de GitHub.
+#
+# Secretos (Settings → Secrets and variables → Actions):
+#   BACKUP_DATABASE_URL   conexión del Session pooler de Supabase (puerto 5432)
+#   BACKUP_PASSPHRASE     frase para cifrar; guárdala en tu gestor de contraseñas
+#   R2_ACCESS_KEY_ID      token de R2 con permiso solo sobre inverza-respaldos
+#   R2_SECRET_ACCESS_KEY
+# Variable:
+#   R2_ACCOUNT_ID         id de la cuenta de Cloudflare
+
+name: Respaldo semanal de la base
+
+on:
+  schedule:
+    - cron: "0 8 * * 0" # domingos, 3:00 a. m. de Panamá
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: respaldo
+  cancel-in-progress: false
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PGCONNECT_TIMEOUT: "20"
+    steps:
+      - name: Instalar el cliente de Postgres de la misma versión que Supabase
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: |
+          test -n "$DATABASE_URL" || { echo "Falta el secreto BACKUP_DATABASE_URL"; exit 1; }
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client > /dev/null
+          # pg_dump debe ser de la misma versión (o mayor) que el servidor.
+          major=$(psql "$DATABASE_URL" -Atc "show server_version_num" | awk '{print int($1/10000)}')
+          test "$major" -ge 13 || { echo "No se pudo leer la versión del servidor"; exit 1; }
+          sudo apt-get install -y -qq "postgresql-client-$major" > /dev/null
+          echo "PGBIN=/usr/lib/postgresql/$major/bin" >> "$GITHUB_ENV"
+          echo "PG_MAJOR=$major" >> "$GITHUB_ENV"
+          echo "Servidor Postgres $major"
+
+      - name: Levantar un Postgres vacío para la prueba de restauración
+        run: |
+          docker run -d --name prueba -e POSTGRES_PASSWORD=prueba -p 5433:5432 "postgres:$PG_MAJOR" > /dev/null
+          for i in $(seq 1 30); do docker exec prueba pg_isready -U postgres > /dev/null 2>&1 && exit 0; sleep 2; done
+          echo "El Postgres de prueba no arrancó"; exit 1
+
+      - name: Volcar la base (solo el esquema public)
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: |
+          umask 077
+          "$PGBIN/pg_dump" "$DATABASE_URL" --schema=public --no-owner --no-privileges --format=custom --file=respaldo.dump
+          test -s respaldo.dump
+
+      - name: Comprobar que el volcado se puede restaurar
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          RESTORE_URL: postgresql://postgres:prueba@localhost:5433/postgres
+        run: |
+          # Si el volcado trae la orden de crear el esquema public, se quita el que trae la base vacía.
+          if "$PGBIN/pg_restore" --list respaldo.dump | grep -q " SCHEMA - public "; then
+            "$PGBIN/psql" "$RESTORE_URL" -qc "drop schema public cascade"
+          fi
+          "$PGBIN/pg_restore" --dbname="$RESTORE_URL" --no-owner --no-privileges --exit-on-error respaldo.dump
+          tables=$("$PGBIN/psql" "$RESTORE_URL" -Atc "select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE' order by 1")
+          test -n "$tables" || { echo "El volcado restaurado no tiene tablas"; exit 1; }
+          bad=0
+          for t in $tables; do
+            restored=$("$PGBIN/psql" "$RESTORE_URL" -Atc "select count(*) from \"public\".\"$t\"")
+            live=$("$PGBIN/psql" "$DATABASE_URL" -Atc "select count(*) from \"public\".\"$t\"")
+            # Puede haber filas nuevas desde el volcado: solo es error si el respaldo tiene MÁS que la base.
+            if [ "$restored" -gt "$live" ]; then echo "No cuadra: $t"; bad=1; fi
+          done
+          [ "$bad" = 0 ] && echo "Restauración de prueba correcta ($(echo "$tables" | wc -l) tablas)."
+          exit $bad
+
+      - name: Cifrar
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          test -n "$BACKUP_PASSPHRASE" || { echo "Falta el secreto BACKUP_PASSPHRASE"; exit 1; }
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 --output respaldo.dump.gpg respaldo.dump
+          shred -u respaldo.dump
+
+      - name: Subir a R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          name="semanal/$(date -u +%Y-%m-%d-%H%M).dump.gpg"
+          aws s3 cp respaldo.dump.gpg "s3://inverza-respaldos/$name" \
+            --endpoint-url "https://${{ vars.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com" --only-show-errors
+          echo "Respaldo guardado en R2: $name"
