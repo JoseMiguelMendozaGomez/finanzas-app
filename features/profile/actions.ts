@@ -15,6 +15,7 @@ import {
   resetTransactionsSchema,
   deleteAccountSchema,
 } from "./schemas";
+import { avatarKey, deletePhoto, deletePhotoPrefix, EMPTY_BYTES, putPhoto, receiptsPrefix, userPrefix } from "@/lib/storage/photos";
 
 export type ActionState = {
   errors?: Record<string, string[]>;
@@ -158,10 +159,13 @@ export async function uploadAvatarAction(
   }
 
   try {
+    // En R2 si estamos en Cloudflare; en la fila queda solo el tipo y la fecha.
+    const inR2 = await putPhoto(avatarKey(userId), data, file.type);
+    const rowData = inR2 ? EMPTY_BYTES : data;
     await prisma.userAvatar.upsert({
       where: { userId },
-      create: { userId, data, mimeType: file.type },
-      update: { data, mimeType: file.type },
+      create: { userId, data: rowData, mimeType: file.type },
+      update: { data: rowData, mimeType: file.type },
     });
   } catch (e) {
     // Queda en /admin con el motivo real; a la persona le damos un mensaje claro.
@@ -186,6 +190,7 @@ export async function deleteAvatarAction() {
   if (!userId) return;
 
   await prisma.userAvatar.deleteMany({ where: { userId } });
+  await deletePhoto(avatarKey(userId));
 
   revalidatePath("/perfil");
   revalidatePath("/dashboard");
@@ -225,6 +230,7 @@ export async function resetTransactionsAction(
   if (identityError) return identityError;
 
   const { count } = await prisma.transaction.deleteMany({ where: { userId } });
+  await deletePhotoPrefix(receiptsPrefix(userId));
 
   for (const path of ["/perfil", "/dashboard", "/resumen", "/categorias", "/reportes", "/recordatorios"]) {
     revalidatePath(path);
@@ -280,6 +286,7 @@ export async function deleteAccountAction(
     prisma.feedback.deleteMany({ where: { userId } }),
     prisma.user.delete({ where: { id: userId } }),
   ]);
+  await deletePhotoPrefix(userPrefix(userId));
 
   // Cierra la sesión y lleva a la portada; signOut redirige (lanza), no devuelve.
   await signOut({ redirectTo: "/?cuenta=eliminada" });

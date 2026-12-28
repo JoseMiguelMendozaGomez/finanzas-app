@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
 import { getAvatar } from "@/features/profile/queries";
+import { avatarKey, photoBytes } from "@/lib/storage/photos";
 
 export async function GET(
   _request: Request,
@@ -21,7 +22,12 @@ export async function GET(
     return new NextResponse("No encontrado", { status: 404 });
   }
 
-  return new NextResponse(new Uint8Array(avatar.data), {
+  const bytes = await photoBytes(avatar.data, avatarKey(userId));
+  if (!bytes) {
+    return new NextResponse("No encontrado", { status: 404 });
+  }
+
+  return new NextResponse(bytes, {
     headers: {
       "Content-Type": avatar.mimeType,
       "Cache-Control": "private, max-age=86400",

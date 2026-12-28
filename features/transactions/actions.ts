@@ -13,6 +13,7 @@ import {
   updateCategorySchema,
 } from "./schemas";
 import { DEFAULT_CATEGORY_ICON } from "./default-categories";
+import { deletePhoto, EMPTY_BYTES, putPhoto, receiptKey } from "@/lib/storage/photos";
 
 export type ActionState = {
   errors?: Record<string, string[]>;
@@ -44,17 +45,20 @@ const RECEIPT_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_RECEIPT_BYTES = 800 * 1024; // el navegador la reduce antes a ~200 KB
 
 /** Guarda la foto del recibo si el formulario trae una. Devuelve un error legible o null. */
-async function saveReceiptFromForm(transactionId: string, formData: FormData): Promise<string | null> {
+async function saveReceiptFromForm(userId: string, transactionId: string, formData: FormData): Promise<string | null> {
   const file = formData.get("receipt");
   if (!(file instanceof File) || file.size === 0) return null;
   if (!RECEIPT_TYPES.includes(file.type)) return "la foto debe ser JPG, PNG o WebP.";
   if (file.size > MAX_RECEIPT_BYTES) return "la foto es demasiado grande.";
   const data = Buffer.from(await file.arrayBuffer());
   if (!isRealImage(data, file.type)) return "ese archivo no parece una foto.";
+  // En R2 si estamos en Cloudflare; en la fila queda solo el tipo y la fecha.
+  const inR2 = await putPhoto(receiptKey(userId, transactionId), data, file.type);
+  const rowData = inR2 ? EMPTY_BYTES : data;
   await prisma.receipt.upsert({
     where: { transactionId },
-    create: { transactionId, data, mimeType: file.type },
-    update: { data, mimeType: file.type },
+    create: { transactionId, data: rowData, mimeType: file.type },
+    update: { data: rowData, mimeType: file.type },
   });
   return null;
 }
@@ -157,7 +161,7 @@ export async function createTransactionAction(
     throw error;
   }
 
-  const receiptError = await saveReceiptFromForm(transaction.id, formData);
+  const receiptError = await saveReceiptFromForm(userId, transaction.id, formData);
 
   if (type === "EXPENSE" && data.notifyReminder && data.notifyOffset) {
     await prisma.reminder.create({
@@ -294,8 +298,9 @@ export async function updateTransactionAction(
 
   if (formData.get("removeReceipt") === "on") {
     await prisma.receipt.deleteMany({ where: { transactionId: existing.id } });
+    await deletePhoto(receiptKey(userId, existing.id));
   } else {
-    const receiptError = await saveReceiptFromForm(existing.id, formData);
+    const receiptError = await saveReceiptFromForm(userId, existing.id, formData);
     if (receiptError) return { message: receiptError };
   }
 
@@ -404,6 +409,7 @@ export async function deleteOccurrenceAction(
     });
   } else {
     await prisma.transaction.deleteMany({ where: { id: transaction.id, userId } });
+    await deletePhoto(receiptKey(userId, transaction.id));
   }
 
   revalidatePath("/dashboard");
@@ -417,9 +423,10 @@ export async function deleteTransactionAction(transactionId: string) {
   const userId = await requireUserId();
   if (!userId) return;
 
-  await prisma.transaction.deleteMany({
+  const { count } = await prisma.transaction.deleteMany({
     where: { id: transactionId, userId },
   });
+  if (count) await deletePhoto(receiptKey(userId, transactionId));
 
   revalidatePath("/dashboard");
   revalidatePath("/resumen");
