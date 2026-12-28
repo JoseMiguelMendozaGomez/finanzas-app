@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/legal/LegalPage";
 import { CONTACT_EMAIL, MIN_AGE, OPERATOR } from "@/lib/legal";
+import { PLAN_PRICE_LABEL, TRIAL_DAYS } from "@/lib/billing/plan";
 
 export const metadata: Metadata = {
   title: "Términos y condiciones — Inverza",
@@ -127,18 +128,54 @@ export default function TermsPage() {
           ),
         },
         {
-          id: "precio",
-          title: "Precio y cambios del servicio",
+          id: "suscripcion",
+          title: "Suscripción, prueba gratis y pagos",
           body: (
             <>
               <p>
-                Inverza es gratis durante su etapa de lanzamiento. Si en el futuro ofrecemos planes de pago, te
-                avisaremos con al menos 30 días de anticipación, mantendremos una opción gratuita y nunca te cobraremos
-                sin que lo aceptes de forma expresa.
+                Inverza cuesta <strong>{PLAN_PRICE_LABEL} USD al mes</strong>. Las cuentas nuevas tienen una{" "}
+                <strong>prueba gratis de {TRIAL_DAYS} días</strong>. Para empezarla debes registrar un medio de pago; si
+                no cancelas antes de que termine, al final de la prueba se cobra el primer mes y luego{" "}
+                <strong>se renueva y se cobra automáticamente cada mes</strong> hasta que canceles. Pueden aplicarse
+                impuestos según tu país: verás el total antes de pagar.
               </p>
               <p>
+                Nuestro proceso de pedidos lo realiza nuestro revendedor en línea <strong>Paddle.com</strong>. Paddle.com
+                es el comerciante registrado (<em>Merchant of Record</em>) de todos nuestros pedidos: cobra, emite los
+                recibos y atiende las consultas sobre pagos y devoluciones. Al pagar aceptas también los{" "}
+                <a href="https://www.paddle.com/legal/checkout-buyer-terms" target="_blank" rel="noopener noreferrer">
+                  términos para compradores de Paddle
+                </a>
+                . Inverza nunca ve ni guarda los datos de tu tarjeta.
+              </p>
+              <ul>
+                <li>
+                  <strong>Cancelar:</strong> cuando quieras, desde Perfil → Suscripción. La cancelación vale al final
+                  del periodo que ya pagaste (o de la prueba): hasta esa fecha sigues con todo y no se te vuelve a cobrar.
+                </li>
+                <li>
+                  <strong>Reembolsos:</strong> según nuestra <Link href="/reembolsos">Política de reembolsos</Link>.
+                </li>
+                <li>
+                  <strong>Pagos fallidos:</strong> si un cobro no pasa, Paddle lo reintenta durante unos días. Si no se
+                  logra cobrar, la suscripción se detiene y tu cuenta queda en modo solo lectura.
+                </li>
+                <li>
+                  <strong>Sin suscripción activa</strong> puedes ver y descargar tus datos, pero no registrar ni editar
+                  movimientos. Tus datos no se borran por cancelar; se borran solo si eliminas tu cuenta.
+                </li>
+                <li>
+                  <strong>Cambios de precio:</strong> te avisaremos por correo con al menos 30 días de anticipación, y
+                  podrás cancelar antes de que se aplique.
+                </li>
+                <li>
+                  <strong>Cuentas fundadoras:</strong> las cuentas creadas antes de que empezáramos a cobrar siguen
+                  gratis, como les prometimos.
+                </li>
+              </ul>
+              <p>
                 Podemos mejorar, cambiar o quitar funciones. Si decidimos cerrar el servicio, te avisaremos con al menos
-                30 días para que descargues tus datos.
+                30 días para que descargues tus datos y dejaremos de cobrarte.
               </p>
             </>
           ),
@@ -170,8 +207,8 @@ export default function TermsPage() {
                   nuestro control razonable.
                 </li>
                 <li>
-                  Como el servicio es gratuito, nuestra responsabilidad total frente a ti, por cualquier causa, se limita
-                  al monto que nos hayas pagado en los últimos 12 meses (hoy, cero).
+                  Nuestra responsabilidad total frente a ti, por cualquier causa, se limita al monto que nos hayas pagado
+                  en los últimos 12 meses.
                 </li>
               </ul>
               <p>

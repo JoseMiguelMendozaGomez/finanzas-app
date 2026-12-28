@@ -53,6 +53,10 @@ export default function PrivacyPage() {
                   un video). Sirve para saber qué publicaciones funcionan.
                 </li>
                 <li>Los comentarios o reportes que nos envíes desde «Enviar comentario».</li>
+                <li>
+                  De tu suscripción: su estado (prueba, activa, cancelada), las fechas de cobro, los identificadores que
+                  nos da Paddle y el motivo si cancelas y eliges uno. Nunca los datos de tu tarjeta.
+                </li>
               </ul>
               <p><strong>Lo que tú registras</strong></p>
               <ul>
@@ -173,6 +177,11 @@ export default function PrivacyPage() {
                 <li><strong>Supabase</strong>: base de datos donde se guarda tu cuenta y lo que registras.</li>
                 <li><strong>Cloudflare</strong>: servidores que entregan la app y la protegen, y estadísticas de visitas sin cookies (Web Analytics) y verificación anti-robots (Turnstile).</li>
                 <li><strong>Resend</strong>: envío de correos de recuperación y de seguridad.</li>
+                <li>
+                  <strong>Paddle</strong>: cobra la suscripción como vendedor oficial (Merchant of Record). Tu tarjeta la
+                  escribes en el formulario de Paddle; Inverza nunca la ve. Paddle trata tus datos de pago según su
+                  propia política de privacidad y nos comparte solo el estado de tu suscripción y sus fechas.
+                </li>
                 <li><strong>Google</strong>: solo si eliges «Continuar con Google».</li>
                 <li>
                   <strong>El servicio de avisos de tu navegador</strong> (Google, Apple o Mozilla, según el dispositivo):

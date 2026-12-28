@@ -7,6 +7,8 @@ import VerifyEmailNotice from "@/components/verify/VerifyEmailNotice";
 import PushSync from "@/components/pwa/PushSync";
 import { countPendingExpenses } from "@/features/capture/queries";
 import { CAPTURE_ENABLED } from "@/lib/capture/enabled";
+import { getAccess } from "@/lib/billing/access";
+import BillingNotice from "@/components/billing/BillingNotice";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -25,7 +27,13 @@ export default async function DashboardLayout({
 
   // El nombre del JWT solo se fija al iniciar sesión — se lee de la base de
   // datos en cada visita para reflejar cambios de perfil sin re-login.
-  const [profile, pendingCount] = await Promise.all([getProfile(sessionUserId), CAPTURE_ENABLED ? countPendingExpenses(sessionUserId) : 0]);
+  const [profile, pendingCount, access] = await Promise.all([
+    getProfile(sessionUserId),
+    CAPTURE_ENABLED ? countPendingExpenses(sessionUserId) : 0,
+    getAccess(sessionUserId),
+  ]);
+  // Cobros activos y nunca empezó la prueba: primero la pantalla de suscripción.
+  if (access.kind === "none") redirect("/suscripcion");
 
   const user =
     profile && sessionUserId
@@ -42,6 +50,7 @@ export default async function DashboardLayout({
       <PushSync userId={sessionUserId} />
       {profile && !profile.emailVerified && <VerifyEmailNotice email={profile.email} />}
       {profile && !profile.termsAcceptedAt && <TermsNotice />}
+      <BillingNotice access={access} />
       {children}
     </DashboardShell>
   );

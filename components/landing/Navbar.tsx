@@ -22,6 +22,12 @@ export default function Navbar({ onDark = false }: { onDark?: boolean }) {
                 : ""
             }
           />
+          <Link
+            href="/precios"
+            className={`max-sm:hidden px-2 text-sm font-medium ${onDark ? "text-white/80 hover:text-white" : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"}`}
+          >
+            Precios
+          </Link>
           <Button
             href="/login"
             variant="outline"

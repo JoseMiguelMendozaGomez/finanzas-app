@@ -1,5 +1,6 @@
 "use server";
 
+import { cancelPaddleSubscription } from "@/lib/billing/paddle";
 import { revalidatePath } from "next/cache";
 import { auth, signOut } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
@@ -281,6 +282,16 @@ export async function deleteAccountAction(
   }
   const identityError = await checkIdentity(user, parsed.data);
   if (identityError) return identityError;
+
+  // Que Paddle no le vuelva a cobrar: se cancela ya mismo, antes de borrar.
+  const sub = await prisma.subscription.findUnique({ where: { userId }, select: { paddleSubscriptionId: true, status: true } });
+  if (sub && sub.status !== "canceled") {
+    try {
+      await cancelPaddleSubscription(sub.paddleSubscriptionId, "immediately");
+    } catch {
+      return { message: "No pudimos cancelar tu suscripción en este momento. Intenta de nuevo; tu cuenta no se borró." };
+    }
+  }
 
   await prisma.$transaction([
     prisma.transaction.deleteMany({ where: { userId } }),

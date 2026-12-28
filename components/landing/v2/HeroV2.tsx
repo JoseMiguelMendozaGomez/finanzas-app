@@ -33,9 +33,9 @@ export default function HeroV2() {
               size="lg"
               className="w-full sm:w-auto bg-accent-400! text-slate-950! hover:bg-accent-300! text-lg! px-9! py-4!"
             >
-              Crear mi cuenta gratis
+              Probar 3 días gratis
             </Button>
-            <p className="text-sm text-blue-200/80">Toma 30 segundos · sin tarjeta · sin clave del banco</p>
+            <p className="text-sm text-blue-200/80">3 días gratis · luego $5.99/mes · sin clave del banco</p>
           </div>
 
           <a

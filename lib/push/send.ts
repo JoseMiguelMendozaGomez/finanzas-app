@@ -1,3 +1,6 @@
+import { accessFor } from "@/lib/billing/rules";
+import { billingEnabled } from "@/lib/billing/config";
+import { isAdminEmail } from "@/lib/monitoring/admin";
 import { buildPushPayload } from "@block65/webcrypto-web-push";
 import { prisma } from "@/lib/prisma/client";
 import { buildPayload, type PushPayload } from "@/lib/push/payload";
@@ -52,6 +55,9 @@ export async function sendToUser(userId: string, payload: PushPayload, kind: Pus
         pushPayments: true,
         pushBudgets: true,
         pushEvening: true,
+        email: true,
+        billingExempt: true,
+        subscription: { select: { status: true, trialEndsAt: true, currentPeriodEnd: true, cancelAt: true } },
         pushSubscriptions: { select: { id: true, endpoint: true, p256dh: true, auth: true, failCount: true } },
       },
     });
@@ -59,6 +65,9 @@ export async function sendToUser(userId: string, payload: PushPayload, kind: Pus
     if (kind === "payments" && !user.pushPayments) return result;
     if (kind === "budgets" && !user.pushBudgets) return result;
     if (kind === "evening" && !user.pushEvening) return result;
+    // Suscripción terminada (o nunca empezada): sin avisos, salvo la prueba manual.
+    const access = accessFor({ enabled: billingEnabled(), exempt: user.billingExempt || isAdminEmail(user.email), sub: user.subscription });
+    if (!access.canWrite && kind !== "test") return result;
 
     const data = buildPayload(payload);
     for (const sub of user.pushSubscriptions) {

@@ -4,7 +4,7 @@ const steps = [
   {
     n: "1",
     title: "Crea tu cuenta",
-    text: "Nombre, correo y contraseña. 30 segundos, sin tarjeta.",
+    text: "Nombre, correo y contraseña. 30 segundos, y pruebas 3 días gratis.",
     src: "/landing/registro.jpg",
     alt: "Formulario para crear una cuenta en Inverza",
   },

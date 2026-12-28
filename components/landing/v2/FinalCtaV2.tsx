@@ -13,7 +13,7 @@ export default function FinalCtaV2() {
           size="lg"
           className="mt-8 w-full sm:w-auto bg-accent-400! text-slate-950! hover:bg-accent-300! text-lg! px-9! py-4!"
         >
-          Crear mi cuenta gratis
+          Probar 3 días gratis
         </Button>
         <p className="mt-4 text-sm text-blue-200/80">Sin tarjeta · sin clave del banco</p>
       </div>

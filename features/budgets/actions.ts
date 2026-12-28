@@ -1,5 +1,6 @@
 "use server";
 
+import { writeBlockedMessage } from "@/lib/billing/access";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
@@ -19,6 +20,8 @@ export async function setBudgetAction(
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const parsed = setBudgetSchema.safeParse({
     categoryId: formData.get("categoryId"),
@@ -59,6 +62,8 @@ export async function setMonthlyBudgetAction(
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const parsed = setMonthlyBudgetSchema.safeParse({ amount: formData.get("amount") ?? "" });
   if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };

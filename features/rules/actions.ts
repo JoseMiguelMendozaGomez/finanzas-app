@@ -1,5 +1,6 @@
 "use server";
 
+import { writeBlockedMessage } from "@/lib/billing/access";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@/lib/generated/prisma/client";
@@ -18,6 +19,8 @@ export async function createRuleAction(_prev: RuleActionState, formData: FormDat
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const parsed = ruleSchema.safeParse({ keyword: formData.get("keyword"), categoryId: formData.get("categoryId") });
   if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };

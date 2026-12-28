@@ -1,3 +1,4 @@
+import { billingEnabled } from "@/lib/billing/config";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/config";
@@ -38,6 +39,7 @@ export default async function PerfilPage() {
       pushPayments={profile.pushPayments}
       pushBudgets={profile.pushBudgets}
       pushEvening={profile.pushEvening}
+      showSubscription={billingEnabled()}
     />
   );
 }

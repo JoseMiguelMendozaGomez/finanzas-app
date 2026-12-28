@@ -1,5 +1,6 @@
 "use server";
 
+import { writeBlockedMessage } from "@/lib/billing/access";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth/config";
@@ -33,6 +34,8 @@ export async function importTransactionsAction(input: unknown): Promise<ImportRe
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return { ok: false, message: "Tu sesión expiró. Inicia sesión de nuevo." };
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { ok: false, message: blocked };
 
   const parsed = importSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Datos inválidos" };

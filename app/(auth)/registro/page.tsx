@@ -9,7 +9,7 @@ import { turnstileSiteKey } from "@/lib/security/turnstile";
 export const metadata: Metadata = {
   title: "Crear cuenta — Inverza",
   description:
-    "Crea tu cuenta gratuita en Inverza y empieza a controlar tus finanzas.",
+    "Crea tu cuenta en Inverza y prueba 3 días gratis.",
 };
 
 export default async function RegistroPage() {
@@ -18,7 +18,7 @@ export default async function RegistroPage() {
 
   return (
     <AuthLayout
-      title="Crea tu cuenta gratis"
+      title="Crea tu cuenta"
       subtitle="Empieza a controlar tus finanzas en minutos"
     >
       {isGoogleEnabled() && <GoogleSignIn />}

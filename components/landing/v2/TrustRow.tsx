@@ -12,7 +12,7 @@ const items: { icon: keyof typeof ICONS; title: string; text: string }[] = [
   { icon: "lock", title: "No pedimos la clave de tu banco", text: "Nunca. Anotas tú o subes el archivo del estado de cuenta." },
   { icon: "offline", title: "Funciona sin internet", text: "Anota en el bus o en el súper; se guarda cuando vuelve la señal." },
   { icon: "shield", title: "Tus datos no se venden", text: "Solo tú ves tus movimientos. Borras tu cuenta cuando quieras." },
-  { icon: "tag", title: "Gratis en el lanzamiento", text: "Sin tarjeta. Si un día hay plan de pago, avisamos 30 días antes." },
+  { icon: "tag", title: "Precio claro", text: "3 días gratis y luego $5.99 al mes. Cancelas en un toque desde tu perfil." },
 ];
 
 export default function TrustRow() {

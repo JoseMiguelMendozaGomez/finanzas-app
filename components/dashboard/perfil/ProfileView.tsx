@@ -32,6 +32,8 @@ interface ProfileViewProps {
   pushPayments: boolean;
   pushBudgets: boolean;
   pushEvening: boolean;
+  /** Cobros activos: enlace a Perfil → Suscripción. */
+  showSubscription?: boolean;
 }
 
 const initialState: ActionState = {};
@@ -49,6 +51,7 @@ export default function ProfileView({
   pushPayments,
   pushBudgets,
   pushEvening,
+  showSubscription = false,
 }: ProfileViewProps) {
   const [state, formAction, isPending] = useActionState(
     updateProfileAction,
@@ -127,6 +130,20 @@ export default function ProfileView({
           </p>
         </div>
       </div>
+
+      {showSubscription && (
+        <Link
+          href="/perfil/suscripcion"
+          data-link-suscripcion
+          className="flex items-center gap-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8 hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-colors"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-semibold text-slate-900 dark:text-slate-50">Suscripción</span>
+            <span className="block text-sm text-slate-500 dark:text-slate-400 mt-1">Tu plan, tu tarjeta y tus recibos.</span>
+          </span>
+          <span aria-hidden="true" className="text-slate-400 text-xl">›</span>
+        </Link>
+      )}
 
       <NotificationsToggle userId={userId} vapidKey={vapidKey} payments={pushPayments} budgets={pushBudgets} evening={pushEvening} />
 

@@ -28,7 +28,7 @@ export default function StickyCta() {
         tabIndex={show ? 0 : -1}
         className="flex w-full items-center justify-center rounded-xl bg-blue-600 py-3.5 text-base font-semibold text-white active:bg-blue-700"
       >
-        Crear mi cuenta gratis
+        Probar 3 días gratis
       </Link>
     </div>
   );

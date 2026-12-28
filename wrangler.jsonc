@@ -68,7 +68,14 @@
         "NEXTAUTH_URL": "https://finanzas-app-staging.proyectos-jose-mendoza.workers.dev",
         "EMAIL_FROM": "Inverza (prueba) <no-responder@inverza.dev>",
         "NEXT_PUBLIC_VAPID_PUBLIC_KEY": "BIMyIDiCWnjB3KiDwG4r8PNOU3H1m3m062exL-qV1vijfSsiLnSAvZ5ONDBRrhTsAX4yAR0WRl7YBanXV0Eey_U",
-        "VAPID_SUBJECT": "mailto:scriptraptorpty@gmail.com"
+        "VAPID_SUBJECT": "mailto:scriptraptorpty@gmail.com",
+        // Cobros con Paddle en modo de prueba (sandbox). El token y los precios son públicos por
+        // diseño de Paddle; la API key y el secreto del webhook van como secretos.
+        "BILLING_ENABLED": "true",
+        "PADDLE_ENV": "sandbox",
+        "PADDLE_CLIENT_TOKEN": "",
+        "PADDLE_PRICE_ID": "",
+        "PADDLE_PRICE_ID_NO_TRIAL": ""
       },
       "routes": [],
       "workers_dev": true,

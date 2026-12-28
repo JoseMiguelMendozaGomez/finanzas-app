@@ -1,5 +1,6 @@
 "use server";
 
+import { writeBlockedMessage } from "@/lib/billing/access";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { checkBudgetAlerts } from "@/features/push/budget-alerts";
@@ -76,6 +77,8 @@ export async function createTransactionAction(
   if (!userId) {
     return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
   }
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const parsed = createTransactionSchema.safeParse({
     amount: formData.get("amount"),
@@ -199,6 +202,8 @@ export async function updateTransactionAction(
   if (!userId) {
     return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
   }
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const parsed = updateTransactionSchema.safeParse({
     id: formData.get("id"),
@@ -333,6 +338,8 @@ export async function editOccurrenceAmountAction(
   if (!userId) {
     return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
   }
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const parsed = editOccurrenceSchema.safeParse({
     transactionId: formData.get("transactionId"),
@@ -448,6 +455,8 @@ export async function createCategoryAction(
   if (!userId) {
     return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
   }
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const parsed = createCategorySchema.safeParse({
     name: formData.get("name"),
@@ -495,6 +504,8 @@ export async function updateCategoryAction(
   if (!userId) {
     return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
   }
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const parsed = updateCategorySchema.safeParse({
     id: formData.get("id"),
@@ -570,6 +581,8 @@ export async function changeCategoryTypeAction(
 ): Promise<{ message?: string }> {
   const userId = await requireUserId();
   if (!userId) return { message: "Tu sesión expiró." };
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const category = await prisma.category.findFirst({
     where: { id: categoryId, userId },

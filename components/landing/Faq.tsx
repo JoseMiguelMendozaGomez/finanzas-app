@@ -9,7 +9,7 @@ const faqs = [
   },
   {
     q: "¿Cuánto cuesta?",
-    a: "Es gratis durante el lanzamiento, sin tarjeta de crédito. Si algún día hay planes de pago, te avisaremos con al menos 30 días y seguirá habiendo una opción gratis.",
+    a: "Pruebas 3 días gratis y luego son $5.99 USD al mes. Para empezar la prueba pones tu tarjeta en el formulario seguro de Paddle (nosotros nunca la vemos). Cancelas cuando quieras desde tu perfil. Más detalles en Precios.",
   },
   {
     q: "¿Funciona sin internet?",

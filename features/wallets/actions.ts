@@ -1,5 +1,6 @@
 "use server";
 
+import { writeBlockedMessage } from "@/lib/billing/access";
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { auth } from "@/lib/auth/config";
@@ -54,6 +55,8 @@ async function syncCardReminder(userId: string, walletId: string) {
 export async function saveWalletAction(_prev: WalletActionState, formData: FormData): Promise<WalletActionState> {
   const userId = await requireUserId();
   if (!userId) return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const parsed = walletSchema.safeParse({
     id: formData.get("id") || undefined,
@@ -102,6 +105,7 @@ export async function saveWalletAction(_prev: WalletActionState, formData: FormD
 export async function toggleArchiveWalletAction(walletId: string) {
   const userId = await requireUserId();
   if (!userId) return;
+  if (await writeBlockedMessage(userId)) return;
   const wallet = await prisma.wallet.findFirst({ where: { id: walletId, userId } });
   if (!wallet) return;
   await prisma.wallet.update({ where: { id: walletId }, data: { archived: !wallet.archived } });
@@ -124,6 +128,8 @@ export async function deleteWalletAction(walletId: string) {
 export async function createTransferAction(_prev: WalletActionState, formData: FormData): Promise<WalletActionState> {
   const userId = await requireUserId();
   if (!userId) return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const parsed = transferSchema.safeParse({
     fromWalletId: formData.get("fromWalletId"),

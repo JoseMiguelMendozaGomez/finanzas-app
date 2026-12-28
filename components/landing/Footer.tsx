@@ -12,12 +12,20 @@ export default function Footer() {
 
         {/* Centro */}
         <p className="text-sm text-center">
+          <Link href="/precios" className="underline hover:text-white">
+            Precios
+          </Link>{" "}
+          ·{" "}
           <Link href="/terminos" className="underline hover:text-white">
             Términos
           </Link>{" "}
           ·{" "}
           <Link href="/privacidad" className="underline hover:text-white">
             Privacidad
+          </Link>{" "}
+          ·{" "}
+          <Link href="/reembolsos" className="underline hover:text-white">
+            Reembolsos
           </Link>{" "}
           ·{" "}
           <Link href="/seguridad" className="underline hover:text-white">

@@ -1,5 +1,6 @@
 "use server";
 
+import { writeBlockedMessage } from "@/lib/billing/access";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
@@ -26,6 +27,8 @@ export async function createReminderAction(
   if (!userId) {
     return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
   }
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const parsed = createReminderSchema.safeParse({
     title: formData.get("title"),
@@ -65,6 +68,8 @@ export async function updateReminderAction(
   if (!userId) {
     return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
   }
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const parsed = updateReminderSchema.safeParse({
     id: formData.get("id"),
@@ -104,6 +109,7 @@ export async function updateReminderAction(
 export async function toggleReminderStatusAction(reminderId: string) {
   const userId = await requireUserId();
   if (!userId) return;
+  if (await writeBlockedMessage(userId)) return;
 
   const reminder = await prisma.reminder.findFirst({
     where: { id: reminderId, userId },

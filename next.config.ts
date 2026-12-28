@@ -42,6 +42,12 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      // La ventana de pago de Paddle puede abrir PayPal en otra ventana: aquí se permite que se
+      // comuniquen (va después para reemplazar el valor general).
+      {
+        source: "/suscripcion",
+        headers: [{ key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" }],
+      },
     ];
   },
 };

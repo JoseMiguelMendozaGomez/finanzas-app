@@ -103,7 +103,7 @@ export default function LeakCalculator() {
             size="lg"
             className="mt-7 w-full sm:w-auto bg-accent-400! text-slate-950! hover:bg-accent-300!"
           >
-            Empezar a anotarlos gratis
+            Empezar a anotarlos
           </Button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 "use server";
 
+import { writeBlockedMessage } from "@/lib/billing/access";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
@@ -30,6 +31,8 @@ export async function createGoalAction(
   if (!userId) {
     return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
   }
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const parsed = createGoalSchema.safeParse({
     name: formData.get("name"),
@@ -75,6 +78,8 @@ export async function updateGoalAction(
   if (!userId) {
     return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
   }
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const parsed = updateGoalSchema.safeParse({
     id: formData.get("id"),
@@ -147,6 +152,8 @@ export async function contributeToGoalAction(
   if (!userId) {
     return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
   }
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const parsed = contributeSchema.safeParse({
     goalId: formData.get("goalId"),
@@ -185,6 +192,8 @@ export async function withdrawFromGoalAction(
   if (!userId) {
     return { message: "Tu sesión expiró. Inicia sesión de nuevo." };
   }
+  const blocked = await writeBlockedMessage(userId);
+  if (blocked) return { message: blocked };
 
   const parsed = withdrawSchema.safeParse({
     goalId: formData.get("goalId"),
