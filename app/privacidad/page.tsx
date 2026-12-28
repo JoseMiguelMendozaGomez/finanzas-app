@@ -85,6 +85,15 @@ export default function PrivacyPage() {
                   cookies de publicidad.
                 </li>
               </ul>
+              <p><strong>Si activas los avisos (notificaciones)</strong></p>
+              <ul>
+                <li>
+                  Guardamos los datos técnicos de suscripción que entrega tu navegador para ese dispositivo (una
+                  dirección del servicio de avisos y sus claves de cifrado), el tipo de navegador y tu zona horaria, para
+                  enviarte los avisos a tu hora. Solo si los activas; los apagas cuando quieras en Perfil, y se borran al
+                  cerrar sesión en ese dispositivo o al eliminar la cuenta.
+                </li>
+              </ul>
               <p>
                 Para contar visitas usamos <strong>Cloudflare Web Analytics</strong>: mide de forma agregada qué páginas
                 se ven, desde qué país y tipo de dispositivo, <strong>sin cookies</strong> y sin identificarte. No usamos
@@ -150,6 +159,10 @@ export default function PrivacyPage() {
                 <li><strong>Cloudflare</strong>: servidores que entregan la app y la protegen, y estadísticas de visitas sin cookies (Web Analytics) y verificación anti-robots (Turnstile).</li>
                 <li><strong>Resend</strong>: envío de correos de recuperación y de seguridad.</li>
                 <li><strong>Google</strong>: solo si eliges «Continuar con Google».</li>
+                <li>
+                  <strong>El servicio de avisos de tu navegador</strong> (Google, Apple o Mozilla, según el dispositivo):
+                  solo si activas los avisos. Entrega cada aviso cifrado a tu dispositivo; los avisos no incluyen montos.
+                </li>
               </ul>
               <p>
                 Estos proveedores pueden tener servidores fuera de Panamá o de tu país (por ejemplo, en Estados Unidos).

@@ -33,8 +33,8 @@ export interface InputProps
 // ─── Tokens de estilo ─────────────────────────────────────────────────────────
 
 const sizeClasses: Record<InputSize, { input: string; icon: string }> = {
-  sm: { input: "py-2 text-sm",    icon: "w-4 h-4" },
-  md: { input: "py-2.5 text-sm",  icon: "w-4 h-4" },
+  sm: { input: "py-2 text-base sm:text-sm",    icon: "w-4 h-4" },
+  md: { input: "py-2.5 text-base sm:text-sm", icon: "w-4 h-4" },
   lg: { input: "py-3 text-base",  icon: "w-5 h-5" },
 };
 

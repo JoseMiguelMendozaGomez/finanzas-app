@@ -16,6 +16,7 @@ import { auth, signIn, signOut } from "@/lib/auth/config";
 import { markBrowserSession } from "@/lib/auth/browser-session";
 import { sendEmail } from "@/lib/email/send";
 import { securityEmail } from "@/lib/auth/security-email";
+import { forgetAllPushDevices, forgetThisPushDevice } from "@/lib/push/devices";
 import {
   loginSchema,
   registerSchema,
@@ -105,6 +106,9 @@ export async function registerAction(
 }
 
 export async function logoutAction() {
+  // Dispositivo compartido: que no sigan llegando avisos de esta cuenta a este navegador.
+  const userId = (await auth())?.user?.id;
+  if (userId) await forgetThisPushDevice(userId);
   await signOut({ redirectTo: "/" });
 }
 
@@ -250,8 +254,9 @@ export async function resetPasswordAction(
 
   const hashedPassword = await hashPassword(parsed.data.password);
   // La nueva contraseña también cierra todas las sesiones abiertas (sessionVersion + 1).
-  await prisma.user.update({
+  const updated = await prisma.user.update({
     where: { email: record.identifier },
+    select: { id: true },
     data: {
       hashedPassword,
       failedLoginAttempts: 0,
@@ -261,6 +266,7 @@ export async function resetPasswordAction(
       emailVerified: new Date(),
     },
   });
+  await forgetAllPushDevices(updated.id);
   await sendEmail({
     to: record.identifier,
     subject: "Tu contraseña cambió — Inverza",

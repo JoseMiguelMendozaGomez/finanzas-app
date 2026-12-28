@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { checkBudgetAlerts } from "@/features/push/budget-alerts";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
@@ -177,6 +179,9 @@ export async function createTransactionAction(
     });
     revalidatePath("/recordatorios");
   }
+
+  // Aviso push si un presupuesto pasó el 80% o el 100% (después de responder: no demora el guardado).
+  if (type === "EXPENSE") after(() => checkBudgetAlerts(userId));
 
   revalidatePath("/dashboard");
   revalidatePath("/resumen");

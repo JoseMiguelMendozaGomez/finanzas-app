@@ -53,3 +53,26 @@ npm run dev
 ```
 
 Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
+
+## Notificaciones push
+
+Los avisos usan Web Push con claves VAPID. Variables (sin valores en el repo):
+
+| Variable | Tipo | Dónde |
+| --- | --- | --- |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Pública (base64url, 65 bytes) | `vars` de `wrangler.jsonc`; en local, `.dev.vars` |
+| `VAPID_PRIVATE_KEY` | Secreta (base64url, 32 bytes) | `npx wrangler secret put VAPID_PRIVATE_KEY`; en local, `.dev.vars` |
+| `VAPID_SUBJECT` | Contacto `mailto:` para los servicios de push | `vars` de `wrangler.jsonc`; en local, `.dev.vars` |
+
+La clave pública se lee en el servidor al pedir la página (no al compilar), así que cambiarla
+no requiere recompilar. Sin `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, Perfil muestra "Los avisos todavía no
+están disponibles".
+
+Generar el par (una sola vez, Node 22, sin instalar nada):
+
+```bash
+node -e "const c=require('crypto');const k=c.generateKeyPairSync('ec',{namedCurve:'prime256v1'}).privateKey.export({format:'jwk'});console.log('PUBLICA='+Buffer.concat([Buffer.from([4]),Buffer.from(k.x,'base64url'),Buffer.from(k.y,'base64url')]).toString('base64url'));console.log('PRIVADA='+k.d)"
+```
+
+Si se cambian las claves, todas las suscripciones existentes dejan de servir y cada persona debe
+volver a activar los avisos.

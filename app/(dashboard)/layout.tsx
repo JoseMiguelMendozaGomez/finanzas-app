@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth/config";
 import { getProfile } from "@/features/profile/queries";
 import TermsNotice from "@/components/legal/TermsNotice";
 import VerifyEmailNotice from "@/components/verify/VerifyEmailNotice";
+import PushSync from "@/components/pwa/PushSync";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -36,6 +37,7 @@ export default async function DashboardLayout({
 
   return (
     <DashboardShell user={user}>
+      <PushSync userId={sessionUserId} />
       {profile && !profile.emailVerified && <VerifyEmailNotice email={profile.email} />}
       {profile && !profile.termsAcceptedAt && <TermsNotice />}
       {children}

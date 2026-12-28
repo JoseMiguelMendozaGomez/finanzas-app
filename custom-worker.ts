@@ -1,6 +1,7 @@
 /**
  * Punto de entrada del Worker: el de OpenNext (las páginas) más la tarea diaria (cron) que
- * envía los correos de recordatorio. El horario está en "triggers" de wrangler.jsonc.
+ * envía los correos de recordatorio, más la de cada hora que envía los avisos push. Los horarios
+ * están en "triggers" de wrangler.jsonc.
  */
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- el archivo existe solo después del build
 // @ts-ignore -- lo genera `opennextjs-cloudflare build`
@@ -16,6 +17,9 @@ type Ctx = { waitUntil(p: Promise<unknown>): void };
 /** Dirección oficial: la vieja de workers.dev y www redirigen aquí, conservando la ruta. */
 const CANONICAL_HOST = "inverza.dev";
 
+/** Debe coincidir con "triggers" de wrangler.jsonc. */
+const PUSH_CRON = "0 * * * *";
+
 export default {
   fetch(request: Request, env: Env, ctx: Ctx) {
     const url = new URL(request.url);
@@ -28,15 +32,19 @@ export default {
     return handler.fetch(request, env, ctx);
   },
 
-  async scheduled(_controller: unknown, env: Env, ctx: Ctx) {
+  async scheduled(controller: { cron: string }, env: Env, ctx: Ctx) {
     const base = env.AUTH_URL ?? "https://finanzas-app.internal";
     const secret = env.CRON_SECRET || env.AUTH_SECRET;
-    const request = new Request(`${base}/api/cron/reminder-notifications`, {
+    // "0 * * * *" (cada hora): avisos push a quien son las 9 en su zona. El otro: correos del día.
+    const [path, label] =
+      controller.cron === PUSH_CRON ? ["/api/cron/push", "avisos push"] : ["/api/cron/reminder-notifications", "recordatorios"];
+    const request = new Request(`${base}${path}`, {
       headers: { authorization: `Bearer ${secret}` },
     });
     ctx.waitUntil(
       handler.fetch(request, env, ctx).then(async (res: Response) => {
-        console.log(`[cron] recordatorios: ${res.status} ${await res.text()}`);
+        // Solo conteos (sin datos de nadie).
+        console.log(`[cron] ${label}: ${res.status} ${await res.text()}`);
       })
     );
   },

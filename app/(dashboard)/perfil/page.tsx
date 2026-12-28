@@ -6,6 +6,7 @@ import {
   getTransactionResetSummary,
 } from "@/features/profile/queries";
 import ProfileView from "@/components/dashboard/perfil/ProfileView";
+import { VAPID_PUBLIC_ENV } from "@/lib/push/config";
 
 export const metadata: Metadata = {
   title: "Perfil — Inverza",
@@ -32,6 +33,10 @@ export default async function PerfilPage() {
       transactionCount={resetSummary.transactions}
       linkedReminderCount={resetSummary.linkedReminders}
       hasPassword={profile.hasPassword}
+      // Se lee al pedir la página (variable del Worker), no al compilar.
+      vapidKey={process.env[VAPID_PUBLIC_ENV] || null}
+      pushPayments={profile.pushPayments}
+      pushBudgets={profile.pushBudgets}
     />
   );
 }

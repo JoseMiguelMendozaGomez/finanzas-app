@@ -149,3 +149,89 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+// ── Notificaciones push ─────────────────────────────────────────────────────
+// El servidor manda {title, body, url, tag} cifrado. SIEMPRE se muestra una notificación:
+// iOS cancela la suscripción si llega un push sin mostrar nada.
+
+const PUSH_ICON = "/icons/icon-192.png";
+const PUSH_DEFAULT_URL = "/dashboard";
+
+/** Texto plano y corto (la notificación no interpreta HTML, pero se recorta igual). */
+function pushText(value, max) {
+  return typeof value === "string" ? value.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max) : "";
+}
+
+/** Solo rutas de esta misma app; cualquier otra cosa abre el dashboard. */
+function safePushUrl(value) {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return PUSH_DEFAULT_URL;
+  try {
+    const url = new URL(value, self.location.origin);
+    return url.origin === self.location.origin ? url.pathname + url.search + url.hash : PUSH_DEFAULT_URL;
+  } catch {
+    return PUSH_DEFAULT_URL;
+  }
+}
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  const title = pushText(data.title, 80) || "Inverza";
+  const body = pushText(data.body, 200) || (title === "Inverza" ? "Tienes un aviso nuevo." : "");
+  const tag = pushText(data.tag, 64) || undefined;
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: PUSH_ICON,
+      badge: PUSH_ICON,
+      tag,
+      data: { url: safePushUrl(data.url) },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = safePushUrl(event.notification.data && event.notification.data.url);
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
+      if (open) {
+        await open.focus();
+        try {
+          await open.navigate(target);
+          return;
+        } catch {
+          // ventana no controlada por este service worker: se abre una nueva
+        }
+      }
+      await self.clients.openWindow(target);
+    })()
+  );
+});
+
+// El navegador renovó la suscripción (venció o cambió): se manda la nueva al servidor.
+// Si la sesión ya no está abierta, el servidor responde 401 y la vieja se limpia al fallar los envíos.
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    (async () => {
+      const old = event.oldSubscription;
+      const key = old && old.options ? old.options.applicationServerKey : null;
+      const sub =
+        event.newSubscription ||
+        (key ? await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }) : null);
+      if (!sub) return;
+      await fetch("/api/push/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify(sub.toJSON()),
+      }).catch(() => {});
+    })()
+  );
+});

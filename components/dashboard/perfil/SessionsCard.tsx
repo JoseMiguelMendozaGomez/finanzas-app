@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { signOutEverywhereAction } from "@/features/profile/actions";
+import { forgetPushInBrowser } from "@/lib/push/client";
 
 /** Seguridad de Perfil: cerrar la sesión en todos los dispositivos (también en este). */
 export default function SessionsCard() {
@@ -28,7 +29,12 @@ export default function SessionsCard() {
           <button
             type="button"
             disabled={pending}
-            onClick={() => startTransition(() => signOutEverywhereAction())}
+            onClick={() =>
+              startTransition(async () => {
+                await forgetPushInBrowser();
+                await signOutEverywhereAction();
+              })
+            }
             className="py-2.5 px-5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold disabled:opacity-60"
           >
             {pending ? "Cerrando sesiones..." : "Sí, cerrar en todos"}

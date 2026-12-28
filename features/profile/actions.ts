@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma/client";
 import { logError } from "@/lib/monitoring/log-error";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { invalidateAllSessions } from "@/lib/auth/sessions";
+import { forgetAllPushDevices } from "@/lib/push/devices";
 import { isRealImage } from "@/lib/utils/image-bytes";
 import { sendEmail } from "@/lib/email/send";
 import { securityEmail } from "@/lib/auth/security-email";
@@ -98,6 +99,7 @@ export async function changePasswordAction(
     where: { id: userId },
     data: { hashedPassword, sessionVersion: { increment: 1 } },
   });
+  await forgetAllPushDevices(userId);
   await sendEmail({
     to: user.email,
     subject: "Tu contraseña cambió — Inverza",
@@ -117,6 +119,7 @@ export async function signOutEverywhereAction() {
   const userId = session?.user?.id;
   if (!userId) return;
   await invalidateAllSessions(userId);
+  await forgetAllPushDevices(userId);
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
   if (user) {
     await sendEmail({

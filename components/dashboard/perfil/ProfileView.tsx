@@ -10,6 +10,7 @@ import AvatarUploader from "./AvatarUploader";
 import ChangePasswordForm from "./ChangePasswordForm";
 import SessionsCard from "./SessionsCard";
 import DataExportCard from "./DataExportCard";
+import NotificationsToggle from "./NotificationsToggle";
 import ResetTransactionsCard from "./ResetTransactionsCard";
 import DeleteAccountCard from "./DeleteAccountCard";
 
@@ -23,6 +24,10 @@ interface ProfileViewProps {
   linkedReminderCount: number;
   /** false si entró con Google y no tiene contraseña. */
   hasPassword: boolean;
+  /** Clave pública VAPID (null = avisos sin configurar en el servidor). */
+  vapidKey: string | null;
+  pushPayments: boolean;
+  pushBudgets: boolean;
 }
 
 const initialState: ActionState = {};
@@ -36,6 +41,9 @@ export default function ProfileView({
   transactionCount,
   linkedReminderCount,
   hasPassword,
+  vapidKey,
+  pushPayments,
+  pushBudgets,
 }: ProfileViewProps) {
   const [state, formAction, isPending] = useActionState(
     updateProfileAction,
@@ -114,6 +122,8 @@ export default function ProfileView({
           </p>
         </div>
       </div>
+
+      <NotificationsToggle userId={userId} vapidKey={vapidKey} payments={pushPayments} budgets={pushBudgets} />
 
       <ChangePasswordForm hasPassword={hasPassword} />
 

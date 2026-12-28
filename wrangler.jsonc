@@ -30,7 +30,10 @@
     "NEXTAUTH_URL": "https://inverza.dev",
     "EMAIL_FROM": "Inverza <no-responder@inverza.dev>",
     // Clave pública de Turnstile (la secreta va con wrangler secret put TURNSTILE_SECRET_KEY).
-    "TURNSTILE_SITE_KEY": "0x4AAAAAAHEfO5zsaJxJvRI6"
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAHEfO5zsaJxJvRI6",
+    // Avisos push (Web Push / VAPID). La privada va con wrangler secret put VAPID_PRIVATE_KEY.
+    "NEXT_PUBLIC_VAPID_PUBLIC_KEY": "BIMyIDiCWnjB3KiDwG4r8PNOU3H1m3m062exL-qV1vijfSsiLnSAvZ5ONDBRrhTsAX4yAR0WRl7YBanXV0Eey_U",
+    "VAPID_SUBJECT": "mailto:scriptraptorpty@gmail.com"
   },
   // Dirección principal. Al publicar, Cloudflare crea solo los registros DNS de estos dominios.
   "routes": [
@@ -41,5 +44,6 @@
   "workers_dev": true,
   "observability": { "enabled": true },
   // Correos de recordatorio: todos los días a las 13:00 UTC (8:00 a. m. en Panamá).
-  "triggers": { "crons": ["0 13 * * *"] }
+  // Avisos push: cada hora en punto; solo se envía a quien son las 9 en su zona (custom-worker.ts).
+  "triggers": { "crons": ["0 13 * * *", "0 * * * *"] }
 }

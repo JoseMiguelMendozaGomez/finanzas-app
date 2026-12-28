@@ -11,6 +11,8 @@ export const getProfile = cache(async function getProfile(userId: string) {
       termsAcceptedAt: true,
       emailVerified: true,
       hashedPassword: true,
+      pushPayments: true,
+      pushBudgets: true,
       avatar: { select: { updatedAt: true } },
     },
   });

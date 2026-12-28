@@ -60,6 +60,12 @@ model User {
   termsAcceptedAt     DateTime?
   /// De dónde llegó al registrarse (?ref= del enlace de un video o anuncio), si se sabe.
   signupSource        String?
+  /// Zona horaria del navegador (ej. "America/Panama"), para enviar avisos a la hora local.
+  /// Se guarda al activar las notificaciones; null = Panamá.
+  timeZone            String?
+  /// Notificaciones push por tipo (solo aplican si activó los avisos en algún dispositivo).
+  pushPayments        Boolean   @default(true)
+  pushBudgets         Boolean   @default(true)
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
@@ -75,6 +81,29 @@ model User {
   transfers     Transfer[]
   categoryRules CategoryRule[]
   monthlyBudget MonthlyBudget?
+  pushSubscriptions PushSubscription[]
+  notificationLogs  NotificationLog[]
+}
+
+/// Un dispositivo con las notificaciones push activadas (lo que entrega el navegador al suscribirse).
+/// Se borra al cerrar sesión en ese dispositivo, al apagar los avisos o si el servicio de push
+/// dice que ya no existe.
+model PushSubscription {
+  id         String   @id @default(cuid())
+  userId     String
+  /// Dirección del servicio de push del navegador (Google, Apple, Mozilla). Es secreta: nunca se registra en logs.
+  endpoint   String   @unique
+  p256dh     String
+  auth       String
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  /// Envíos fallidos seguidos; al llegar a 5 se borra.
+  failCount  Int      @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 /// Foto de perfil, separada de User para no pesar las consultas de sesión
@@ -354,5 +383,24 @@ model ErrorLog {
   stack     String?
   userId    String?
 
+  @@index([createdAt])
+}
+
+/// Avisos push ya enviados, para no repetirlos: se inserta ANTES de enviar y la clave única
+/// impide un segundo envío (dos corridas del cron, dos pestañas). dayKey = día local
+/// (AAAA-MM-DD) o mes (AAAA-MM) en los avisos de presupuesto. Se borran a los 60 días.
+model NotificationLog {
+  id        String   @id @default(cuid())
+  userId    String
+  /// reminder-1, reminder-0, card-3, card-0, budget-80, budget-100, test
+  kind      String
+  /// Recordatorio, tarjeta o categoría ("total" = tope del mes)
+  refId     String
+  dayKey    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kind, refId, dayKey])
   @@index([createdAt])
 }

@@ -8,6 +8,7 @@ import NavIcon from "@/components/dashboard/NavIcon";
 import { NAV_ITEMS } from "@/components/dashboard/nav-items";
 import type { DashboardUser } from "@/components/dashboard/types";
 import { logoutAction } from "@/features/auth/actions";
+import { forgetPushInBrowser } from "@/lib/push/client";
 
 interface SidebarProps {
   /** Controlado desde el layout — si el overlay mobile está abierto */
@@ -86,7 +87,13 @@ export default function Sidebar({ mobileOpen, onClose, user }: SidebarProps) {
               {user?.email || "—"}
             </p>
           </div>
-          <form action={logoutAction} className="shrink-0">
+          <form
+            action={async () => {
+              await forgetPushInBrowser();
+              await logoutAction();
+            }}
+            className="shrink-0"
+          >
             <button
               type="submit"
               className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-red-500 transition-colors"

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { logoutAction } from "@/features/auth/actions";
+import { forgetPushInBrowser } from "@/lib/push/client";
 
 const IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutos sin actividad
 const CHECK_EVERY_MS = 60 * 1000;
@@ -22,7 +23,7 @@ export default function IdleLogoutWatcher() {
     const check = () => {
       if (!loggingOut && Date.now() - last >= IDLE_TIMEOUT_MS) {
         loggingOut = true;
-        logoutAction();
+        forgetPushInBrowser().finally(() => logoutAction());
       }
     };
     const onVisible = () => {
