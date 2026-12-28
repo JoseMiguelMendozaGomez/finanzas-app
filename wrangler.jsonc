@@ -73,9 +73,9 @@
         // diseño de Paddle; la API key y el secreto del webhook van como secretos.
         "BILLING_ENABLED": "true",
         "PADDLE_ENV": "sandbox",
-        "PADDLE_CLIENT_TOKEN": "",
-        "PADDLE_PRICE_ID": "",
-        "PADDLE_PRICE_ID_NO_TRIAL": ""
+        "PADDLE_CLIENT_TOKEN": "test_645a46e71ea46b955179a49e702",
+        "PADDLE_PRICE_ID": "pri_01maz667602yyrg5w9vsjr3fy0",
+        "PADDLE_PRICE_ID_NO_TRIAL": "pri_01maz675a3qnv0yasfqq0j80b1"
       },
       "routes": [],
       "workers_dev": true,
