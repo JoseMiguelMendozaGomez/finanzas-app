@@ -1,14 +1,20 @@
-import Hero from "@/components/landing/Hero";
-import Benefits from "@/components/landing/Benefits";
-import Stats from "@/components/landing/Stats";
-import Showcase from "@/components/landing/Showcase";
+import HeroV2 from "@/components/landing/v2/HeroV2";
+import LeakCalculator from "@/components/landing/v2/LeakCalculator";
+import HowItWorks from "@/components/landing/v2/HowItWorks";
+import TrustRow from "@/components/landing/v2/TrustRow";
+import FinalCtaV2 from "@/components/landing/v2/FinalCtaV2";
+import StickyCta from "@/components/landing/v2/StickyCta";
 import Faq from "@/components/landing/Faq";
-import CtaFinal from "@/components/landing/CtaFinal";
 import Footer from "@/components/landing/Footer";
 import AccountDeletedNotice from "@/components/landing/AccountDeletedNotice";
 import { Suspense } from "react";
 import ClearPrivateCache from "@/components/pwa/ClearPrivateCache";
 
+/**
+ * Portada v2 (orientada a registro): problema → calculadora de gastos hormiga → 3 pasos →
+ * confianza → preguntas → llamado final, con barra fija de registro en el celular.
+ * La v1 (Hero, Stats, Showcase, Benefits, CtaFinal) sigue en components/landing.
+ */
 export default function Home() {
   return (
     <main className="flex flex-col min-h-screen">
@@ -16,13 +22,14 @@ export default function Home() {
         <AccountDeletedNotice />
       </Suspense>
       <ClearPrivateCache />
-      <Hero />
-      <Stats />
-      <Showcase />
-      <Benefits />
+      <HeroV2 />
+      <LeakCalculator />
+      <HowItWorks />
+      <TrustRow />
       <Faq />
-      <CtaFinal />
+      <FinalCtaV2 />
       <Footer />
+      <StickyCta />
     </main>
   );
 }
