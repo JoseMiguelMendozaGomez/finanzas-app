@@ -4,8 +4,9 @@ const steps = [
   {
     n: "1",
     title: "Crea tu cuenta",
-    text: "Correo y contraseña. 30 segundos, sin tarjeta.",
-    src: null,
+    text: "Nombre, correo y contraseña. 30 segundos, sin tarjeta.",
+    src: "/landing/registro.jpg",
+    alt: "Formulario para crear una cuenta en Inverza",
   },
   {
     n: "2",
@@ -38,7 +39,7 @@ export default function HowItWorks() {
               </span>
               <h3 className="mt-4 text-xl font-semibold text-slate-900 dark:text-slate-50">{s.title}</h3>
               <p className="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed max-w-xs mx-auto">{s.text}</p>
-              {s.src && <PhoneFrame src={s.src} alt={s.alt} className="mt-7 mx-auto max-w-[220px]" />}
+              <PhoneFrame src={s.src} alt={s.alt} className="mt-7 mx-auto max-w-[220px]" />
             </li>
           ))}
         </ol>
