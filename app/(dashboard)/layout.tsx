@@ -5,6 +5,7 @@ import { getProfile } from "@/features/profile/queries";
 import TermsNotice from "@/components/legal/TermsNotice";
 import VerifyEmailNotice from "@/components/verify/VerifyEmailNotice";
 import PushSync from "@/components/pwa/PushSync";
+import { countPendingExpenses } from "@/features/capture/queries";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -23,7 +24,7 @@ export default async function DashboardLayout({
 
   // El nombre del JWT solo se fija al iniciar sesión — se lee de la base de
   // datos en cada visita para reflejar cambios de perfil sin re-login.
-  const profile = sessionUserId ? await getProfile(sessionUserId) : null;
+  const [profile, pendingCount] = await Promise.all([getProfile(sessionUserId), countPendingExpenses(sessionUserId)]);
 
   const user =
     profile && sessionUserId
@@ -36,7 +37,7 @@ export default async function DashboardLayout({
       : session?.user;
 
   return (
-    <DashboardShell user={user}>
+    <DashboardShell user={user} pendingCount={pendingCount}>
       <PushSync userId={sessionUserId} />
       {profile && !profile.emailVerified && <VerifyEmailNotice email={profile.email} />}
       {profile && !profile.termsAcceptedAt && <TermsNotice />}

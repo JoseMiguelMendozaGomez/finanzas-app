@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Worker de correo: proyecto aparte con su propio tsconfig
+    "workers/**",
     // Proyectos nativos generados por Capacitor
     "android/**",
     "ios/**",

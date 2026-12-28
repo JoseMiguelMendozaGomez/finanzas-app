@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import AppLogo from "@/components/ui/AppLogo";
+import NavIcon from "@/components/dashboard/NavIcon";
 import { QUICK_ADD_LINKS } from "@/components/dashboard/QuickAddFab";
 import UserAvatarImage from "@/components/ui/UserAvatarImage";
 import ThemeToggle from "@/components/ui/ThemeToggle";
@@ -11,20 +12,31 @@ import type { DashboardUser } from "@/components/dashboard/types";
 interface DashboardTopbarProps {
   onMenuClick: () => void;
   user?: DashboardUser;
+  pendingCount?: number;
 }
 
 export default function DashboardTopbar({
   onMenuClick,
   user,
+  pendingCount = 0,
 }: DashboardTopbarProps) {
   return (
     <header className="h-[calc(3.5rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] bg-white dark:bg-slate-800 border-b border-slate-100 dark:border-slate-800 flex items-center px-4 sm:px-6 gap-3 sticky top-0 z-20 print:hidden">
       {/* Botón hamburguesa — solo mobile */}
       <button
         onClick={onMenuClick}
-        className="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors shrink-0"
-        aria-label="Abrir menú de navegación"
+        className="relative lg:hidden w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors shrink-0"
+        aria-label={pendingCount > 0 ? `Abrir menú de navegación (${pendingCount} por confirmar)` : "Abrir menú de navegación"}
       >
+        {pendingCount > 0 && (
+          <span
+            data-pending-menu
+            className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-blue-600 text-white text-[10px] leading-4 font-semibold text-center tabular-nums"
+            aria-hidden="true"
+          >
+            {pendingCount > 99 ? "99+" : pendingCount}
+          </span>
+        )}
         <svg
           className="w-5 h-5"
           fill="none"
@@ -46,8 +58,8 @@ export default function DashboardTopbar({
 
       {/* Logo en el celular (en computadora ya está en el menú lateral) */}
       <div className="flex-1 min-w-0">
-        <div className="lg:hidden">
-          <AppLogo href="/dashboard" size="sm" />
+        <div className="lg:hidden min-w-0 flex">
+          <AppLogo href="/dashboard" size="sm" fluid />
         </div>
       </div>
 
@@ -71,6 +83,21 @@ export default function DashboardTopbar({
       <div className="flex items-center gap-2">
         <HideAmountsToggle />
         <ThemeToggle />
+
+        {/* Por confirmar (computadora; en el celular el número va sobre el botón del menú) */}
+        {pendingCount > 0 && (
+          <Link
+            href="/por-confirmar"
+            className="relative hidden lg:flex w-9 h-9 items-center justify-center rounded-xl text-blue-600 dark:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            aria-label={`${pendingCount} gastos por confirmar`}
+            data-pending-topbar
+          >
+            <NavIcon name="inbox" />
+            <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-blue-600 text-white text-[10px] leading-4 font-semibold text-center tabular-nums">
+              {pendingCount > 99 ? "99+" : pendingCount}
+            </span>
+          </Link>
+        )}
 
         {/* Recordatorios */}
         <Link

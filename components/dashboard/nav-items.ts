@@ -20,10 +20,12 @@ export type NavIconName =
   | "reports"
   | "profile"
   | "install"
-  | "feedback";
+  | "feedback"
+  | "inbox";
 
 export const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard",       href: "/dashboard",      icon: "dashboard"     },
+  { label: "Por confirmar",   href: "/por-confirmar",  icon: "inbox"         },
   { label: "Cuentas",         href: "/cuentas",        icon: "wallets"       },
   { label: "Resumen",         href: "/resumen",        icon: "transactions"  },
   { label: "Categorías",      href: "/categorias",     icon: "categories"    },

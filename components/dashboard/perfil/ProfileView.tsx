@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useActionState, useState } from "react";
 import { PageHeader, Input } from "@/components/ui";
 import {
@@ -124,6 +126,20 @@ export default function ProfileView({
       </div>
 
       <NotificationsToggle userId={userId} vapidKey={vapidKey} payments={pushPayments} budgets={pushBudgets} />
+
+      <Link
+        href="/conectar"
+        data-link-conectar
+        className="flex items-center gap-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 sm:p-8 hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-colors"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-semibold text-slate-900 dark:text-slate-50">Captura automática</span>
+          <span className="block text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Conecta Apple Pay o el correo de tu banco y tus gastos llegan solos para confirmar.
+          </span>
+        </span>
+        <span aria-hidden="true" className="text-slate-400 text-xl">›</span>
+      </Link>
 
       <ChangePasswordForm hasPassword={hasPassword} />
 

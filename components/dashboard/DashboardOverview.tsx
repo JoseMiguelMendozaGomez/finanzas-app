@@ -12,6 +12,7 @@ import type { AchievementsData } from "@/features/achievements/compute";
 import type { WalletKindValue } from "@/features/wallets/balances";
 import WalletIcon from "@/components/dashboard/wallets/WalletIcon";
 import AchievementsCard from "@/components/dashboard/AchievementsCard";
+import NavIcon from "@/components/dashboard/NavIcon";
 import OnboardingChecklist, { type OnboardingProgress } from "@/components/dashboard/OnboardingChecklist";
 import type { CategoryIconName } from "@/features/transactions/default-categories";
 import { MONTH_NAMES, addMonths } from "@/lib/utils/dates";
@@ -51,6 +52,8 @@ interface DashboardOverviewProps {
   reminders: OverviewReminder[];
   userName: string | null;
   onboarding: OnboardingProgress;
+  /** Gastos capturados (Apple Pay / correo) que esperan confirmación. */
+  pendingCount?: number;
 }
 
 const card = "bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-5 sm:p-6";
@@ -76,6 +79,7 @@ export default function DashboardOverview({
   reminders,
   userName,
   onboarding,
+  pendingCount = 0,
 }: DashboardOverviewProps) {
   // Saludo y fecha en el cliente: la hora local solo existe en el navegador
   // (igual que antes, evita un desajuste de hidratación).
@@ -112,6 +116,25 @@ export default function DashboardOverview({
           {userName ? `, ${userName}` : ""}
         </h1>
       </div>
+
+      {pendingCount > 0 && (
+        <Link
+          href="/por-confirmar"
+          data-pending-card
+          className="flex items-center gap-4 rounded-2xl border border-blue-100 dark:border-blue-500/20 bg-blue-50 dark:bg-blue-500/10 p-4 sm:p-5 hover:bg-blue-100/70 dark:hover:bg-blue-500/15 transition-colors"
+        >
+          <span className="shrink-0 w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+            <NavIcon name="inbox" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-slate-900 dark:text-slate-50">
+              Tienes {pendingCount} {pendingCount === 1 ? "gasto" : "gastos"} por confirmar
+            </span>
+            <span className="block text-sm text-slate-600 dark:text-slate-300">Llegaron solos desde tu tarjeta. Revisa y confirma con un toque.</span>
+          </span>
+          <span aria-hidden="true" className="text-blue-600 dark:text-blue-400 text-xl">›</span>
+        </Link>
+      )}
 
       <OnboardingChecklist progress={onboarding} firstVisit={!data.hasAnyTransaction} />
 

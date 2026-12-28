@@ -69,20 +69,23 @@ model User {
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
-  accounts      Account[]
-  sessions      Session[]
-  categories    Category[]
-  transactions  Transaction[]
-  goals         Goal[]
-  reminders     Reminder[]
-  budgets       Budget[]
-  avatar        UserAvatar?
-  wallets       Wallet[]
-  transfers     Transfer[]
-  categoryRules CategoryRule[]
-  monthlyBudget MonthlyBudget?
+  accounts          Account[]
+  sessions          Session[]
+  categories        Category[]
+  transactions      Transaction[]
+  goals             Goal[]
+  reminders         Reminder[]
+  budgets           Budget[]
+  avatar            UserAvatar?
+  wallets           Wallet[]
+  transfers         Transfer[]
+  categoryRules     CategoryRule[]
+  monthlyBudget     MonthlyBudget?
   pushSubscriptions PushSubscription[]
   notificationLogs  NotificationLog[]
+  captureToken      CaptureToken?
+  pendingExpenses   PendingExpense[]
+  forwardingCodes   ForwardingVerification[]
 }
 
 /// Un dispositivo con las notificaciones push activadas (lo que entrega el navegador al suscribirse).
@@ -211,14 +214,15 @@ model Transaction {
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
 
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category  Category   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  wallet    Wallet?    @relation(fields: [walletId], references: [id], onDelete: SetNull)
-  reminders Reminder[]
-  receipt   Receipt?
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category     Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  wallet       Wallet?         @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  reminders    Reminder[]
+  receipt      Receipt?
+  capturedFrom PendingExpense?
 
   /// Identificador que pone el teléfono a lo anotado sin red: si llega dos veces, se guarda una.
-  clientId  String?
+  clientId String?
 
   @@unique([userId, clientId])
   @@index([userId, date])
@@ -403,4 +407,79 @@ model NotificationLog {
 
   @@unique([userId, kind, refId, dayKey])
   @@index([createdAt])
+}
+
+/// Captura automática de gastos: una fila por usuario con su clave para el atajo de Apple Pay
+/// y su dirección personal de correo (<emailAlias>@captura.inverza.dev).
+/// La clave se muestra una sola vez; aquí queda solo su SHA-256. Revocar apaga las dos vías
+/// (clave y correo); generar otra clave las vuelve a encender con la misma dirección.
+model CaptureToken {
+  id               String    @id @default(cuid())
+  userId           String    @unique
+  /// SHA-256 (hex) de la clave "ivz_...". Null = aún no generó clave.
+  tokenHash        String?   @unique
+  /// Primeros 6 caracteres de la parte aleatoria, para reconocerla en pantalla.
+  prefix           String?
+  /// 16 caracteres [a-z0-9]; parte local de la dirección de correo.
+  emailAlias       String    @unique
+  createdAt        DateTime  @default(now())
+  lastUsedAt       DateTime?
+  revokedAt        DateTime?
+  /// Correos que llegaron a la dirección pero no se entendieron (no se guarda nada de ellos).
+  unparsedCount    Int       @default(0)
+  /// Límite por hora (ventana fija) de la clave y de la dirección de correo, por separado.
+  apiWindowStart   DateTime?
+  apiCount         Int       @default(0)
+  emailWindowStart DateTime?
+  emailCount       Int       @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Gasto capturado (Apple Pay o correo del banco) que espera que la persona lo confirme.
+/// Solo campos ya interpretados: nunca el texto del correo.
+model PendingExpense {
+  id                  String    @id @default(cuid())
+  userId              String
+  amountCents         Int
+  /// "USD" o "PAB" (B/.), que en Panamá valen lo mismo.
+  currency            String    @default("USD")
+  merchant            String
+  /// Comercio normalizado (minúsculas, sin tildes ni números de sucursal): para dedupe y para sugerir categoría.
+  merchantNorm        String
+  cardLast4           String?
+  occurredAt          DateTime
+  /// Primera vía por la que llegó: "applepay" | "email".
+  source              String
+  /// Todas las vías por las que llegó la misma compra.
+  sources             String[]
+  /// "PENDING" | "CONFIRMED" | "DISCARDED"
+  status              String    @default("PENDING")
+  suggestedCategoryId String?
+  /// SHA-256 de userId + monto + comercio normalizado.
+  fingerprint         String
+  /// Movimiento creado al confirmar.
+  transactionId       String?   @unique
+  resolvedAt          DateTime?
+  createdAt           DateTime  @default(now())
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transaction Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status])
+  @@index([userId, fingerprint])
+}
+
+/// Código de confirmación que Gmail envía al activar el reenvío hacia la dirección de captura.
+/// Se muestra en /conectar y vence a las 24 h.
+model ForwardingVerification {
+  id        String   @id @default(cuid())
+  userId    String
+  code      String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }

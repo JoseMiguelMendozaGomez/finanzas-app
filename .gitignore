@@ -50,3 +50,7 @@ next-env.d.ts
 
 # resultados y capturas de las pruebas E2E
 /e2e/out/
+
+# Worker de captura por correo
+/workers/*/node_modules
+/workers/*/.wrangler

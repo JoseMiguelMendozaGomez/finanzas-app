@@ -85,6 +85,21 @@ export default function PrivacyPage() {
                   cookies de publicidad.
                 </li>
               </ul>
+              <p><strong>Si activas la captura automática (Apple Pay o correo del banco)</strong></p>
+              <ul>
+                <li>
+                  De cada compra guardamos solo el <strong>comercio, el monto, la fecha y hora y los últimos 4 dígitos</strong>{" "}
+                  de la tarjeta, y por dónde llegó (Apple Pay o correo). Al confirmarla se convierte en un gasto normal; si la
+                  descartas, se borra a los 30 días.{" "}
+                  <strong>No guardamos el texto de los correos ni de los SMS</strong>: se leen al llegar para sacar esos datos
+                  y se desechan. Si un correo no se entiende, solo sumamos 1 a un contador.
+                </li>
+                <li>
+                  La clave del atajo se guarda solo como un código cifrado (hash). Puedes revocarla en cualquier momento en{" "}
+                  <strong>Perfil › Captura automática › Revocar</strong>: la clave deja de servir y los correos a tu dirección se
+                  rechazan.
+                </li>
+              </ul>
               <p><strong>Si activas los avisos (notificaciones)</strong></p>
               <ul>
                 <li>
@@ -184,6 +199,7 @@ export default function PrivacyPage() {
                 solas.
               </li>
               <li>Registros de errores: se borran automáticamente a los 30 días.</li>
+              <li>Compras capturadas que descartas: se borran a los 30 días. Códigos de confirmación de Gmail: vencen a las 24 horas.</li>
               <li>Comentarios que nos envíes: mientras tengas la cuenta; se borran al eliminarla.</li>
               <li>Enlaces para recuperar la contraseña: vencen en 1 hora.</li>
             </ul>

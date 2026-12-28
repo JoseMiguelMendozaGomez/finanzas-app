@@ -12,6 +12,7 @@ import type { DashboardUser } from "@/components/dashboard/types";
 interface DashboardShellProps {
   children: React.ReactNode;
   user?: DashboardUser;
+  pendingCount?: number;
 }
 
 /**
@@ -21,6 +22,7 @@ interface DashboardShellProps {
 export default function DashboardShell({
   children,
   user,
+  pendingCount = 0,
 }: DashboardShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -35,11 +37,12 @@ export default function DashboardShell({
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
         user={user}
+        pendingCount={pendingCount}
       />
 
       {/* Área derecha: topbar + contenido */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden print:overflow-visible">
-        <DashboardTopbar onMenuClick={() => setMobileOpen(true)} user={user} />
+        <DashboardTopbar onMenuClick={() => setMobileOpen(true)} user={user} pendingCount={pendingCount} />
 
         {/* Scroll container del contenido */}
         <main className="flex-1 overflow-y-auto print:overflow-visible">

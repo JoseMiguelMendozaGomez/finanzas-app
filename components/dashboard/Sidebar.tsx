@@ -15,9 +15,11 @@ interface SidebarProps {
   mobileOpen: boolean;
   onClose: () => void;
   user?: DashboardUser;
+  /** Gastos capturados por confirmar: insignia en "Por confirmar". */
+  pendingCount?: number;
 }
 
-export default function Sidebar({ mobileOpen, onClose, user }: SidebarProps) {
+export default function Sidebar({ mobileOpen, onClose, user, pendingCount = 0 }: SidebarProps) {
   const pathname = usePathname();
 
   function isActive(href: string) {
@@ -59,9 +61,16 @@ export default function Sidebar({ mobileOpen, onClose, user }: SidebarProps) {
                 </span>
                 {item.label}
 
-                {/* Indicador activo */}
-                {active && (
-                  <span className="ml-auto w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
+                {item.href === "/por-confirmar" && pendingCount > 0 ? (
+                  <span
+                    className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-blue-600 text-white text-xs font-semibold flex items-center justify-center tabular-nums"
+                    aria-label={`${pendingCount} por confirmar`}
+                    data-pending-badge
+                  >
+                    {pendingCount > 99 ? "99+" : pendingCount}
+                  </span>
+                ) : (
+                  active && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
                 )}
               </Link>
             </li>

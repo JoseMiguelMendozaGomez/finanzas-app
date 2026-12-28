@@ -4,6 +4,7 @@ import { safeEqual } from "@/lib/security/safe-equal";
 import { claimNotification, cleanupNotificationLog } from "@/lib/push/log";
 import { pushConfigured, sendToUser } from "@/lib/push/send";
 import { logError } from "@/lib/monitoring/log-error";
+import { cleanupCaptures } from "@/lib/capture/cleanup";
 import { dayKey, deliverOnce, inSendWindow, localToday, selectPaymentAlerts } from "@/features/push/schedule";
 
 /** Topes por corrida: el cron es cada hora y el resto queda para... nadie (ver nota abajo). */
@@ -23,6 +24,8 @@ export async function GET(req: NextRequest) {
   if (!secret || !(await safeEqual(given, `Bearer ${secret}`))) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
+  // Limpieza de la captura automática: corre aunque los avisos push no estén configurados.
+  await cleanupCaptures().catch(() => {});
   if (!pushConfigured()) return NextResponse.json({ skipped: "sin claves" });
 
   const now = new Date();

@@ -72,6 +72,8 @@ export async function exportMyDataAction(): Promise<ExportResult> {
     });
     const monthly = await prisma.monthlyBudget.findUnique({ where: { userId } });
     const feedback = await prisma.feedback.findMany({ where: { userId }, orderBy: { createdAt: "asc" } });
+    const captures = await prisma.pendingExpense.findMany({ where: { userId }, orderBy: { occurredAt: "asc" } });
+    const capture = await prisma.captureToken.findUnique({ where: { userId } });
 
     const tipo = (t: "INCOME" | "EXPENSE") => (t === "INCOME" ? "ingreso" : "gasto");
     const data = {
@@ -145,6 +147,24 @@ export async function exportMyDataAction(): Promise<ExportResult> {
       })),
       reglasDeCategoria: rules.map((r) => ({ siLaDescripcionContiene: r.keyword, categoria: r.category.name })),
       comentariosEnviados: feedback.map((f) => ({ fecha: at(f.createdAt), tipo: f.kind, mensaje: f.message })),
+      // Sin la clave ni su hash: solo si está conectada y la dirección de correo.
+      capturaAutomatica: capture
+        ? {
+            claveActiva: Boolean(capture.tokenHash) && !capture.revokedAt,
+            direccionDeCorreo: `${capture.emailAlias}@captura.inverza.dev`,
+            ultimaCaptura: at(capture.lastUsedAt),
+            correosNoEntendidos: capture.unparsedCount,
+          }
+        : null,
+      comprasCapturadas: captures.map((c) => ({
+        fecha: at(c.occurredAt),
+        comercio: c.merchant,
+        monto: c.amountCents / 100,
+        moneda: c.currency,
+        tarjetaUltimos4: c.cardLast4,
+        llegoPor: c.sources,
+        estado: c.status === "PENDING" ? "por confirmar" : c.status === "CONFIRMED" ? "confirmada" : "descartada",
+      })),
     };
 
     // Aviso: si alguien más descargó tus datos, te enteras.

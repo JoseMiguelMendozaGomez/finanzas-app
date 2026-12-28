@@ -19,6 +19,7 @@ import { buildOverview } from "@/features/dashboard/overview";
 import { getUserNow } from "@/lib/utils/user-time";
 import { getTransfers, getWallets } from "@/features/wallets/queries";
 import { getRules } from "@/features/rules/queries";
+import { countPendingExpenses } from "@/features/capture/queries";
 
 export const metadata: Metadata = {
   title: "Dashboard — Inverza",
@@ -61,7 +62,7 @@ export default async function DashboardPage({
     );
   }
 
-  const [transactions, incomeTotal, expenseTotal, goals, reminders, budgets, expenseCategories, profile, monthlyBudget, wallets, transfers] =
+  const [transactions, incomeTotal, expenseTotal, goals, reminders, budgets, expenseCategories, profile, monthlyBudget, wallets, transfers, pendingCount] =
     await Promise.all([
       getAllTransactions(userId),
       getTransactionTotal(userId, "INCOME"),
@@ -74,6 +75,7 @@ export default async function DashboardPage({
       getMonthlyBudget(userId),
       getWallets(userId),
       getTransfers(userId),
+      countPendingExpenses(userId),
     ]);
 
   const now = await getUserNow(); // en la zona horaria de la persona
@@ -131,6 +133,7 @@ export default async function DashboardPage({
           .slice(0, 3)
           .map((r) => ({ id: r.id, title: r.title, dueDate: r.dueDate.toISOString(), status: r.status })),
         userName: profile?.name ?? null,
+        pendingCount,
         onboarding: {
           hasExpense: transactions.some((t) => t.type === "EXPENSE"),
           hasIncome: transactions.some((t) => t.type === "INCOME"),

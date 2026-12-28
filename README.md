@@ -54,6 +54,11 @@ npm run dev
 
 Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 
+## Captura automática de gastos
+
+Apple Pay (atajo del iPhone) y el correo del banco crean gastos **por confirmar** (`/por-confirmar`);
+se configuran en `/conectar`. Detalles, seguridad y puesta en marcha: [docs/CAPTURA.md](docs/CAPTURA.md).
+
 ## Notificaciones push
 
 Los avisos usan Web Push con claves VAPID. Variables (sin valores en el repo):
