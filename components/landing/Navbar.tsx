@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LogoLockup, ThemedLockup } from "@/components/brand/Logo";
 import Button from "@/components/ui/Button";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 /** onDark: para encabezados de fondo oscuro (portada v2). */
 export default function Navbar({ onDark = false }: { onDark?: boolean }) {
@@ -14,6 +15,13 @@ export default function Navbar({ onDark = false }: { onDark?: boolean }) {
 
         {/* Acciones */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <ThemeToggle
+            className={
+              onDark
+                ? "text-white/80! hover:text-white! hover:bg-white/10! dark:text-white/80! dark:hover:bg-white/10!"
+                : ""
+            }
+          />
           <Button
             href="/login"
             variant="outline"
