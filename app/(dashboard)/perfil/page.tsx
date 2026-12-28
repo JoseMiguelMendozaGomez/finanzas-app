@@ -37,6 +37,7 @@ export default async function PerfilPage() {
       vapidKey={process.env[VAPID_PUBLIC_ENV] || null}
       pushPayments={profile.pushPayments}
       pushBudgets={profile.pushBudgets}
+      pushEvening={profile.pushEvening}
     />
   );
 }

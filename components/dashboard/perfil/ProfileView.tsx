@@ -31,6 +31,7 @@ interface ProfileViewProps {
   vapidKey: string | null;
   pushPayments: boolean;
   pushBudgets: boolean;
+  pushEvening: boolean;
 }
 
 const initialState: ActionState = {};
@@ -47,6 +48,7 @@ export default function ProfileView({
   vapidKey,
   pushPayments,
   pushBudgets,
+  pushEvening,
 }: ProfileViewProps) {
   const [state, formAction, isPending] = useActionState(
     updateProfileAction,
@@ -126,7 +128,7 @@ export default function ProfileView({
         </div>
       </div>
 
-      <NotificationsToggle userId={userId} vapidKey={vapidKey} payments={pushPayments} budgets={pushBudgets} />
+      <NotificationsToggle userId={userId} vapidKey={vapidKey} payments={pushPayments} budgets={pushBudgets} evening={pushEvening} />
 
       {CAPTURE_ENABLED && (
       <Link

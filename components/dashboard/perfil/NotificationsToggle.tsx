@@ -14,6 +14,7 @@ interface Props {
   vapidKey: string | null;
   payments: boolean;
   budgets: boolean;
+  evening: boolean;
 }
 
 async function detect(userId: string, vapidKey: string | null): Promise<Status> {
@@ -32,9 +33,9 @@ const card =
 const muted = "text-sm text-slate-500 dark:text-slate-400";
 
 /** Perfil → avisos en este dispositivo (notificaciones push). */
-export default function NotificationsToggle({ userId, vapidKey, payments, budgets }: Props) {
+export default function NotificationsToggle({ userId, vapidKey, payments, budgets, evening }: Props) {
   const [status, setStatus] = useState<Status>("loading");
-  const [prefs, setPrefs] = useState({ payments, budgets });
+  const [prefs, setPrefs] = useState({ payments, budgets, evening });
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -180,6 +181,15 @@ export default function NotificationsToggle({ userId, vapidKey, payments, budget
                 hint="Cuando llegas al 80% y al 100% de un presupuesto del mes."
                 checked={prefs.budgets}
                 onChange={(v) => setPref("budgets", v)}
+                disabled={pending}
+              />
+            </div>
+            <div className="pl-3">
+              <Switch
+                label="Recordatorio de la noche"
+                hint="A las 8 p. m., solo si ese día no anotaste ningún gasto."
+                checked={prefs.evening}
+                onChange={(v) => setPref("evening", v)}
                 disabled={pending}
               />
             </div>

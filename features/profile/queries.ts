@@ -13,6 +13,7 @@ export const getProfile = cache(async function getProfile(userId: string) {
       hashedPassword: true,
       pushPayments: true,
       pushBudgets: true,
+      pushEvening: true,
       avatar: { select: { updatedAt: true } },
     },
   });

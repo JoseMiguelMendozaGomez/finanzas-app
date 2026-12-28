@@ -8,6 +8,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 export const QUICK_ADD_LINKS = {
   EXPENSE: "/dashboard?vista=gasto",
   INCOME: "/dashboard?vista=ingreso",
+  /** Pantalla de 1-2 toques con favoritos (la usa el "+" del celular). */
+  FAST: "/anotar",
 } as const;
 
 /**
@@ -25,7 +27,7 @@ export default function QuickAddFab() {
     setOpen(false);
   }, [pathname, searchParams]);
 
-  if (pathname === "/dashboard" && searchParams.get("vista")) return null;
+  if ((pathname === "/dashboard" && searchParams.get("vista")) || pathname === QUICK_ADD_LINKS.FAST) return null;
 
   return (
     <div className="lg:hidden print:hidden">
@@ -52,7 +54,7 @@ export default function QuickAddFab() {
               </span>
             </Link>
             <Link
-              href={QUICK_ADD_LINKS.EXPENSE}
+              href={QUICK_ADD_LINKS.FAST}
               className="flex items-center gap-2 pl-4 pr-3 h-11 rounded-full bg-white dark:bg-slate-800 shadow-lg border border-slate-100 dark:border-slate-700 text-sm font-semibold text-red-700 dark:text-red-400"
             >
               Gasto

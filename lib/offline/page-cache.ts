@@ -8,6 +8,7 @@ export const OFFLINE_PAGES = [
   "/dashboard",
   "/dashboard?vista=gasto",
   "/dashboard?vista=ingreso",
+  "/anotar",
   "/resumen",
   "/cuentas",
   "/categorias",

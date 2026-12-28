@@ -153,3 +153,33 @@ export async function deliverOnce<T extends { kind: string; refId: string; paylo
   }
   return sent;
 }
+
+/** Aviso de la noche: entre las 20:00 y las 20:59 hora local. */
+export const EVENING_HOUR = 20;
+
+export function inEveningWindow(now: Date, timeZone: string | null): boolean {
+  return localHour(now, timeZone) === EVENING_HOUR;
+}
+
+export interface EveningAlert {
+  kind: "evening";
+  refId: string;
+  payload: PushPayload;
+}
+
+/** "¿Gastaste algo hoy?" solo si ese día no anotó ningún gasto (si ya anotó, no se molesta). */
+export function selectEveningAlert(expensesToday: number): EveningAlert[] {
+  if (expensesToday > 0) return [];
+  return [
+    {
+      kind: "evening",
+      refId: "dia",
+      payload: {
+        title: "¿Gastaste algo hoy?",
+        body: "Anótalo en un toque antes de que se te olvide.",
+        url: "/anotar",
+        tag: "noche",
+      },
+    },
+  ];
+}

@@ -66,6 +66,8 @@ model User {
   /// Notificaciones push por tipo (solo aplican si activó los avisos en algún dispositivo).
   pushPayments        Boolean   @default(true)
   pushBudgets         Boolean   @default(true)
+  /// Aviso de la noche (8 p. m. local) si ese día no anotó ningún gasto.
+  pushEvening         Boolean   @default(true)
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 

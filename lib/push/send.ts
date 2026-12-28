@@ -4,10 +4,10 @@ import { buildPayload, type PushPayload } from "@/lib/push/payload";
 import { VAPID_PUBLIC_ENV } from "@/lib/push/config";
 import { isAllowedPushEndpoint } from "@/lib/push/hosts";
 
-export type PushKind = "payments" | "budgets" | "test";
+export type PushKind = "payments" | "budgets" | "evening" | "test";
 
 /** Cuánto espera el servicio de push a un teléfono apagado antes de descartar el aviso. */
-const TTL_SECONDS: Record<PushKind, number> = { payments: 12 * 3600, budgets: 6 * 3600, test: 120 };
+const TTL_SECONDS: Record<PushKind, number> = { payments: 12 * 3600, budgets: 6 * 3600, evening: 3 * 3600, test: 120 };
 const MAX_FAILS = 5;
 const FETCH_TIMEOUT_MS = 10_000;
 
@@ -51,12 +51,14 @@ export async function sendToUser(userId: string, payload: PushPayload, kind: Pus
       select: {
         pushPayments: true,
         pushBudgets: true,
+        pushEvening: true,
         pushSubscriptions: { select: { id: true, endpoint: true, p256dh: true, auth: true, failCount: true } },
       },
     });
     if (!user) return result;
     if (kind === "payments" && !user.pushPayments) return result;
     if (kind === "budgets" && !user.pushBudgets) return result;
+    if (kind === "evening" && !user.pushEvening) return result;
 
     const data = buildPayload(payload);
     for (const sub of user.pushSubscriptions) {
