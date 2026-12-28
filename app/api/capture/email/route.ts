@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CAPTURE_ENABLED } from "@/lib/capture/enabled";
 import { handleEmailCapture, MAX_EMAIL_BODY, validCaptureSecret } from "@/lib/capture/email-service";
 import { prismaEmailCaptureRepo } from "@/lib/capture/repo";
 import { errorCode } from "@/lib/capture/errors";
@@ -9,6 +10,7 @@ import { logError } from "@/lib/monitoring/log-error";
  * (workers/email-capture) con "X-Capture-Secret". Nunca registra el contenido del correo.
  */
 export async function POST(request: Request) {
+  if (!CAPTURE_ENABLED) return NextResponse.json({ error: "No disponible" }, { status: 404 });
   const ok = await validCaptureSecret(request.headers.get("x-capture-secret"), process.env.CAPTURE_SECRET);
   if (!ok) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   if (Number(request.headers.get("content-length") ?? 0) > MAX_EMAIL_BODY) {

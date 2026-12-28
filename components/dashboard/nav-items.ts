@@ -1,3 +1,4 @@
+import { CAPTURE_ENABLED } from "@/lib/capture/enabled";
 /**
  * Definición centralizada de los ítems de navegación del dashboard.
  * Usada por Sidebar y cualquier otro componente de navegación.
@@ -23,7 +24,7 @@ export type NavIconName =
   | "feedback"
   | "inbox";
 
-export const NAV_ITEMS: NavItem[] = [
+const ALL_NAV_ITEMS: NavItem[] = [
   { label: "Dashboard",       href: "/dashboard",      icon: "dashboard"     },
   { label: "Por confirmar",   href: "/por-confirmar",  icon: "inbox"         },
   { label: "Cuentas",         href: "/cuentas",        icon: "wallets"       },
@@ -36,3 +37,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Usar como App",   href: "/usar-como-app",  icon: "install"       },
   { label: "Enviar comentario", href: "/comentarios",  icon: "feedback"      },
 ];
+
+export const NAV_ITEMS: NavItem[] = CAPTURE_ENABLED
+  ? ALL_NAV_ITEMS
+  : ALL_NAV_ITEMS.filter((item) => item.href !== "/por-confirmar");

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { CAPTURE_ENABLED } from "@/lib/capture/enabled";
 import { auth } from "@/lib/auth/config";
 import { getCaptureSettings } from "@/features/capture/queries";
 import ConnectView from "@/components/dashboard/capture/ConnectView";
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ConnectPage() {
+  if (!CAPTURE_ENABLED) notFound();
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) redirect("/login");

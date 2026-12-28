@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { CAPTURE_ENABLED } from "@/lib/capture/enabled";
 import { auth } from "@/lib/auth/config";
 import { getPendingExpenses } from "@/features/capture/queries";
 import { getCategories } from "@/features/transactions/queries";
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PendingPage() {
+  if (!CAPTURE_ENABLED) notFound();
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) redirect("/login");

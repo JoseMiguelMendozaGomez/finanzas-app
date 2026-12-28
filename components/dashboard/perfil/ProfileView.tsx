@@ -15,6 +15,7 @@ import DataExportCard from "./DataExportCard";
 import NotificationsToggle from "./NotificationsToggle";
 import ResetTransactionsCard from "./ResetTransactionsCard";
 import DeleteAccountCard from "./DeleteAccountCard";
+import { CAPTURE_ENABLED } from "@/lib/capture/enabled";
 
 interface ProfileViewProps {
   userId: string;
@@ -127,6 +128,7 @@ export default function ProfileView({
 
       <NotificationsToggle userId={userId} vapidKey={vapidKey} payments={pushPayments} budgets={pushBudgets} />
 
+      {CAPTURE_ENABLED && (
       <Link
         href="/conectar"
         data-link-conectar
@@ -140,6 +142,7 @@ export default function ProfileView({
         </span>
         <span aria-hidden="true" className="text-slate-400 text-xl">›</span>
       </Link>
+      )}
 
       <ChangePasswordForm hasPassword={hasPassword} />
 

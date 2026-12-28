@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CAPTURE_ENABLED } from "@/lib/capture/enabled";
 import { handleApiCapture, MAX_CAPTURE_BODY } from "@/lib/capture/service";
 import { prismaCaptureRepo } from "@/lib/capture/repo";
 import { logError } from "@/lib/monitoring/log-error";
@@ -9,6 +10,7 @@ import { errorCode } from "@/lib/capture/errors";
  * "Authorization: Bearer ivz_..." — sin cookies ni sesión. Ver lib/capture/service.ts.
  */
 export async function POST(request: Request) {
+  if (!CAPTURE_ENABLED) return NextResponse.json({ error: "No disponible" }, { status: 404 });
   const length = Number(request.headers.get("content-length") ?? 0);
   if (length > MAX_CAPTURE_BODY) return NextResponse.json({ error: "Cuerpo demasiado grande" }, { status: 413 });
   const text = await request.text().catch(() => "");

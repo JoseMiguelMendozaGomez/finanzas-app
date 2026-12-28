@@ -20,6 +20,7 @@ import { getUserNow } from "@/lib/utils/user-time";
 import { getTransfers, getWallets } from "@/features/wallets/queries";
 import { getRules } from "@/features/rules/queries";
 import { countPendingExpenses } from "@/features/capture/queries";
+import { CAPTURE_ENABLED } from "@/lib/capture/enabled";
 
 export const metadata: Metadata = {
   title: "Dashboard — Inverza",
@@ -75,7 +76,7 @@ export default async function DashboardPage({
       getMonthlyBudget(userId),
       getWallets(userId),
       getTransfers(userId),
-      countPendingExpenses(userId),
+      CAPTURE_ENABLED ? countPendingExpenses(userId) : 0,
     ]);
 
   const now = await getUserNow(); // en la zona horaria de la persona
