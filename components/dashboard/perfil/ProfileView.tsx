@@ -9,6 +9,7 @@ import {
 import AvatarUploader from "./AvatarUploader";
 import ChangePasswordForm from "./ChangePasswordForm";
 import SessionsCard from "./SessionsCard";
+import DataExportCard from "./DataExportCard";
 import ResetTransactionsCard from "./ResetTransactionsCard";
 import DeleteAccountCard from "./DeleteAccountCard";
 
@@ -117,6 +118,8 @@ export default function ProfileView({
       <ChangePasswordForm hasPassword={hasPassword} />
 
       <SessionsCard />
+
+      <DataExportCard />
 
       <ResetTransactionsCard
         transactionCount={transactionCount}

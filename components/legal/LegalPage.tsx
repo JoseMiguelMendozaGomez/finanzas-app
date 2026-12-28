@@ -50,6 +50,7 @@ export default function LegalPage({
         <footer className="pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-x-4 gap-y-1 text-slate-500 dark:text-slate-400">
           <Link href="/terminos" className="hover:underline">Términos y condiciones</Link>
           <Link href="/privacidad" className="hover:underline">Política de privacidad</Link>
+          <Link href="/seguridad" className="hover:underline">Seguridad</Link>
           <Link href="/instalar" className="hover:underline">Usar como App</Link>
         </footer>
       </article>

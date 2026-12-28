@@ -20,6 +20,10 @@ export default function Footer() {
             Privacidad
           </Link>{" "}
           ·{" "}
+          <Link href="/seguridad" className="underline hover:text-white">
+            Seguridad
+          </Link>{" "}
+          ·{" "}
           <Link href="/instalar" className="underline hover:text-white">
             Usar como App
           </Link>

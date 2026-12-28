@@ -100,6 +100,10 @@ export default function PrivacyPage() {
             <ul>
               <li>Una cookie de sesión, necesaria para mantenerte dentro de tu cuenta.</li>
               <li>Una cookie con tu zona horaria (por ejemplo «America/Panama»), para que «hoy» sea tu día.</li>
+              <li>
+                Una cookie con un número al azar que marca el navegador donde ya entraste (dura hasta 400 días). Si
+                alguien entra desde un navegador sin esa marca, te avisamos por correo.
+              </li>
               <li>Si llegaste por un enlace con etiqueta (por ejemplo, el de un video), una cookie que la guarda 30 días.</li>
               <li>
                 Preferencias en el navegador: tema claro u oscuro, montos ocultos, la última cuenta que usaste y si ya
@@ -124,8 +128,8 @@ export default function PrivacyPage() {
                 <Link href="/terminos">Términos</Link>, y con tu consentimiento al registrarte.
               </li>
               <li>
-                <strong>Seguridad</strong> (bloqueo por intentos fallidos, avisos de cambio de contraseña, cierre de
-                sesiones, registro de errores): por nuestro interés legítimo en proteger tu cuenta y el servicio.
+                <strong>Seguridad</strong> (bloqueo por intentos fallidos, avisos de cambio de contraseña y de inicio
+                de sesión desde un navegador nuevo, cierre de sesiones, registro de errores): por nuestro interés legítimo en proteger tu cuenta y el servicio.
               </li>
               <li>
                 <strong>Correos necesarios</strong>: recuperar tu contraseña y avisos de seguridad. No enviamos
@@ -163,8 +167,8 @@ export default function PrivacyPage() {
               <li>Tu cuenta y lo que registras: mientras tengas la cuenta.</li>
               <li>
                 Al eliminar la cuenta borramos de inmediato tu cuenta, tus registros, fotos y errores asociados. Las
-                copias de seguridad de nuestros proveedores pueden conservar datos por un período limitado hasta que se
-                renuevan.
+                copias de seguridad semanales (cifradas) pueden conservar tus datos hasta 60 días, cuando se borran
+                solas.
               </li>
               <li>Registros de errores: se borran automáticamente a los 30 días.</li>
               <li>Comentarios que nos envíes: mientras tengas la cuenta; se borran al eliminarla.</li>
@@ -179,15 +183,15 @@ export default function PrivacyPage() {
             <>
               <p>Donde sea que vivas, puedes:</p>
               <ul>
-                <li><strong>Acceder</strong> a tus datos: los ves en la app y puedes pedirnos una copia.</li>
+                <li><strong>Acceder</strong> a tus datos: los ves en la app y descargas una copia completa desde Perfil.</li>
                 <li><strong>Rectificar</strong> datos incorrectos: edita tu nombre, foto y registros en la app.</li>
                 <li>
                   <strong>Cancelar</strong> (eliminar) tus datos: borra movimientos o la cuenta completa desde Perfil.
                 </li>
                 <li><strong>Oponerte</strong> a un tratamiento concreto, cuando la ley lo permita.</li>
                 <li>
-                  <strong>Portabilidad</strong>: descarga tus movimientos en CSV desde Reportes o pídenos tus datos en un
-                  formato común.
+                  <strong>Portabilidad</strong>: descarga una copia completa de tus datos (JSON) desde Perfil →
+                  «Descargar mis datos», o tus movimientos en CSV desde Reportes.
                 </li>
                 <li><strong>Retirar tu consentimiento</strong> en cualquier momento, eliminando tu cuenta.</li>
               </ul>
@@ -204,13 +208,20 @@ export default function PrivacyPage() {
           id: "seguridad",
           title: "Cómo protegemos tus datos",
           body: (
+            <>
             <ul>
               <li>Conexión cifrada (HTTPS) en toda la app.</li>
               <li>Contraseñas guardadas con hash; nunca en texto.</li>
               <li>Bloqueo temporal tras 5 intentos fallidos y aviso por correo.</li>
+              <li>Aviso por correo cuando se entra a tu cuenta desde un navegador nuevo o se descarga una copia de tus datos.</li>
+              <li>Copia de seguridad semanal de la base, cifrada, que se borra a los 60 días.</li>
               <li>Cambiar la contraseña cierra todas tus sesiones; también puedes cerrarlas a mano desde Perfil.</li>
               <li>Cada consulta verifica que los datos sean tuyos antes de mostrarlos o cambiarlos.</li>
             </ul>
+            <p>
+              Lo explicamos con más detalle en <Link href="/seguridad">Seguridad</Link>.
+            </p>
+            </>
           ),
         },
         {

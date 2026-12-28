@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { signOutEverywhereAction } from "@/features/profile/actions";
 
 /** Seguridad de Perfil: cerrar la sesión en todos los dispositivos (también en este). */
@@ -18,7 +19,8 @@ export default function SessionsCard() {
         </p>
         <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">
           Cambiar tu contraseña también cierra todas las sesiones. Después de 5 intentos fallidos bloqueamos la cuenta 15
-          minutos y te avisamos por correo.
+          minutos y te avisamos por correo. También te avisamos cuando alguien entra desde un navegador nuevo.{" "}
+          <Link href="/seguridad" className="underline">Cómo protegemos tu cuenta</Link>.
         </p>
       </div>
       {confirming ? (

@@ -13,6 +13,7 @@ import { cleanRef, REF_COOKIE } from "@/lib/analytics";
 import { hasBrowserSession } from "@/lib/auth/browser-session";
 import { allowRequest } from "@/lib/security/rate-limit";
 import { TooManyLogins } from "@/lib/auth/limits";
+import { alertIfNewDevice } from "@/lib/auth/new-device";
 
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_MINUTES = 15;
@@ -151,6 +152,8 @@ const nextAuth = NextAuth(() => ({
         token.exp = Math.floor(Date.now() / 1000) + maxAgeSeconds;
         // Con Google, "user" viene de la base (adapter) y también trae sessionVersion.
         token.sv = "sessionVersion" in user ? Number(user.sessionVersion) || 0 : 0;
+        // Aviso por correo si entra desde un navegador que la cuenta no había usado.
+        if (user.id) await alertIfNewDevice(user.id);
         return token;
       }
 
