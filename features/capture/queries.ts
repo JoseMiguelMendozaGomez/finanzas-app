@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma/client";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { generateEmailAlias } from "@/lib/capture/token";
 
-export const CAPTURE_EMAIL_DOMAIN = "captura.inverza.dev";
+export const CAPTURE_EMAIL_DOMAIN = "inverza.dev";
 
 /** Gastos por confirmar, el más reciente primero (máx. 200). */
 export async function getPendingExpenses(userId: string) {

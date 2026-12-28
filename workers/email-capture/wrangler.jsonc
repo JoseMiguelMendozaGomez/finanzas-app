@@ -1,5 +1,6 @@
 // Worker de captura por correo (separado de la app de OpenNext).
-// Email Routing de captura.inverza.dev → regla catch-all → este Worker.
+// Email Routing de inverza.dev (dominio raíz) → regla catch-all → este Worker.
+// Solo acepta direcciones de captura (16 caracteres [a-z0-9]); cualquier otra se rechaza.
 // Secreto: `npx wrangler secret put CAPTURE_SECRET` (el mismo valor que en el Worker de la app).
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",

@@ -410,7 +410,7 @@ model NotificationLog {
 }
 
 /// Captura automática de gastos: una fila por usuario con su clave para el atajo de Apple Pay
-/// y su dirección personal de correo (<emailAlias>@captura.inverza.dev).
+/// y su dirección personal de correo (<emailAlias>@inverza.dev).
 /// La clave se muestra una sola vez; aquí queda solo su SHA-256. Revocar apaga las dos vías
 /// (clave y correo); generar otra clave las vuelve a encender con la misma dirección.
 model CaptureToken {

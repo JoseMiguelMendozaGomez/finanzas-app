@@ -1,4 +1,4 @@
-// Recibe los correos de <alias>@captura.inverza.dev y los manda a la app (POST /api/capture/email).
+// Recibe los correos de <alias>@inverza.dev y los manda a la app (POST /api/capture/email).
 // Reglas: máx. 200 KB por correo, texto recortado a 20 KB, un solo reintento, timeout corto y
 // NUNCA se registra el contenido (ni remitente, ni asunto, ni texto): solo códigos de estado.
 import PostalMime from "postal-mime";
@@ -13,7 +13,7 @@ const MAX_RAW_BYTES = 200 * 1024;
 const MAX_TEXT_CHARS = 20 * 1024;
 const TIMEOUT_MS = 8000;
 
-/** "abc+banco@captura.inverza.dev" → "abc" (se ignora la etiqueta +algo). */
+/** "abc+banco@inverza.dev" → "abc" (se ignora la etiqueta +algo). */
 export function aliasOf(to: string): string {
   return to.split("@")[0].split("+")[0].trim().toLowerCase();
 }

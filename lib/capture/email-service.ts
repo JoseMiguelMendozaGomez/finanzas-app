@@ -1,4 +1,4 @@
-// Correos reenviados a <alias>@captura.inverza.dev. El Worker de correo (workers/email-capture)
+// Correos reenviados a <alias>@inverza.dev. El Worker de correo (workers/email-capture)
 // los lee y los manda aquí con un secreto compartido. Se guardan SOLO campos interpretados:
 // ni el texto, ni el asunto, ni el remitente llegan a la base ni a los logs.
 import { z } from "zod";

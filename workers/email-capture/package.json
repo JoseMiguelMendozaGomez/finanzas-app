@@ -2,9 +2,12 @@
   "name": "inverza-email-capture",
   "version": "0.1.0",
   "private": true,
-  "description": "Worker de Cloudflare que recibe los correos reenviados a <alias>@captura.inverza.dev y los manda a la app.",
+  "description": "Worker de Cloudflare que recibe los correos reenviados a <alias>@inverza.dev y los manda a la app.",
   "scripts": {
     "deploy": "wrangler deploy",
     "check": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "postal-mime": "^4.3.1"
   }
 }

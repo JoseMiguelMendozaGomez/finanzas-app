@@ -1,5 +1,6 @@
 "use server";
 
+import { CAPTURE_EMAIL_DOMAIN } from "@/features/capture/queries";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
 import { sendEmail } from "@/lib/email/send";
@@ -151,7 +152,7 @@ export async function exportMyDataAction(): Promise<ExportResult> {
       capturaAutomatica: capture
         ? {
             claveActiva: Boolean(capture.tokenHash) && !capture.revokedAt,
-            direccionDeCorreo: `${capture.emailAlias}@captura.inverza.dev`,
+            direccionDeCorreo: `${capture.emailAlias}@${CAPTURE_EMAIL_DOMAIN}`,
             ultimaCaptura: at(capture.lastUsedAt),
             correosNoEntendidos: capture.unparsedCount,
           }

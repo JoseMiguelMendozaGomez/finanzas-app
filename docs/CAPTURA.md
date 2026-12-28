@@ -41,10 +41,12 @@ con un toque. Configuración del usuario en `/conectar` (desde Perfil › Captur
    `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 3. En la app: `npx wrangler secret put CAPTURE_SECRET` (pega el secreto) y publicar.
 4. En `workers/email-capture/`: instalar dependencias, `npx wrangler secret put CAPTURE_SECRET` (el mismo valor) y `npx wrangler deploy`.
-5. Email Routing: ver la sección de dominio de correo abajo (decisión pendiente).
+5. Email Routing en el dominio raíz `inverza.dev`: activar (Cloudflare agrega MX y SPF en la raíz, que no tenía
+   correo) y crear la regla **catch-all → Send to a Worker → `inverza-email-capture`**.
 
-## Dominio de correo (decisión pendiente)
+## Dominio de correo
 
-La documentación de Cloudflare (Email Service › Configure subdomains, 2026-12) dice: *"Catch-all rules are only
-available for the apex domain."* En un subdominio como `captura.inverza.dev` solo hay reglas literales (una por
-dirección), así que una regla catch-all hacia el Worker **no** funciona ahí. Opciones en el reporte de entrega.
+Las direcciones son `<alias>@inverza.dev`. Cloudflare solo permite catch-all en el dominio raíz
+(*"Catch-all rules are only available for the apex domain."*), por eso no se usa un subdominio.
+Cualquier otra dirección de inverza.dev que llegue al Worker se rechaza; si algún día quieres una dirección
+real (p. ej. hola@inverza.dev), créale su propia regla: las reglas exactas ganan al catch-all.
