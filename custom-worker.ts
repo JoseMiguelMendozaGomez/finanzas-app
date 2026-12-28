@@ -11,7 +11,7 @@ import { default as handler } from "./.open-next/worker.js";
 // @ts-ignore -- clases que OpenNext exporta y wrangler espera encontrar
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
-type Env = { AUTH_URL?: string; CRON_SECRET?: string; AUTH_SECRET?: string };
+type Env = { AUTH_URL?: string; CRON_SECRET?: string; AUTH_SECRET?: string; APP_ENV?: string };
 type Ctx = { waitUntil(p: Promise<unknown>): void };
 
 /** Dirección oficial: la vieja de workers.dev y www redirigen aquí, conservando la ruta. */
@@ -21,7 +21,14 @@ const CANONICAL_HOST = "inverza.dev";
 const PUSH_CRON = "0 * * * *";
 
 export default {
-  fetch(request: Request, env: Env, ctx: Ctx) {
+  async fetch(request: Request, env: Env, ctx: Ctx) {
+    // Worker de prueba (finanzas-app-staging): sin redirección a producción y fuera de Google.
+    if (env.APP_ENV === "staging") {
+      const res: Response = await handler.fetch(request, env, ctx);
+      const out = new Response(res.body, res);
+      out.headers.set("X-Robots-Tag", "noindex, nofollow");
+      return out;
+    }
     const url = new URL(request.url);
     if (url.hostname.endsWith(".workers.dev") || url.hostname === `www.${CANONICAL_HOST}`) {
       url.hostname = CANONICAL_HOST;

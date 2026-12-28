@@ -8,7 +8,7 @@ Worker de prueba y solo pasa a inverza.dev cuando el dueño lo aprueba.
 | Rama | Para qué | Se publica en |
 |---|---|---|
 | `main` | Lo que está en producción. Solo recibe mezclas desde `develop` (o un `hotfix/*`). | **inverza.dev** (Worker `finanzas-app`) |
-| `develop` | Lo que se está probando. Recibe las funciones terminadas. | **Worker de prueba** (`finanzas-app-staging`, por crear) |
+| `develop` | Lo que se está probando. Recibe las funciones terminadas. | **Worker de prueba** (`finanzas-app-staging`) |
 | `feature/<nombre>` | Una función nueva. Sale de `develop`. | Nada (se prueba en local) |
 | `hotfix/<nombre>` | Arreglo urgente de producción. Sale de `main`. | Prueba y luego producción |
 
@@ -22,7 +22,10 @@ del mismo Worker de producción.
    `npx tsc --noEmit -p .` · `npx eslint app components features lib tests --quiet` · `npm test` ·
    `npx next build` · las pruebas E2E que toquen la función (`e2e/`).
 3. Si hay migración: se genera, se muestra el SQL y el dueño la aplica **primero en la base de prueba**.
-4. Mezclar en `develop` y publicar en el Worker de prueba.
+4. Mezclar en `develop` y publicar en el Worker de prueba:
+   `npx opennextjs-cloudflare build && npx opennextjs-cloudflare deploy --env staging`
+   → https://finanzas-app-staging.proyectos-jose-mendoza.workers.dev (base de Supabase aparte,
+   bucket `inverza-fotos-prueba`, sin tareas programadas, fuera de Google).
 5. **El dueño prueba** en la dirección de prueba (celular y escritorio).
 6. Solo cuando el dueño dice «pásalo a producción»:
    - el dueño aplica la migración en la base de producción (si hay);

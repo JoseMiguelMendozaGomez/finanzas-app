@@ -45,5 +45,34 @@
   "observability": { "enabled": true },
   // Correos de recordatorio: todos los días a las 13:00 UTC (8:00 a. m. en Panamá).
   // Avisos push: cada hora en punto; solo se envía a quien son las 9 en su zona (custom-worker.ts).
-  "triggers": { "crons": ["0 13 * * *", "0 * * * *"] }
+  "triggers": { "crons": ["0 13 * * *", "0 * * * *"] },
+
+  // Worker de PRUEBA (rama develop). Publicar con:
+  //   npx opennextjs-cloudflare build && npx opennextjs-cloudflare deploy --env staging
+  // Base de datos aparte (otro proyecto de Supabase) y bucket de fotos aparte. Sin dominio propio
+  // ni tareas programadas: no envía correos de recordatorio ni avisos solos.
+  // Secretos aparte: npx wrangler secret put <NOMBRE> --env staging
+  "env": {
+    "staging": {
+      "name": "finanzas-app-staging",
+      "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "inverza-fotos-prueba" }],
+      "ratelimits": [
+        { "name": "AUTH_LIMITER", "namespace_id": "2001", "simple": { "limit": 10, "period": 60 } },
+        { "name": "FORMS_LIMITER", "namespace_id": "2002", "simple": { "limit": 5, "period": 60 } }
+      ],
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "finanzas-app-staging" }],
+      "vars": {
+        "APP_ENV": "staging",
+        "AUTH_TRUST_HOST": "true",
+        "AUTH_URL": "https://finanzas-app-staging.proyectos-jose-mendoza.workers.dev",
+        "NEXTAUTH_URL": "https://finanzas-app-staging.proyectos-jose-mendoza.workers.dev",
+        "EMAIL_FROM": "Inverza (prueba) <no-responder@inverza.dev>",
+        "NEXT_PUBLIC_VAPID_PUBLIC_KEY": "BIMyIDiCWnjB3KiDwG4r8PNOU3H1m3m062exL-qV1vijfSsiLnSAvZ5ONDBRrhTsAX4yAR0WRl7YBanXV0Eey_U",
+        "VAPID_SUBJECT": "mailto:scriptraptorpty@gmail.com"
+      },
+      "routes": [],
+      "workers_dev": true,
+      "triggers": { "crons": [] }
+    }
+  }
 }
