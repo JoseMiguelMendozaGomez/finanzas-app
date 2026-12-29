@@ -104,23 +104,24 @@ export default function DashboardOverview({
   else if (nearBudget.length) budgetAlerts.push(`Casi llegas al presupuesto en ${nearBudget.map((b) => b.name).join(", ")}.`);
   const budgetAlertOver = totalBudget?.status === "over" || overBudget.length > 0;
 
+  // Lado a lado solo si caben sin partir el texto; si no, uno debajo del otro (mismo tamaño).
   const quickActions = (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="@container"><div className="grid grid-cols-1 @[19.5rem]:grid-cols-2 gap-3">
       <Link
         href={QUICK_ADD_LINKS.EXPENSE}
-        className="flex items-center justify-center gap-2 h-12 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-sm text-sm font-semibold text-red-700 dark:text-red-400 hover:shadow-md active:scale-[0.98] transition"
+        className="flex items-center justify-center gap-2 h-12 px-3 whitespace-nowrap rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-sm text-sm font-semibold text-red-700 dark:text-red-400 hover:shadow-md active:scale-[0.98] transition"
       >
-        <span className="w-6 h-6 rounded-full bg-red-50 dark:bg-red-500/15 flex items-center justify-center" aria-hidden="true">−</span>
+        <span className="shrink-0 w-6 h-6 rounded-full bg-red-50 dark:bg-red-500/15 flex items-center justify-center" aria-hidden="true">−</span>
         Registrar gasto
       </Link>
       <Link
         href={QUICK_ADD_LINKS.INCOME}
-        className="flex items-center justify-center gap-2 h-12 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-sm text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:shadow-md active:scale-[0.98] transition"
+        className="flex items-center justify-center gap-2 h-12 px-3 whitespace-nowrap rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-sm text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:shadow-md active:scale-[0.98] transition"
       >
-        <span className="w-6 h-6 rounded-full bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center" aria-hidden="true">+</span>
+        <span className="shrink-0 w-6 h-6 rounded-full bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center" aria-hidden="true">+</span>
         Registrar ingreso
       </Link>
-    </div>
+    </div></div>
   );
 
   return (
