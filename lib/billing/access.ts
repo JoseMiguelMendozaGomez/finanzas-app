@@ -2,7 +2,7 @@
 // y se aplica en el servidor: el layout decide qué pantalla ver y cada acción que guarda
 // datos pregunta a `writeBlockedMessage` antes de escribir.
 import { cache } from "react";
-import { prisma } from "@/lib/prisma/client";
+import { getUserRow } from "@/lib/auth/current-user";
 import { isAdminEmail } from "@/lib/monitoring/admin";
 import { billingEnabled } from "./config";
 
@@ -11,14 +11,7 @@ export { accessFor, type Access, type SubscriptionRow } from "./rules";
 
 export const getAccess = cache(async function getAccess(userId: string): Promise<Access> {
   if (!billingEnabled()) return { kind: "free", canWrite: true };
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      email: true,
-      billingExempt: true,
-      subscription: { select: { status: true, trialEndsAt: true, currentPeriodEnd: true, cancelAt: true } },
-    },
-  });
+  const user = await getUserRow(userId);
   if (!user) return { kind: "none", canWrite: false };
   return accessFor({ enabled: true, exempt: user.billingExempt || isAdminEmail(user.email), sub: user.subscription });
 });

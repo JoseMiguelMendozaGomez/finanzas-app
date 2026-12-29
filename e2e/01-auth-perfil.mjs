@@ -186,6 +186,7 @@ for (const vp of ["escritorio", "movil"]) {
     const f = path.join(OUT, "no-imagen.png");
     fs.writeFileSync(f, "esto es texto, no una imagen");
     await page.goto(BASE + "/perfil");
+    await page.waitForLoadState("networkidle"); // que la página ya responda al elegir archivo
     await page.locator('input[name="photo"]').setInputFiles(f);
     await page.getByRole("alert").first().waitFor({ timeout: 10000 });
     avatarCases.push(await page.getByRole("alert").first().innerText());
@@ -200,6 +201,7 @@ for (const vp of ["escritorio", "movil"]) {
     const f = path.join(OUT, "enorme.jpg");
     fs.writeFileSync(f, big);
     await page.goto(BASE + "/perfil");
+    await page.waitForLoadState("networkidle"); // que la página ya responda al elegir archivo
     await page.locator('input[name="photo"]').setInputFiles(f);
     await page.waitForTimeout(5000);
     const a = await D.q(`select length(a.data) n from "UserAvatar" a join "User" u on u.id=a."userId" where u.email=$1`, [email]);
