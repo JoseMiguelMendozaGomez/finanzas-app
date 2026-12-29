@@ -8,6 +8,8 @@ import { PLAN_FEATURES, PLAN_PRICE_LABEL, TRIAL_DAYS } from "@/lib/billing/plan"
 import { logoutAction } from "@/features/auth/actions";
 import { LogoLockup } from "@/components/brand/Logo";
 import PaddleCheckoutButton from "@/components/billing/PaddleCheckoutButton";
+import DeleteAccountCard from "@/components/dashboard/perfil/DeleteAccountCard";
+import { getProfile } from "@/features/profile/queries";
 
 export const metadata: Metadata = {
   title: "Tu suscripción — Inverza",
@@ -26,14 +28,14 @@ export default async function SuscripcionPage() {
   const email = session?.user?.email;
   if (!userId || !email) redirect("/login");
 
-  const access = await getAccess(userId);
+  const [access, profile] = await Promise.all([getAccess(userId), getProfile(userId)]);
   if (access.kind !== "none" && access.kind !== "ended") redirect("/dashboard");
 
   const returning = access.kind === "ended";
   const paddle = paddleClientConfig(!returning);
 
   return (
-    <main className="min-h-dvh bg-gradient-to-b from-blue-950 via-blue-900 to-slate-50 dark:to-slate-950 px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))]">
+    <main className="min-h-dvh bg-slate-50 dark:bg-slate-950 bg-gradient-to-b from-blue-950 via-blue-900 to-slate-50 dark:to-slate-950 bg-no-repeat [background-size:100%_max(100dvh,54rem)] px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))]">
       <div className="max-w-md mx-auto">
         <Link href="/" aria-label="Inverza — inicio" className="inline-flex">
           <LogoLockup variant="dark" className="h-10 w-auto" />
@@ -109,6 +111,14 @@ export default async function SuscripcionPage() {
             Cerrar sesión
           </button>
         </form>
+
+        {/* Sin suscripción no se llega a Perfil: aquí también se puede borrar la cuenta (privacidad). */}
+        <details data-delete-account className="mt-4 text-center">
+          <summary className="cursor-pointer text-xs text-slate-400 dark:text-slate-500 underline">Eliminar mi cuenta</summary>
+          <div className="mt-4 text-left">
+            <DeleteAccountCard hasPassword={profile?.hasPassword ?? true} />
+          </div>
+        </details>
       </div>
     </main>
   );

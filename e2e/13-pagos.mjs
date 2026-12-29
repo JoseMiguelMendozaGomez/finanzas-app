@@ -381,6 +381,24 @@ await ctx.close();
   await c3.close();
 }
 
+// ── Sin pagar (solo ve la pantalla de suscripción) también puede borrar su cuenta ──
+{
+  const c4 = await newContext(browser, "movil");
+  const p4 = await c4.newPage();
+  watch(p4, s, "movil", [/127\.0\.0\.1:8791/]);
+  await s.check("Sin suscripción puede eliminar su cuenta desde /suscripcion", async () => {
+    const E = await registerToPaywall(p4);
+    expect(await userIdOf(E), "no se creó");
+    await p4.locator("[data-delete-account] summary").click();
+    await p4.getByRole("button", { name: "Eliminar mi cuenta" }).click();
+    await p4.locator("#deleteAccountPassword").fill(PASSWORD);
+    await shot(p4, "suscripcion-eliminar-movil");
+    await Promise.all([p4.waitForURL("**/?cuenta=eliminada", { timeout: 30000 }), p4.getByRole("button", { name: "Sí, eliminar mi cuenta" }).click()]);
+    expect(!(await userIdOf(E)), "la cuenta sigue en la base");
+  }, { page: p4, vp: "movil" });
+  await c4.close();
+}
+
 await D.end();
 await browser.close();
 fake.close();
