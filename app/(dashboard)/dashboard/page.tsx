@@ -6,8 +6,8 @@ import {
   getAllTransactions,
   getCategories,
   getTransactionsByType,
-  getTransactionTotal,
 } from "@/features/transactions/queries";
+import { getAllTimeTotal } from "@/features/transactions/recurrence";
 import { getGoals } from "@/features/goals/queries";
 import { getReminders } from "@/features/reminders/queries";
 import { getProfile } from "@/features/profile/queries";
@@ -44,10 +44,9 @@ export default async function DashboardPage({
   // Registro de ingresos o gastos: solo lo que ese formulario necesita.
   if (view) {
     const type = view === "income" ? "INCOME" : "EXPENSE";
-    const [categories, transactions, total, wallets, rules] = await Promise.all([
+    const [categories, transactions, wallets, rules] = await Promise.all([
       getCategories(userId, type),
       getTransactionsByType(userId, type),
-      getTransactionTotal(userId, type),
       getWallets(userId),
       getRules(userId),
     ]);
@@ -56,18 +55,17 @@ export default async function DashboardPage({
         view={view}
         categories={categories}
         transactions={transactions}
-        total={total}
+        total={getAllTimeTotal(transactions, type)}
         wallets={wallets.filter((w) => !w.archived)}
         rules={rules.filter((r) => r.categoryType === type)}
       />
     );
   }
 
-  const [transactions, incomeTotal, expenseTotal, goals, reminders, budgets, expenseCategories, profile, monthlyBudget, wallets, transfers, pendingCount] =
+  // Los totales se calculan con los movimientos ya cargados (antes eran dos lecturas completas más).
+  const [transactions, goals, reminders, budgets, expenseCategories, profile, monthlyBudget, wallets, transfers, pendingCount] =
     await Promise.all([
       getAllTransactions(userId),
-      getTransactionTotal(userId, "INCOME"),
-      getTransactionTotal(userId, "EXPENSE"),
       getGoals(userId),
       getReminders(userId),
       getBudgets(userId),
@@ -102,7 +100,7 @@ export default async function DashboardPage({
       view="overview"
       overview={{
         data: overview,
-        allTimeBalance: incomeTotal - expenseTotal,
+        allTimeBalance: getAllTimeTotal(transactions, "INCOME") - getAllTimeTotal(transactions, "EXPENSE"),
         budgets: budgetProgress,
         totalBudget: computeTotalBudget(transactions, monthlyBudget, now.getUTCFullYear(), now.getUTCMonth()),
         wallets: activeWallets.length

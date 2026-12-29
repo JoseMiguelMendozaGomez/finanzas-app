@@ -1,26 +1,13 @@
 import { cache } from "react";
 import { prisma } from "@/lib/prisma/client";
+import { getUserRow } from "@/lib/auth/current-user";
 
 export const getProfile = cache(async function getProfile(userId: string) {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      name: true,
-      email: true,
-      createdAt: true,
-      termsAcceptedAt: true,
-      emailVerified: true,
-      hashedPassword: true,
-      pushPayments: true,
-      pushBudgets: true,
-      pushEvening: true,
-      avatar: { select: { updatedAt: true } },
-    },
-  });
+  const user = await getUserRow(userId);
   if (!user) return null;
   // Solo se expone si tiene contraseña (quien entró con Google no tiene); el hash nunca sale de aquí.
-  const { hashedPassword, ...rest } = user;
-  return { ...rest, hasPassword: hashedPassword !== null };
+  const { name, email, createdAt, termsAcceptedAt, emailVerified, hashedPassword, pushPayments, pushBudgets, pushEvening, avatar } = user;
+  return { name, email, createdAt, termsAcceptedAt, emailVerified, pushPayments, pushBudgets, pushEvening, avatar, hasPassword: hashedPassword !== null };
 });
 
 export async function getAvatar(userId: string) {
