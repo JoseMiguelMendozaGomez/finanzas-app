@@ -138,6 +138,10 @@ for (const vp of ["escritorio", "movil"]) {
     expect((await G("Viaje E2E")).c === "200.00", "quedó en negativo o cambió");
     const txt = await page.locator("main").innerText();
     expect(/no puedes|más de lo|solo tienes|insuficiente|mayor/i.test(txt), "no hay mensaje");
+    // Tras el rechazo el formulario sigue abierto (con el error): se cierra para la prueba siguiente.
+    // (Con el formulario abierto la tarjeta no muestra «Editar meta», así que se busca por el formulario.)
+    const g = await G("Viaje E2E");
+    await page.locator("form", { has: page.locator(`#withdraw-${g.id}`) }).getByRole("button", { name: "Cancelar" }).click();
   }, { page, vp });
   await met.check("Pasarse de la meta (aportar 900 → 1100 de 1000) y completarla", async () => {
     await move("Viaje E2E", "contribute", 900);

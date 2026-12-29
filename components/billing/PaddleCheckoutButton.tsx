@@ -72,8 +72,8 @@ export default function PaddleCheckoutButton({
         const r = await syncCheckoutAction(transactionId);
         if (r.ok) {
           window.Paddle?.Checkout.close();
+          // La acción ya invalidó la caché (revalidatePath): basta con navegar, sin refresh extra.
           router.replace("/dashboard?bienvenida=1");
-          router.refresh();
           return;
         }
       }
