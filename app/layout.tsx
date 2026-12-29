@@ -52,7 +52,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <script dangerouslySetInnerHTML={{ __html: HIDE_MONEY_SCRIPT + INSTALL_PROMPT_SCRIPT + TIME_ZONE_SCRIPT + REF_SCRIPT }} />
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <ServiceWorkerRegistration />
           {children}
         </ThemeProvider>

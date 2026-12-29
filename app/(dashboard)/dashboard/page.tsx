@@ -135,13 +135,6 @@ export default async function DashboardPage({
           .map((r) => ({ id: r.id, title: r.title, dueDate: r.dueDate.toISOString(), status: r.status })),
         userName: profile?.name ?? null,
         pendingCount,
-        onboarding: {
-          hasExpense: transactions.some((t) => t.type === "EXPENSE"),
-          hasIncome: transactions.some((t) => t.type === "INCOME"),
-          hasWallet: wallets.length > 0,
-          hasBudget: budgets.length > 0 || monthlyBudget != null,
-          hasReminder: reminders.length > 0,
-        },
       }}
     />
   );
