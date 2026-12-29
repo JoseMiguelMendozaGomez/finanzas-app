@@ -4,7 +4,6 @@ import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma/client";
-import { getUserRow } from "@/lib/auth/current-user";
 import { verifyPassword } from "@/lib/auth/password";
 import { loginSchema } from "@/features/auth/schemas";
 import { sendEmail } from "@/lib/email/send";
@@ -165,8 +164,10 @@ const nextAuth = NextAuth(() => ({
       if (token.rememberMe === false && !(await hasBrowserSession())) return null;
 
       if (token.id) {
-        // La misma lectura que usan el perfil y la suscripción en esta visita (una sola ida a la base).
-        const current = await getUserRow(token.id as string);
+        const current = await prisma.user.findUnique({
+          where: { id: token.id as string },
+          select: { sessionVersion: true },
+        });
         if (!current || current.sessionVersion !== (Number(token.sv) || 0)) return null;
       }
 

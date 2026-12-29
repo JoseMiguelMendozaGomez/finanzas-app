@@ -290,7 +290,6 @@ await attempt("Importar movimientos en la categoría de A", [[B.category.id, A.c
   const p = path.join(OUT, "csv", "aislamiento.csv");
   fs.writeFileSync(p, "Fecha,Descripción,Monto\n2026-12-21,importado intruso,-4\n");
   await page.goto(`${BASE}/importar`);
-  await page.waitForLoadState("networkidle"); // que la página ya responda al elegir archivo
   await page.locator("#import-file").setInputFiles(p);
   await page.waitForTimeout(1200);
   await page.locator("#map-def-exp").selectOption({ label: "Comida" }).catch(() => {});
