@@ -13,7 +13,7 @@ import type { WalletKindValue } from "@/features/wallets/balances";
 import WalletIcon from "@/components/dashboard/wallets/WalletIcon";
 import AchievementsCard from "@/components/dashboard/AchievementsCard";
 import NavIcon from "@/components/dashboard/NavIcon";
-import OnboardingChecklist, { type OnboardingProgress } from "@/components/dashboard/OnboardingChecklist";
+import GuidedTour from "@/components/dashboard/GuidedTour";
 import type { CategoryIconName } from "@/features/transactions/default-categories";
 import { MONTH_NAMES, addMonths } from "@/lib/utils/dates";
 import { dueDateStatus } from "@/lib/utils/reminders";
@@ -51,7 +51,6 @@ interface DashboardOverviewProps {
   goals: OverviewGoal[];
   reminders: OverviewReminder[];
   userName: string | null;
-  onboarding: OnboardingProgress;
   /** Gastos capturados (Apple Pay / correo) que esperan confirmación. */
   pendingCount?: number;
 }
@@ -78,7 +77,6 @@ export default function DashboardOverview({
   goals,
   reminders,
   userName,
-  onboarding,
   pendingCount = 0,
 }: DashboardOverviewProps) {
   // Saludo y fecha en el cliente: la hora local solo existe en el navegador
@@ -105,6 +103,25 @@ export default function DashboardOverview({
   if (overBudget.length) budgetAlerts.push(`Te pasaste del presupuesto en ${overBudget.map((b) => b.name).join(", ")}.`);
   else if (nearBudget.length) budgetAlerts.push(`Casi llegas al presupuesto en ${nearBudget.map((b) => b.name).join(", ")}.`);
   const budgetAlertOver = totalBudget?.status === "over" || overBudget.length > 0;
+
+  const quickActions = (
+    <div className="grid grid-cols-2 gap-3">
+      <Link
+        href={QUICK_ADD_LINKS.EXPENSE}
+        className="flex items-center justify-center gap-2 h-12 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-sm text-sm font-semibold text-red-700 dark:text-red-400 hover:shadow-md active:scale-[0.98] transition"
+      >
+        <span className="w-6 h-6 rounded-full bg-red-50 dark:bg-red-500/15 flex items-center justify-center" aria-hidden="true">−</span>
+        Registrar gasto
+      </Link>
+      <Link
+        href={QUICK_ADD_LINKS.INCOME}
+        className="flex items-center justify-center gap-2 h-12 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-sm text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:shadow-md active:scale-[0.98] transition"
+      >
+        <span className="w-6 h-6 rounded-full bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center" aria-hidden="true">+</span>
+        Registrar ingreso
+      </Link>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
@@ -136,7 +153,19 @@ export default function DashboardOverview({
         </Link>
       )}
 
-      <OnboardingChecklist progress={onboarding} firstVisit={!data.hasAnyTransaction} />
+      <GuidedTour enabled={!data.hasAnyTransaction} />
+
+      {!data.hasAnyTransaction && (
+        <section data-first-visit className="rounded-3xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-sm p-6 sm:p-8 space-y-4">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50">Empieza con tu primer gasto</h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              Anota lo que gastes hoy, aunque sea un café. En pocos días verás a dónde se va tu plata.
+            </p>
+          </div>
+          {quickActions}
+        </section>
+      )}
 
       {!data.hasAnyTransaction ? null : (
         <>
@@ -181,23 +210,7 @@ export default function DashboardOverview({
             </div>
           </section>
 
-          {/* Acciones rápidas */}
-          <div className="grid grid-cols-2 gap-3">
-            <Link
-              href={QUICK_ADD_LINKS.EXPENSE}
-              className="flex items-center justify-center gap-2 h-12 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-sm text-sm font-semibold text-red-700 dark:text-red-400 hover:shadow-md active:scale-[0.98] transition"
-            >
-              <span className="w-6 h-6 rounded-full bg-red-50 dark:bg-red-500/15 flex items-center justify-center" aria-hidden="true">−</span>
-              Registrar gasto
-            </Link>
-            <Link
-              href={QUICK_ADD_LINKS.INCOME}
-              className="flex items-center justify-center gap-2 h-12 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shadow-sm text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:shadow-md active:scale-[0.98] transition"
-            >
-              <span className="w-6 h-6 rounded-full bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center" aria-hidden="true">+</span>
-              Registrar ingreso
-            </Link>
-          </div>
+          {quickActions}
 
           {/* Aviso de presupuestos */}
           {budgetAlerts.length > 0 && (

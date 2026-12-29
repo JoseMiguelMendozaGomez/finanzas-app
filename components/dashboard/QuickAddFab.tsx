@@ -69,6 +69,7 @@ export default function QuickAddFab() {
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
+          data-tour="anotar"
           aria-expanded={open}
           aria-label={open ? "Cerrar menú de nuevo movimiento" : "Agregar movimiento"}
           className="w-14 h-14 rounded-full bg-blue-600 text-white shadow-xl shadow-blue-600/30 flex items-center justify-center active:scale-95 transition-transform"

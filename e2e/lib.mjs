@@ -103,8 +103,12 @@ const pathOf = (page) => {
   }
 };
 
-export async function newContext(browser, vp, extra = {}) {
-  return browser.newContext({ ...VIEWPORTS[vp], timezoneId: "America/Panama", locale: "es-PA", ...extra });
+// El recorrido guiado de bienvenida taparía la pantalla en las demás suites: se marca como visto.
+// Para probarlo, pasar { tour: true }.
+export async function newContext(browser, vp, { tour = false, ...extra } = {}) {
+  const ctx = await browser.newContext({ ...VIEWPORTS[vp], timezoneId: "America/Panama", locale: "es-PA", ...extra });
+  if (!tour) await ctx.addInitScript(() => { try { localStorage.setItem("inverza-recorrido-v1", "1"); } catch {} });
+  return ctx;
 }
 
 export async function launch() {

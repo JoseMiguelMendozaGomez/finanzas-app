@@ -25,6 +25,7 @@ export default function DashboardTopbar({
       {/* Botón hamburguesa — solo mobile */}
       <button
         onClick={onMenuClick}
+        data-tour="menu"
         className="relative lg:hidden w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors shrink-0"
         aria-label={pendingCount > 0 ? `Abrir menú de navegación (${pendingCount} por confirmar)` : "Abrir menú de navegación"}
       >
@@ -64,7 +65,7 @@ export default function DashboardTopbar({
       </div>
 
       {/* Registrar rápido — en computadora (en el celular está el botón flotante) */}
-      <div className="hidden lg:flex items-center gap-2 mr-1">
+      <div data-tour="anotar" className="hidden lg:flex items-center gap-2 mr-1">
         <Link
           href={QUICK_ADD_LINKS.EXPENSE}
           className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-sm font-semibold bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20 transition-colors"
@@ -81,7 +82,9 @@ export default function DashboardTopbar({
 
       {/* Acciones del header */}
       <div className="flex items-center gap-2">
-        <HideAmountsToggle />
+        <div data-tour="ocultar" className="flex">
+          <HideAmountsToggle />
+        </div>
         <ThemeToggle />
 
         {/* Por confirmar (computadora; en el celular el número va sobre el botón del menú) */}
@@ -102,6 +105,7 @@ export default function DashboardTopbar({
         {/* Recordatorios */}
         <Link
           href="/recordatorios"
+          data-tour="recordatorios"
           className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
           aria-label="Ver recordatorios"
         >
@@ -127,6 +131,7 @@ export default function DashboardTopbar({
         {/* Avatar de usuario → perfil */}
         <Link
           href="/perfil"
+          data-tour="perfil"
           className="flex items-center gap-2.5 pl-1 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
           aria-label="Ir a tu perfil"
         >

@@ -133,7 +133,7 @@ export default function Sidebar({ mobileOpen, onClose, user, pendingCount = 0 }:
   return (
     <>
       {/* ── Desktop: sidebar fijo ── */}
-      <aside className="hidden lg:flex print:hidden flex-col w-64 shrink-0 bg-white dark:bg-slate-800 border-r border-slate-100 dark:border-slate-800 h-dvh sticky top-0">
+      <aside data-tour="menu" className="hidden lg:flex print:hidden flex-col w-64 shrink-0 bg-white dark:bg-slate-800 border-r border-slate-100 dark:border-slate-800 h-dvh sticky top-0">
         {navContent}
       </aside>
 
