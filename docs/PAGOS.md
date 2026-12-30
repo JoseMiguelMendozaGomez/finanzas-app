@@ -27,7 +27,7 @@ impuestos y paga al dueño. Inverza nunca ve una tarjeta.
 - Correo antes de cobrar el anual (`lib/billing/charge-notice.ts`): 24–48 h antes del primer cobro y
   6–7 días antes de cada renovación. Sale del cron diario, una vez por cobro. El Worker de prueba no
   tiene cron: allí no sale solo.
-- Interruptor: `BILLING_ENABLED`. Sin `"true"`, todo sigue gratis como antes (así está producción).
+- Interruptor: `BILLING_ENABLED`. Sin `"true"`, todo es gratis para todos. Encendido en producción desde el 2026-12-30.
 
 Archivos: `lib/billing/*`, `features/billing/*`, `app/api/paddle/webhook`, `app/suscripcion`,
 `app/(dashboard)/perfil/suscripcion`, `components/billing/*`, `app/precios`, `app/reembolsos`.
