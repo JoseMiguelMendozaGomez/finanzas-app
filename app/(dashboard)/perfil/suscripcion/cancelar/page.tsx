@@ -27,7 +27,7 @@ export default async function CancelarPage() {
 
   const until = (access.kind === "trial" ? sub?.trialEndsAt : sub?.currentPeriodEnd) ?? null;
   const untilLabel = until
-    ? until.toLocaleDateString("es-PA", { day: "numeric", month: "long", timeZone: "America/Panama" })
+    ? until.toLocaleDateString("es-PA", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Panama" })
     : "el final de tu periodo";
   const days = user ? daysSince(user.createdAt) : 1;
 

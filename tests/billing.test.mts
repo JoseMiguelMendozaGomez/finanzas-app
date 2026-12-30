@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { verifyPaddleSignature, subscriptionFields, userIdFromCustomData, type PaddleSubscription } from "@/lib/billing/paddle";
 import { accessFor } from "@/lib/billing/rules";
+import { paddleClientConfig, planOfPrice } from "@/lib/billing/config";
+import { chargeNoticeEmail, chargeNoticeFor } from "@/lib/billing/charge-notice";
+import { ANNUAL_PER_MONTH_LABEL, ANNUAL_SAVINGS_PERCENT } from "@/lib/billing/plan";
 
 const SECRET = "pdl_ntfset_prueba_local";
 const sign = (ts: number, body: string, secret = SECRET) =>
@@ -73,4 +76,44 @@ test("acceso: cobros apagados, fundador, sin suscripción, prueba, activa, pago 
     assert.equal(a.kind, "ended", s);
     assert.equal(a.canWrite, false, s);
   }
+});
+
+test("plan anual: precios de Paddle, ahorro y pantalla sin anual configurado", () => {
+  const saved = { ...process.env };
+  try {
+    Object.assign(process.env, { PADDLE_CLIENT_TOKEN: "test_x", PADDLE_PRICE_ID: "pri_m", PADDLE_PRICE_ID_NO_TRIAL: "pri_mn" });
+    delete process.env.PADDLE_PRICE_ID_ANNUAL;
+    delete process.env.PADDLE_PRICE_ID_ANNUAL_NO_TRIAL;
+    assert.equal(paddleClientConfig(true)?.annualPriceId, null);
+    assert.equal(planOfPrice("pri_m"), "monthly");
+    process.env.PADDLE_PRICE_ID_ANNUAL = "pri_a";
+    assert.equal(paddleClientConfig(true)?.annualPriceId, "pri_a");
+    assert.equal(paddleClientConfig(false)?.annualPriceId, null, "quien vuelve nunca recibe el precio con prueba");
+    process.env.PADDLE_PRICE_ID_ANNUAL_NO_TRIAL = "pri_an";
+    assert.equal(paddleClientConfig(false)?.annualPriceId, "pri_an");
+    assert.equal(planOfPrice("pri_a"), "annual");
+    assert.equal(planOfPrice("pri_an"), "annual");
+    assert.equal(planOfPrice(null), "monthly");
+  } finally {
+    process.env = saved;
+  }
+  assert.equal(ANNUAL_PER_MONTH_LABEL, "$4.00");
+  assert.equal(ANNUAL_SAVINGS_PERCENT, 33);
+});
+
+test("aviso antes del cobro anual: primer cobro, renovación, cancelada y fuera de fecha", () => {
+  const now = new Date("2027-01-10T13:00:00Z");
+  const inHours = (h: number) => new Date(now.getTime() + h * 3_600_000);
+  const s = (o: object) => ({ status: "trialing", trialEndsAt: null, currentPeriodEnd: null, cancelAt: null, ...o });
+  assert.equal(chargeNoticeFor(s({ trialEndsAt: inHours(47) }), now)?.kind, "charge-first");
+  assert.equal(chargeNoticeFor(s({ trialEndsAt: inHours(60) }), now), null, "aún falta");
+  assert.equal(chargeNoticeFor(s({ trialEndsAt: inHours(-1) }), now), null, "ya pasó");
+  assert.equal(chargeNoticeFor(s({ trialEndsAt: inHours(30), cancelAt: inHours(30) }), now), null, "canceló");
+  assert.equal(chargeNoticeFor(s({ status: "active", currentPeriodEnd: inHours(24 * 6.5) }), now)?.kind, "charge-renewal");
+  assert.equal(chargeNoticeFor(s({ status: "active", currentPeriodEnd: inHours(24 * 8) }), now), null);
+  assert.equal(chargeNoticeFor(s({ status: "past_due", currentPeriodEnd: inHours(24) }), now), null);
+  const mail = chargeNoticeEmail({ kind: "charge-first", chargeAt: new Date("2027-01-12T03:00:00Z") }, "https://x.test");
+  assert.match(mail.subject, /11 de enero de 2027/, "fecha en hora de Panamá");
+  assert.match(mail.html, /\$47\.99 USD/);
+  assert.match(mail.html, /https:\/\/x\.test\/perfil\/suscripcion/);
 });

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Access } from "@/lib/billing/access";
-import { PLAN_PRICE_LABEL } from "@/lib/billing/plan";
 
 /**
  * Franja arriba del dashboard SOLO cuando hace falta actuar: falló el cobro o la suscripción
@@ -27,7 +26,7 @@ export default function BillingNotice({ access }: { access: Access }) {
           anotando, reactiva tu plan.
         </p>
         <Link href="/suscripcion" className="shrink-0 py-2 px-4 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-sm font-semibold text-center">
-          Reactivar por {PLAN_PRICE_LABEL}/mes
+          Reactivar mi plan
         </Link>
       </div>
     );

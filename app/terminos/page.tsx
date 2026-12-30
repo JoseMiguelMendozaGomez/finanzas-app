@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/legal/LegalPage";
 import { CONTACT_EMAIL, MIN_AGE, OPERATOR } from "@/lib/legal";
-import { PLAN_PRICE_LABEL, TRIAL_DAYS } from "@/lib/billing/plan";
+import { ANNUAL_PRICE_LABEL, PLAN_PRICE_LABEL, TRIAL_DAYS } from "@/lib/billing/plan";
 
 export const metadata: Metadata = {
   title: "Términos y condiciones — Inverza",
@@ -133,10 +133,12 @@ export default function TermsPage() {
           body: (
             <>
               <p>
-                Inverza cuesta <strong>{PLAN_PRICE_LABEL} USD al mes</strong>. Las cuentas nuevas tienen una{" "}
+                Inverza cuesta <strong>{PLAN_PRICE_LABEL} USD al mes</strong> o{" "}
+                <strong>{ANNUAL_PRICE_LABEL} USD al año</strong>, según el plan que elijas. Las cuentas nuevas tienen una{" "}
                 <strong>prueba gratis de {TRIAL_DAYS} días</strong>. Para empezarla debes registrar un medio de pago; si
-                no cancelas antes de que termine, al final de la prueba se cobra el primer mes y luego{" "}
-                <strong>se renueva y se cobra automáticamente cada mes</strong> hasta que canceles. Pueden aplicarse
+                no cancelas antes de que termine, al final de la prueba se cobra el primer mes o el primer año y luego{" "}
+                <strong>se renueva y se cobra automáticamente cada mes o cada año</strong>, según tu plan, hasta que
+                canceles. En el plan anual te avisamos por correo antes del primer cobro y de cada renovación. Pueden aplicarse
                 impuestos según tu país: verás el total antes de pagar.
               </p>
               <p>
