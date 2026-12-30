@@ -39,7 +39,7 @@ export function chargeNoticeEmail(notice: ChargeNotice, baseUrl: string) {
     html: `
       <p>Hola,</p>
       <p>${first ? "Tu prueba gratis está por terminar y empieza tu plan anual." : "Tu plan anual está por renovarse."}</p>
-      <p>El <strong>${date}</strong> se cobrarán <strong>${ANNUAL_PRICE_LABEL} USD</strong> por un año completo de Inverza, más los impuestos de tu país si aplican.</p>
+      <p>El <strong>${date}</strong> se cobrarán <strong>${ANNUAL_PRICE_LABEL} USD</strong> por un año completo de Inverza.</p>
       <p>Si quieres seguir, no tienes que hacer nada. Para cambiar tu tarjeta o cancelar antes de esa fecha, entra a <a href="${baseUrl}/perfil/suscripcion">Perfil → Suscripción</a>.</p>
       <p>— Inverza</p>
     `,
