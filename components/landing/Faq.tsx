@@ -9,7 +9,7 @@ const faqs = [
   },
   {
     q: "¿Cuánto cuesta?",
-    a: "Pruebas 3 días gratis y luego son $5.99 USD al mes. Para empezar la prueba pones tu tarjeta en el formulario seguro de Paddle (nosotros nunca la vemos). Cancelas cuando quieras desde tu perfil. Más detalles en Precios.",
+    a: "Pruebas 3 días gratis y luego son $5.99 USD al mes, o $47.99 USD al año (ahorras 33%). Para empezar la prueba pones tu tarjeta en el formulario seguro de Paddle (nosotros nunca la vemos). Cancelas cuando quieras desde tu perfil. Más detalles en Precios.",
   },
   {
     q: "¿Funciona sin internet?",

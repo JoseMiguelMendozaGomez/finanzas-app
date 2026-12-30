@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma/client";
 import { getAccess } from "@/lib/billing/access";
-import { PLAN_PRICE_LABEL } from "@/lib/billing/plan";
+import { planOfPrice } from "@/lib/billing/config";
+import { ANNUAL_PRICE_LABEL, PLAN_PRICE_LABEL } from "@/lib/billing/plan";
 import { PageHeader } from "@/components/ui";
 import SubscriptionManage from "@/components/billing/SubscriptionManage";
 
@@ -35,7 +36,7 @@ export default async function SuscripcionPerfilPage() {
 
   const sub = await prisma.subscription.findUnique({
     where: { userId },
-    select: { trialEndsAt: true, currentPeriodEnd: true, cancelAt: true },
+    select: { priceId: true, trialEndsAt: true, currentPeriodEnd: true, cancelAt: true },
   });
 
   const cancelAt = sub?.cancelAt ?? null;
@@ -50,7 +51,8 @@ export default async function SuscripcionPerfilPage() {
             ? { label: "PAGO PENDIENTE", cls: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" }
             : { label: "ACTIVA", cls: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300" };
 
-  const rows: [string, string][] = [["Precio", `${PLAN_PRICE_LABEL} USD / mes`]];
+  const annual = planOfPrice(sub?.priceId) === "annual";
+  const rows: [string, string][] = [["Precio", annual ? `${ANNUAL_PRICE_LABEL} USD / año` : `${PLAN_PRICE_LABEL} USD / mes`]];
   if (access.kind === "trial" && !cancelAt) rows.push(["Tu plan empieza el", fmt(sub?.trialEndsAt)]);
   if (access.kind === "active" && !cancelAt) rows.push(["Próximo cobro", fmt(sub?.currentPeriodEnd)]);
   if (cancelAt) rows.push(["Tienes acceso hasta", fmt(cancelAt)]);
@@ -61,7 +63,7 @@ export default async function SuscripcionPerfilPage() {
 
       <div data-subscription-status={access.kind} className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <p className="font-semibold text-slate-900 dark:text-slate-50">Inverza mensual</p>
+          <p className="font-semibold text-slate-900 dark:text-slate-50">{annual ? "Inverza anual" : "Inverza mensual"}</p>
           <span className={`text-[11px] font-bold rounded-full px-2.5 py-1 ${status.cls}`}>{status.label}</span>
         </div>
         <dl className="space-y-1.5 text-sm">
@@ -76,7 +78,7 @@ export default async function SuscripcionPerfilPage() {
 
       {access.kind === "ended" ? (
         <Link href="/suscripcion" className="block text-center w-full py-3 rounded-xl bg-accent-500 hover:bg-accent-600 text-white font-semibold">
-          Reactivar por {PLAN_PRICE_LABEL}/mes
+          Reactivar mi plan
         </Link>
       ) : (
         <SubscriptionManage cancelScheduled={cancelAt !== null} />

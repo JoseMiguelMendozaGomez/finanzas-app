@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/legal/LegalPage";
 import { CONTACT_EMAIL } from "@/lib/legal";
-import { PLAN_PRICE_LABEL, REFUND_DAYS, TRIAL_DAYS } from "@/lib/billing/plan";
+import { ANNUAL_PRICE_LABEL, PLAN_PRICE_LABEL, REFUND_DAYS, TRIAL_DAYS } from "@/lib/billing/plan";
 
 export const metadata: Metadata = {
   title: "Política de reembolsos — Inverza",
@@ -17,7 +17,7 @@ export default function ReembolsosPage() {
       title="Política de reembolsos"
       intro={
         <p>
-          Inverza cuesta {PLAN_PRICE_LABEL} USD al mes, con {TRIAL_DAYS} días de prueba gratis. Los pagos los procesa{" "}
+          Inverza cuesta {PLAN_PRICE_LABEL} USD al mes o {ANNUAL_PRICE_LABEL} USD al año, con {TRIAL_DAYS} días de prueba gratis. Los pagos los procesa{" "}
           <strong>Paddle.com</strong>, nuestro revendedor oficial (Merchant of Record), que también emite los recibos y
           hace las devoluciones.
         </p>
@@ -38,7 +38,7 @@ export default function ReembolsosPage() {
           title: "Primer cobro",
           body: (
             <p>
-              Si se te cobró el primer mes y Inverza no es para ti, pide el reembolso dentro de los{" "}
+              Si se te cobró el primer mes, o el primer año del plan anual, e Inverza no es para ti, pide el reembolso dentro de los{" "}
               <strong>{REFUND_DAYS} días</strong> siguientes a ese cobro y te devolvemos el monto completo. Tu
               suscripción se cancela al aprobarse el reembolso.
             </p>
@@ -46,12 +46,13 @@ export default function ReembolsosPage() {
         },
         {
           id: "renovaciones",
-          title: "Renovaciones mensuales",
+          title: "Renovaciones",
           body: (
             <>
               <p>
-                Los meses siguientes no tienen reembolso parcial: al cancelar sigues con todo hasta el final del mes que
-                ya pagaste y no se te vuelve a cobrar.
+                Las renovaciones, mensuales o anuales, no tienen reembolso parcial: al cancelar sigues con todo hasta el
+                final del periodo que ya pagaste y no se te vuelve a cobrar. Antes de renovar un plan anual te avisamos
+                por correo con unos días de anticipación.
               </p>
               <p>
                 Siempre devolvemos el dinero de cobros duplicados o hechos por error, y de cualquier cobro posterior a

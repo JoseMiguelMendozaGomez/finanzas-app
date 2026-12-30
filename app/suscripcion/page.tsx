@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/config";
 import { getAccess } from "@/lib/billing/access";
 import { paddleClientConfig } from "@/lib/billing/config";
-import { PLAN_FEATURES, PLAN_PRICE_LABEL, TRIAL_DAYS } from "@/lib/billing/plan";
+import { PLAN_FEATURES, TRIAL_DAYS } from "@/lib/billing/plan";
 import { logoutAction } from "@/features/auth/actions";
 import { LogoLockup } from "@/components/brand/Logo";
-import PaddleCheckoutButton from "@/components/billing/PaddleCheckoutButton";
+import PlanCheckout from "@/components/billing/PlanCheckout";
 import DeleteAccountCard from "@/components/dashboard/perfil/DeleteAccountCard";
 import { getProfile } from "@/features/profile/queries";
 
@@ -58,13 +58,7 @@ export default async function SuscripcionPage() {
         </div>
 
         <section className="mt-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-xl p-5">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="font-bold text-slate-900 dark:text-slate-50">Inverza completo</h2>
-            <p>
-              <span className="text-2xl font-extrabold text-blue-700 dark:text-blue-300">{PLAN_PRICE_LABEL}</span>
-              <span className="text-xs text-slate-500"> USD/mes</span>
-            </p>
-          </div>
+          <h2 className="font-bold text-slate-900 dark:text-slate-50">Inverza completo</h2>
           <ul className="mt-3 space-y-2.5">
             {PLAN_FEATURES.map((f) => (
               <li key={f} className="flex gap-2.5 text-sm text-slate-700 dark:text-slate-300">
@@ -79,26 +73,21 @@ export default async function SuscripcionPage() {
 
         <div className="mt-5">
           {paddle ? (
-            <PaddleCheckoutButton
+            <PlanCheckout
               token={paddle.token}
-              priceId={paddle.priceId}
+              monthlyPriceId={paddle.priceId}
+              annualPriceId={paddle.annualPriceId}
               env={paddle.env}
               email={email}
               userId={userId}
-              label={returning ? `Reactivar por ${PLAN_PRICE_LABEL}/mes` : `Empezar ${TRIAL_DAYS} días gratis`}
+              returning={returning}
+              trialEnd={trialEndLabel()}
             />
           ) : (
             <p className="text-sm text-center text-red-600 dark:text-red-400" role="alert">
               Los pagos no están disponibles en este momento. Intenta más tarde.
             </p>
           )}
-          {/* Aviso que exigen Paddle y las marcas de tarjeta: claro y antes de pagar. */}
-          <p data-disclosure className="mt-3 text-xs text-center text-slate-600 dark:text-slate-400 leading-relaxed">
-            {returning
-              ? `Se cobran ${PLAN_PRICE_LABEL} USD hoy y luego cada mes, hasta que canceles.`
-              : `Hoy no pagas nada. El ${trialEndLabel()} se cobran ${PLAN_PRICE_LABEL} USD y luego cada mes, hasta que canceles.`}{" "}
-            Cancela cuando quieras desde Perfil. Pago seguro procesado por Paddle.
-          </p>
           <p className="mt-2 text-xs text-center text-slate-500">
             <Link href="/terminos#suscripcion" className="underline">Términos</Link> ·{" "}
             <Link href="/reembolsos" className="underline">Reembolsos</Link> ·{" "}

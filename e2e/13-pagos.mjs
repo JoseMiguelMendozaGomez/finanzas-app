@@ -6,6 +6,8 @@
 //   BILLING_ENABLED=true PADDLE_API_BASE=http://127.0.0.1:8791 PADDLE_API_KEY=test_e2e
 //   PADDLE_WEBHOOK_SECRET=$E2E_PADDLE_SECRET PADDLE_CLIENT_TOKEN=test_e2e
 //   PADDLE_PRICE_ID=pri_e2etrial PADDLE_PRICE_ID_NO_TRIAL=pri_e2enotrial
+//   PADDLE_PRICE_ID_ANNUAL=pri_e2eannual PADDLE_PRICE_ID_ANNUAL_NO_TRIAL=pri_e2eannualnotrial
+//   CRON_SECRET=$E2E_CRON_SECRET   (y sin RESEND_API_KEY: los correos salen en la consola)
 import http from "node:http";
 import crypto from "node:crypto";
 import path from "node:path";
@@ -43,9 +45,10 @@ const fake = http.createServer(async (req, res) => {
   calls.push({ method: req.method, path: url.pathname, body, auth: req.headers.authorization ?? null });
 
   if (req.method === "POST" && url.pathname === "/e2e/checkout") {
-    const trial = body.priceId === "pri_e2etrial";
+    const trial = ["pri_e2etrial", "pri_e2eannual"].includes(body.priceId);
+    const annual = body.priceId.startsWith("pri_e2eannual");
     const now = Date.now();
-    const end = now + (trial ? 3 : 30) * DAY;
+    const end = now + (trial ? 3 : annual ? 365 : 30) * DAY;
     const sub = {
       id: rid("sub"),
       status: trial ? "trialing" : "active",
@@ -155,7 +158,7 @@ for (const vp of ["escritorio", "movil"]) {
     const r = await page.goto(BASE + "/precios", { waitUntil: "load" });
     expect(r.status() === 200, `status ${r.status()}`);
     const t = await page.locator("main").innerText();
-    for (const want of ["$5.99", "3 DÍAS GRATIS", "Se renueva cada mes", "Paddle", "Cancela"]) expect(t.includes(want), `falta «${want}»`);
+    for (const want of ["$5.99", "$47.99", "ahorras 33%", "se renueva cada año", "3 DÍAS GRATIS", "Se renueva cada mes", "Paddle", "Cancela"]) expect(t.includes(want), `falta «${want}»`);
     for (const href of ["/terminos#suscripcion", "/reembolsos", "/privacidad"]) expect((await page.locator(`a[href="${href}"]`).count()) > 0, `sin enlace ${href}`);
     await healthCheck(page, s, vp, "/precios");
     await shot(page, `precios-${vp}`);
@@ -329,6 +332,73 @@ await s.check("Borrar la cuenta cancela en Paddle ya mismo", async () => {
   expect((await D.q(`select count(*)::int n from "Subscription" where "userId" = $1`, [aId]))[0].n === 0, "quedó la suscripción");
 }, { page });
 await ctx.close();
+
+// ── 3b. Plan anual: elegirlo, aviso antes del cobro y reactivar ──────────────
+{
+  const c = await newContext(browser, "movil");
+  await fakePaddleJs(c);
+  const p = await c.newPage();
+  watch(p, s, "movil", [/127\.0\.0\.1:8791/]);
+  let email, id, row;
+  const lastPrice = () => calls.filter((x) => x.path === "/e2e/checkout").at(-1).body.priceId;
+  const cron = () =>
+    fetch(BASE + "/api/cron/reminder-notifications", { headers: { authorization: `Bearer ${process.env.E2E_CRON_SECRET}` } }).then((r) => r.json());
+  const logs = async () => (await D.q(`select kind from "NotificationLog" where "userId" = $1 order by "createdAt"`, [id])).map((x) => x.kind);
+
+  await s.check("Anual: empieza en mensual; al elegir anual el aviso dice $47.99 y cada año", async () => {
+    email = await registerToPaywall(p);
+    id = await userIdOf(email);
+    expect(await p.locator('[data-plan="monthly"] input').isChecked(), "no empieza en mensual");
+    await p.locator('[data-plan="annual"]').click();
+    const d = await p.locator("[data-disclosure]").innerText();
+    expect(d.includes("$47.99") && d.includes("cada año") && d.includes("Te avisamos por correo") && !d.includes("$5.99"), d);
+    await healthCheck(p, s, "movil", "/suscripcion anual");
+    await shot(p, "suscripcion-anual-movil");
+  }, { page: p, vp: "movil" });
+  await s.check("Anual: paga el precio anual con prueba y Perfil lo muestra", async () => {
+    await Promise.all([p.waitForURL("**/dashboard?bienvenida=1", { timeout: 30000 }), p.locator("[data-checkout]").click()]);
+    expect(lastPrice() === "pri_e2eannual", lastPrice());
+    row = await subOf(id);
+    await p.goto(BASE + "/perfil/suscripcion", { waitUntil: "load" });
+    const t = await p.locator("[data-subscription-status]").innerText();
+    expect(t.includes("Inverza anual") && t.includes("$47.99 USD / año") && !t.includes("$5.99"), t);
+    await healthCheck(p, s, "movil", "/perfil/suscripcion anual");
+    await shot(p, "perfil-anual-movil");
+  }, { page: p, vp: "movil" });
+  await s.check("Anual: el correo sale una sola vez por cobro, y no a quien canceló", async () => {
+    await cron();
+    expect((await logs()).length === 0, "avisó con 3 días de anticipación");
+    const soon = new Date(Date.now() + 30 * 3_600_000);
+    await D.q(`update "Subscription" set "trialEndsAt" = $2, "cancelAt" = $2 where "userId" = $1`, [id, soon]);
+    await cron();
+    expect((await logs()).length === 0, "avisó a quien canceló");
+    await D.q(`update "Subscription" set "cancelAt" = null where "userId" = $1`, [id]);
+    const [a, b] = [await cron(), await cron()];
+    expect(a.chargesSent === 1 && b.chargesSent === 0, `${JSON.stringify(a)} ${JSON.stringify(b)}`);
+    const sixDays = new Date(Date.now() + 6 * DAY);
+    await D.q(`update "Subscription" set status = 'active', "trialEndsAt" = null, "currentPeriodEnd" = $2 where "userId" = $1`, [id, sixDays]);
+    await cron();
+    expect((await logs()).join() === "charge-first,charge-renewal", (await logs()).join());
+    await D.q(`update "Subscription" set "priceId" = 'pri_e2etrial', "currentPeriodEnd" = $2 where "userId" = $1`, [id, new Date(Date.now() + 5 * DAY)]);
+    await cron();
+    expect((await logs()).length === 2, "avisó a un plan mensual");
+  }, { page: p, vp: "movil" });
+  await s.check("Anual: reactivar cobra el anual sin prueba", async () => {
+    const x = subs.get(row.paddleSubscriptionId);
+    x.status = "canceled";
+    touch(x);
+    await webhook("subscription.canceled", x);
+    await p.goto(BASE + "/suscripcion", { waitUntil: "load" });
+    await p.locator('[data-plan="annual"]').click();
+    const d = await p.locator("[data-disclosure]").innerText();
+    expect(d.includes("Se cobran $47.99 USD hoy"), d);
+    expect((await p.locator("[data-checkout]").innerText()).includes("$47.99/año"), "botón");
+    await Promise.all([p.waitForURL("**/dashboard?bienvenida=1", { timeout: 30000 }), p.locator("[data-checkout]").click()]);
+    expect(lastPrice() === "pri_e2eannualnotrial", lastPrice());
+    await deleteAccountViaUI(p, email);
+  }, { page: p, vp: "movil" });
+  await c.close();
+}
 
 // ── 4. Fundador: gratis, sin pantalla de pago ────────────────────────────────
 {

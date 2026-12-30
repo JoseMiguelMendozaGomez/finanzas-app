@@ -3,6 +3,13 @@
 export const PLAN_NAME = "Inverza";
 export const PLAN_PRICE_USD = 5.99;
 export const PLAN_PRICE_LABEL = "$5.99";
+/** Plan anual: lo mismo que el mensual, pagado una vez al año. */
+export const ANNUAL_PRICE_USD = 47.99;
+export const ANNUAL_PRICE_LABEL = "$47.99";
+/** A cuánto sale por mes el anual y cuánto se ahorra frente a 12 meses del mensual. */
+export const ANNUAL_PER_MONTH_LABEL = `$${(ANNUAL_PRICE_USD / 12).toFixed(2)}`;
+export const ANNUAL_SAVINGS_PERCENT = Math.round((1 - ANNUAL_PRICE_USD / (PLAN_PRICE_USD * 12)) * 100);
+export type PlanId = "monthly" | "annual";
 export const TRIAL_DAYS = 3;
 /** Días para pedir el reembolso del primer cobro (política en /reembolsos). */
 export const REFUND_DAYS = 14;
