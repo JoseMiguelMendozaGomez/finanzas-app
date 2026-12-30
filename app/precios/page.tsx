@@ -2,24 +2,40 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
-import { PLAN_FEATURES, PLAN_PRICE_LABEL, REFUND_DAYS, TRIAL_DAYS } from "@/lib/billing/plan";
+import {
+  ANNUAL_PER_MONTH_LABEL,
+  ANNUAL_PRICE_LABEL,
+  ANNUAL_SAVINGS_PERCENT,
+  PLAN_FEATURES,
+  PLAN_PRICE_LABEL,
+  REFUND_DAYS,
+  TRIAL_DAYS,
+} from "@/lib/billing/plan";
 import { CONTACT_EMAIL } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Precios — Inverza",
-  description: `Inverza cuesta ${PLAN_PRICE_LABEL} USD al mes, con ${TRIAL_DAYS} días de prueba gratis. Cancelas cuando quieras.`,
+  description: `Inverza cuesta ${PLAN_PRICE_LABEL} USD al mes o ${ANNUAL_PRICE_LABEL} USD al año, con ${TRIAL_DAYS} días de prueba gratis. Cancelas cuando quieras.`,
 };
 
 const steps = [
   { title: "Creas tu cuenta", text: "Nombre, correo y contraseña. Sin pedirte la clave de tu banco." },
   { title: `${TRIAL_DAYS} días gratis`, text: "Pones tu tarjeta en el formulario seguro de Paddle. Hoy no pagas nada." },
-  { title: `${PLAN_PRICE_LABEL} al mes`, text: "Al terminar la prueba empieza tu plan mensual. Cancelas cuando quieras." },
+  { title: "Empieza tu plan", text: `Al terminar la prueba: ${PLAN_PRICE_LABEL} al mes o ${ANNUAL_PRICE_LABEL} al año, según el que elegiste. Cancelas cuando quieras.` },
 ];
 
 const faqs = [
   {
     q: "¿Qué incluye?",
-    a: "Todo Inverza: no hay funciones escondidas ni planes más caros. Un solo plan con todo.",
+    a: "Todo Inverza: no hay funciones escondidas ni planes más caros. El mensual y el anual incluyen lo mismo; solo cambia cada cuánto pagas.",
+  },
+  {
+    q: "¿Me avisan antes de cobrar el plan anual?",
+    a: "Sí. Te escribimos al correo de tu cuenta antes del primer cobro y unos días antes de cada renovación anual, con la fecha y el monto.",
+  },
+  {
+    q: "¿Puedo pasar del plan mensual al anual?",
+    a: "Sí. Cancela el mensual y, cuando termine el periodo que ya pagaste, elige el anual al reactivar. Tus datos se quedan igual.",
   },
   {
     q: "¿Por qué piden tarjeta para la prueba?",
@@ -54,22 +70,39 @@ export default function PreciosPage() {
       <main className="bg-slate-50 dark:bg-slate-950">
         <section className="px-5 sm:px-6 pt-28 pb-14 text-center">
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
-            Un plan. Todo incluido.
+            Un precio claro. Todo incluido.
           </h1>
           <p className="mt-3 text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
-            Prueba Inverza {TRIAL_DAYS} días gratis. Después, {PLAN_PRICE_LABEL} al mes: menos que un café y un delivery.
+            Prueba Inverza {TRIAL_DAYS} días gratis. Paga mes a mes, o el año completo con {ANNUAL_SAVINGS_PERCENT}% de ahorro.
           </p>
 
-          <div className="mt-10 max-w-md mx-auto text-left rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-8">
+          <div className="mt-10 max-w-xl mx-auto text-left rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-8">
             <span className="inline-block rounded-full bg-accent-100 text-accent-800 dark:bg-accent-500/15 dark:text-accent-300 text-xs font-bold px-3 py-1">
               {TRIAL_DAYS} DÍAS GRATIS
             </span>
-            <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-slate-50">Inverza mensual</h2>
-            <p className="mt-1">
-              <span className="text-5xl font-extrabold text-blue-700 dark:text-blue-300">{PLAN_PRICE_LABEL}</span>
-              <span className="text-slate-500"> USD / mes</span>
-            </p>
-            <p className="mt-1 text-xs text-slate-500">Se renueva cada mes. Cancela cuando quieras.</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div data-plan-card="annual" className="rounded-2xl border-2 border-blue-600 dark:border-blue-400 p-4">
+                <h2 className="font-bold text-slate-900 dark:text-slate-50">Anual</h2>
+                <p className="mt-1">
+                  <span className="text-3xl font-extrabold text-blue-700 dark:text-blue-300">{ANNUAL_PRICE_LABEL}</span>
+                  <span className="text-sm text-slate-500 dark:text-slate-400"> USD / año</span>
+                </p>
+                <p className="mt-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                  Mejor precio: ahorras {ANNUAL_SAVINGS_PERCENT}%
+                </p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  Equivale a {ANNUAL_PER_MONTH_LABEL} al mes. Un solo pago; se renueva cada año.
+                </p>
+              </div>
+              <div data-plan-card="monthly" className="rounded-2xl border border-slate-200 dark:border-slate-700 p-4">
+                <h2 className="font-bold text-slate-900 dark:text-slate-50">Mensual</h2>
+                <p className="mt-1">
+                  <span className="text-3xl font-extrabold text-blue-700 dark:text-blue-300">{PLAN_PRICE_LABEL}</span>
+                  <span className="text-sm text-slate-500 dark:text-slate-400"> USD / mes</span>
+                </p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Se renueva cada mes. Cancela cuando quieras.</p>
+              </div>
+            </div>
             <ul className="mt-6 space-y-3">
               {PLAN_FEATURES.map((f) => (
                 <li key={f} className="flex gap-3 text-sm text-slate-700 dark:text-slate-300">
@@ -87,7 +120,7 @@ export default function PreciosPage() {
               Empezar {TRIAL_DAYS} días gratis
             </Link>
             <p className="mt-3 text-xs text-center text-slate-500 dark:text-slate-400">
-              Hoy no pagas nada. Al terminar la prueba se cobran {PLAN_PRICE_LABEL} USD cada mes hasta que canceles.
+              Hoy no pagas nada. Al terminar la prueba se cobran {PLAN_PRICE_LABEL} USD cada mes o {ANNUAL_PRICE_LABEL} USD cada año, según tu plan, hasta que canceles.
             </p>
           </div>
         </section>

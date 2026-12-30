@@ -1,6 +1,6 @@
 # Pagos con Paddle
 
-Inverza cobra **$5.99 USD al mes** con **3 días de prueba gratis** (tarjeta al empezar la prueba).
+Inverza cobra **$5.99 USD al mes** o **$47.99 USD al año** (33% menos) con **3 días de prueba gratis** (tarjeta al empezar la prueba).
 Paddle es el vendedor oficial (Merchant of Record): guarda las tarjetas, cobra, reintenta, cobra
 impuestos y paga al dueño. Inverza nunca ve una tarjeta.
 
@@ -20,7 +20,14 @@ impuestos y paga al dueño. Inverza nunca ve una tarjeta.
   (sus números, motivo opcional, «Seguir con Inverza» como botón principal) → se cancela **al final
   del periodo**. Puede arrepentirse con «Seguir con Inverza».
 - Borrar la cuenta cancela en Paddle **ya mismo** (para no cobrarle a una cuenta borrada).
-- Interruptor: `BILLING_ENABLED`. Sin `"true"`, todo sigue gratis como antes (así está producción).
+- Plan anual: se elige en `/suscripcion` (empieza marcado el mensual). Si faltan
+  `PADDLE_PRICE_ID_ANNUAL` / `PADDLE_PRICE_ID_ANNUAL_NO_TRIAL`, esa pantalla ofrece solo el mensual;
+  `/precios` y los textos legales sí lo mencionan siempre, así que **hay que configurarlos antes de
+  publicar**.
+- Correo antes de cobrar el anual (`lib/billing/charge-notice.ts`): 24–48 h antes del primer cobro y
+  6–7 días antes de cada renovación. Sale del cron diario, una vez por cobro. El Worker de prueba no
+  tiene cron: allí no sale solo.
+- Interruptor: `BILLING_ENABLED`. Sin `"true"`, todo es gratis para todos. Encendido en producción desde el 2026-12-30.
 
 Archivos: `lib/billing/*`, `features/billing/*`, `app/api/paddle/webhook`, `app/suscripcion`,
 `app/(dashboard)/perfil/suscripcion`, `components/billing/*`, `app/precios`, `app/reembolsos`.
@@ -29,9 +36,11 @@ Archivos: `lib/billing/*`, `features/billing/*`, `app/api/paddle/webhook`, `app/
 
 1. **Catálogo → Productos → Nuevo producto**: «Inverza», categoría de impuestos *Standard digital
    goods* (o SaaS).
-2. En ese producto, **dos precios**:
+2. En ese producto, **cuatro precios**:
    - $5.99 USD, cada 1 mes, **con prueba de 3 días** → copia su ID (`pri_...`).
    - $5.99 USD, cada 1 mes, **sin prueba** (para quien vuelve después de cancelar) → copia su ID.
+   - $47.99 USD, cada 1 año, **con prueba de 3 días** → `PADDLE_PRICE_ID_ANNUAL`.
+   - $47.99 USD, cada 1 año, **sin prueba** → `PADDLE_PRICE_ID_ANNUAL_NO_TRIAL`.
 3. **Developer tools → Authentication**:
    - **Client-side token** (empieza con `test_`): es público, se puede pegar en el chat.
    - **API key**: es secreta. Si pide permisos: suscripciones (leer y escribir), transacciones
@@ -47,7 +56,7 @@ Archivos: `lib/billing/*`, `features/billing/*`, `app/api/paddle/webhook`, `app/
    npx wrangler secret put PADDLE_API_KEY --env staging
    npx wrangler secret put PADDLE_WEBHOOK_SECRET --env staging
    ```
-7. Los valores públicos (token `test_...` y los dos `pri_...`) van en `wrangler.jsonc` → `env.staging.vars`.
+7. Los valores públicos (token `test_...` y los cuatro `pri_...`) van en `wrangler.jsonc` → `env.staging.vars`.
 8. Tarjeta de prueba del sandbox: `4242 4242 4242 4242`, cualquier fecha futura, CVC `100`.
 
 ## Pasar a producción (más adelante)

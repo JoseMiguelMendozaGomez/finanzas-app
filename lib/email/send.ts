@@ -17,7 +17,8 @@ function withLogo(html: string) {
   return `<div style="max-width:480px"><img src="${base}/brand/logo-email.png" width="150" height="53" alt="Inverza" style="display:block;margin:0 0 16px"></div>${html}`;
 }
 
-export async function sendEmail({ to, subject, html: body }: SendEmailInput) {
+/** Devuelve false si Resend no lo aceptó. */
+export async function sendEmail({ to, subject, html: body }: SendEmailInput): Promise<boolean> {
   const html = withLogo(body);
   // Se leen en cada envío (no al cargar el módulo): en el Worker de Cloudflare los secretos
   // llegan con la petición.
@@ -31,7 +32,7 @@ export async function sendEmail({ to, subject, html: body }: SendEmailInput) {
     console.log(
       `\n[email:dev] No hay RESEND_API_KEY configurada — mostrando el correo en consola.\nPara: ${to}\nAsunto: ${subject}\n${html}\n`
     );
-    return;
+    return true;
   }
 
   const res = await fetch("https://api.resend.com/emails", {
@@ -46,4 +47,5 @@ export async function sendEmail({ to, subject, html: body }: SendEmailInput) {
   if (!res.ok) {
     console.error("Error enviando correo con Resend:", await res.text());
   }
+  return res.ok;
 }

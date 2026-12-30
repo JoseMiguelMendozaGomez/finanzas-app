@@ -7,8 +7,13 @@
 //   PADDLE_CLIENT_TOKEN      token del lado del navegador (empieza con test_ o live_)
 //   PADDLE_PRICE_ID          precio mensual CON prueba de 3 días (pri_...)
 //   PADDLE_PRICE_ID_NO_TRIAL precio mensual SIN prueba, para quien vuelve después de cancelar
+//   PADDLE_PRICE_ID_ANNUAL          precio anual CON prueba de 3 días
+//   PADDLE_PRICE_ID_ANNUAL_NO_TRIAL precio anual SIN prueba
+//   (sin los anuales, la pantalla de pago ofrece solo el mensual)
 // Secretos (npx wrangler secret put ... — los carga el dueño, nunca en el repo):
 //   PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET
+
+import type { PlanId } from "./plan";
 
 export function billingEnabled(): boolean {
   return process.env.BILLING_ENABLED === "true";
@@ -32,5 +37,17 @@ export function paddleClientConfig(withTrial: boolean) {
   const token = process.env.PADDLE_CLIENT_TOKEN;
   const priceId = withTrial ? process.env.PADDLE_PRICE_ID : process.env.PADDLE_PRICE_ID_NO_TRIAL || process.env.PADDLE_PRICE_ID;
   if (!token || !priceId) return null;
-  return { token, priceId, env: paddleEnv() };
+  // Sin respaldo entre los dos anuales: darle prueba a quien vuelve (o cobrar hoy a quien se le
+  // prometió prueba) sería peor que no ofrecer el anual.
+  const annualPriceId = (withTrial ? process.env.PADDLE_PRICE_ID_ANNUAL : process.env.PADDLE_PRICE_ID_ANNUAL_NO_TRIAL) || null;
+  return { token, priceId, annualPriceId, env: paddleEnv() };
+}
+
+/** Los precios anuales configurados (con y sin prueba). */
+export function annualPriceIds(): string[] {
+  return [process.env.PADDLE_PRICE_ID_ANNUAL, process.env.PADDLE_PRICE_ID_ANNUAL_NO_TRIAL].filter((v): v is string => !!v);
+}
+
+export function planOfPrice(priceId: string | null | undefined): PlanId {
+  return priceId && annualPriceIds().includes(priceId) ? "annual" : "monthly";
 }

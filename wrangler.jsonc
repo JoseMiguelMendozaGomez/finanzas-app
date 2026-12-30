@@ -34,12 +34,15 @@
     // Avisos push (Web Push / VAPID). La privada va con wrangler secret put VAPID_PRIVATE_KEY.
     "NEXT_PUBLIC_VAPID_PUBLIC_KEY": "BIMyIDiCWnjB3KiDwG4r8PNOU3H1m3m062exL-qV1vijfSsiLnSAvZ5ONDBRrhTsAX4yAR0WRl7YBanXV0Eey_U",
     "VAPID_SUBJECT": "mailto:scriptraptorpty@gmail.com",
-    // Paddle real. Los cobros siguen APAGADOS hasta agregar "BILLING_ENABLED": "true".
+    // Paddle real. Cobros ENCENDIDOS desde el 2026-12-30; para apagarlos, quitar BILLING_ENABLED y publicar.
     // El token y los precios son públicos; la API key y el secreto del webhook van como secretos.
+    "BILLING_ENABLED": "true",
     "PADDLE_ENV": "production",
     "PADDLE_CLIENT_TOKEN": "live_1bdb2d44421a4ad36ee23b9e1a7",
     "PADDLE_PRICE_ID": "pri_01maz32hycwpsmk8gpmc09a7f3",
-    "PADDLE_PRICE_ID_NO_TRIAL": "pri_01maz33whaps8yktzanpdyb547"
+    "PADDLE_PRICE_ID_NO_TRIAL": "pri_01maz33whaps8yktzanpdyb547",
+    "PADDLE_PRICE_ID_ANNUAL": "pri_01mb4f1q9t17pndg800k45cq2j",
+    "PADDLE_PRICE_ID_ANNUAL_NO_TRIAL": "pri_01mb4f3p8w90bn48eef8jnqv1x"
   },
   // Dirección principal. Al publicar, Cloudflare crea solo los registros DNS de estos dominios.
   "routes": [
@@ -81,7 +84,9 @@
         "PADDLE_ENV": "sandbox",
         "PADDLE_CLIENT_TOKEN": "test_645a46e71ea46b955179a49e702",
         "PADDLE_PRICE_ID": "pri_01maz667602yyrg5w9vsjr3fy0",
-        "PADDLE_PRICE_ID_NO_TRIAL": "pri_01maz675a3qnv0yasfqq0j80b1"
+        "PADDLE_PRICE_ID_NO_TRIAL": "pri_01maz675a3qnv0yasfqq0j80b1",
+        "PADDLE_PRICE_ID_ANNUAL": "pri_01mb4ebqzb45j95p462xp9m0qz",
+        "PADDLE_PRICE_ID_ANNUAL_NO_TRIAL": "pri_01mb4eedh1bb1mdf9gfezzgsrx"
       },
       "routes": [],
       "workers_dev": true,

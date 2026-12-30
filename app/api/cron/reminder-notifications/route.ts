@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma/client";
 import { sendEmail } from "@/lib/email/send";
 import { logError } from "@/lib/monitoring/log-error";
+import { sendChargeNotices } from "@/features/billing/charge-notices";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -76,5 +77,11 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  return NextResponse.json({ checked: dueReminders.length, sent, failed });
+  // Aviso antes de cobrar el plan anual. Si falla, no afecta a los recordatorios.
+  const charges = await sendChargeNotices(now).catch(async (e) => {
+    await logError({ source: "server", message: `Avisos de cobro anual: ${(e as Error).message}`, path: "cron/reminder-notifications" });
+    return { sent: 0, failed: 1 };
+  });
+
+  return NextResponse.json({ checked: dueReminders.length, sent, failed, chargesSent: charges.sent, chargesFailed: charges.failed });
 }
