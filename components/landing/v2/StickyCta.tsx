@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { FREE_TRIAL_DAYS } from "@/lib/billing/plan";
 
 /** Barra fija abajo en el celular: aparece cuando la portada ya no se ve. */
 export default function StickyCta() {
@@ -26,9 +27,10 @@ export default function StickyCta() {
       <Link
         href="/registro"
         tabIndex={show ? 0 : -1}
-        className="flex w-full items-center justify-center rounded-xl bg-blue-600 py-3.5 text-base font-semibold text-white active:bg-blue-700"
+        data-cta="sticky"
+        className="flex w-full items-center justify-center rounded-xl bg-accent-400 py-3.5 text-base font-bold text-slate-950 shadow-lg shadow-accent-500/25 active:bg-accent-300"
       >
-        Probar 3 días gratis
+        Empezar gratis · {FREE_TRIAL_DAYS} días sin tarjeta
       </Link>
     </div>
   );

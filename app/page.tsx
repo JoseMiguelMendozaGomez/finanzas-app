@@ -2,6 +2,8 @@ import HeroV2 from "@/components/landing/v2/HeroV2";
 import LeakCalculator from "@/components/landing/v2/LeakCalculator";
 import HowItWorks from "@/components/landing/v2/HowItWorks";
 import TrustRow from "@/components/landing/v2/TrustRow";
+import FeatureBento from "@/components/landing/v2/FeatureBento";
+import PricingTeaser from "@/components/landing/v2/PricingTeaser";
 import FinalCtaV2 from "@/components/landing/v2/FinalCtaV2";
 import StickyCta from "@/components/landing/v2/StickyCta";
 import Faq from "@/components/landing/Faq";
@@ -11,8 +13,9 @@ import { Suspense } from "react";
 import ClearPrivateCache from "@/components/pwa/ClearPrivateCache";
 
 /**
- * Portada v2 (orientada a registro): problema → calculadora de gastos hormiga → 3 pasos →
- * confianza → preguntas → llamado final, con barra fija de registro en el celular.
+ * Portada (orientada a registro): problema → calculadora de gastos hormiga → funciones → 3 pasos →
+ * precio con la semana gratis sin tarjeta → confianza → preguntas → llamado final, con barra fija
+ * de registro en el celular.
  * La v1 (Hero, Stats, Showcase, Benefits, CtaFinal) sigue en components/landing.
  */
 export default function Home() {
@@ -24,7 +27,9 @@ export default function Home() {
       <ClearPrivateCache />
       <HeroV2 />
       <LeakCalculator />
+      <FeatureBento />
       <HowItWorks />
+      <PricingTeaser />
       <TrustRow />
       <Faq />
       <FinalCtaV2 />

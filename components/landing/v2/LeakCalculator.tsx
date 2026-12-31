@@ -38,10 +38,11 @@ export default function LeakCalculator() {
     setCounts((c) => ({ ...c, [id]: Math.min(max, Math.max(0, c[id] + delta)) }));
 
   return (
-    <section id="calculadora" className="py-16 sm:py-24 px-5 sm:px-6 bg-white dark:bg-slate-900 scroll-mt-4">
+    <section id="calculadora" className="py-20 sm:py-28 px-5 sm:px-6 bg-white dark:bg-slate-900 scroll-mt-4">
       <div className="max-w-5xl mx-auto grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-center">
         <div className="min-w-0">
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+          <p className="text-sm font-bold uppercase tracking-[0.18em] text-accent-600 dark:text-accent-300">Haz la cuenta</p>
+          <h2 className="mt-3 text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
             Los gastitos que no ves
           </h2>
           <p className="mt-3 text-slate-600 dark:text-slate-400 text-lg">
@@ -86,7 +87,7 @@ export default function LeakCalculator() {
           </ul>
         </div>
 
-        <div className="min-w-0 rounded-3xl bg-gradient-to-br from-blue-700 to-blue-950 p-7 sm:p-9 text-white shadow-xl text-center lg:text-left">
+        <div className="relative overflow-hidden min-w-0 rounded-[2rem] bg-gradient-to-br from-blue-700 via-blue-900 to-blue-950 p-7 sm:p-10 text-white shadow-2xl shadow-blue-900/30 text-center lg:text-left">
           <p className="text-blue-200 font-medium">Se te van al mes</p>
           <p className="mt-1 text-4xl sm:text-5xl font-bold tabular-nums" data-leak-monthly>
             {money(monthly)}
@@ -103,7 +104,7 @@ export default function LeakCalculator() {
             size="lg"
             className="mt-7 w-full sm:w-auto bg-accent-400! text-slate-950! hover:bg-accent-300!"
           >
-            Empezar a anotarlos
+            Descubrir los míos gratis
           </Button>
         </div>
       </div>
