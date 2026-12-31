@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { verifyPaddleSignature, subscriptionFields, userIdFromCustomData, type PaddleSubscription } from "@/lib/billing/paddle";
-import { accessFor } from "@/lib/billing/rules";
+import { accessFor, daysLeft, freeTrialEnd } from "@/lib/billing/rules";
+import { trialEndingEmail, trialEndingSoon } from "@/lib/billing/trial-ending";
 import { paddleClientConfig, planOfPrice } from "@/lib/billing/config";
 import { chargeNoticeEmail, chargeNoticeFor } from "@/lib/billing/charge-notice";
 import { ANNUAL_PER_MONTH_LABEL, ANNUAL_SAVINGS_PERCENT } from "@/lib/billing/plan";
@@ -116,4 +117,48 @@ test("aviso antes del cobro anual: primer cobro, renovación, cancelada y fuera 
   assert.match(mail.subject, /11 de enero de 2027/, "fecha en hora de Panamá");
   assert.match(mail.html, /\$47\.99 USD/);
   assert.match(mail.html, /https:\/\/x\.test\/perfil\/suscripcion/);
+});
+
+test("prueba gratis sin tarjeta: inicio, fecha de lanzamiento, vigente, terminada y suscrito", () => {
+  const D = 86_400_000;
+  const created = new Date("2026-12-20T15:00:00Z");
+  const since = new Date("2026-12-31T05:00:00Z");
+  // Se registró antes del lanzamiento: su semana cuenta desde el lanzamiento.
+  assert.equal(freeTrialEnd(created, 7, since).getTime(), since.getTime() + 7 * D);
+  // Se registró después: cuenta desde su registro. Sin lanzamiento: desde el registro.
+  const late = new Date("2027-01-02T12:00:00Z");
+  assert.equal(freeTrialEnd(late, 7, since).getTime(), late.getTime() + 7 * D);
+  assert.equal(freeTrialEnd(created, 7, null).getTime(), created.getTime() + 7 * D);
+
+  const ends = new Date("2027-01-07T05:00:00Z");
+  const during = accessFor({ enabled: true, exempt: false, sub: null, freeTrialEndsAt: ends, now: new Date("2027-01-05T12:00:00Z") });
+  assert.equal(during.kind, "free_trial");
+  assert.equal(during.canWrite, true);
+  const after = accessFor({ enabled: true, exempt: false, sub: null, freeTrialEndsAt: ends, now: ends });
+  assert.equal(after.kind, "trial_over");
+  assert.equal(after.canWrite, false);
+  // Una suscripción manda sobre la prueba gratis; exento sigue gratis.
+  assert.equal(
+    accessFor({ enabled: true, exempt: false, sub: { status: "active", trialEndsAt: null, currentPeriodEnd: null, cancelAt: null }, freeTrialEndsAt: ends, now: ends }).kind,
+    "active",
+  );
+  assert.equal(accessFor({ enabled: true, exempt: true, sub: null, freeTrialEndsAt: ends, now: ends }).kind, "free");
+
+  assert.equal(daysLeft(ends, new Date("2027-01-05T12:00:00Z")), 2);
+  assert.equal(daysLeft(ends, new Date("2027-01-06T20:00:00Z")), 1);
+  assert.equal(daysLeft(ends, new Date("2027-01-08T00:00:00Z")), 0);
+});
+
+test("aviso de fin de prueba gratis: ventana de 2 días y correo con lo anotado", () => {
+  const ends = new Date("2027-01-07T05:00:00Z");
+  assert.equal(trialEndingSoon(ends, new Date("2027-01-04T05:00:00Z")), false); // 3 días antes
+  assert.equal(trialEndingSoon(ends, new Date("2027-01-05T06:00:00Z")), true);
+  assert.equal(trialEndingSoon(ends, new Date("2027-01-07T05:00:00Z")), false); // ya terminó
+  const withData = trialEndingEmail(ends, 12, "https://inverza.dev");
+  assert.match(withData.subject, /termina el/);
+  assert.match(withData.html, /12 movimientos/);
+  assert.match(withData.html, /https:\/\/inverza\.dev\/suscripcion/);
+  assert.match(withData.html, /no se cobra nada/);
+  assert.match(trialEndingEmail(ends, 0, "https://x").html, /Todavía no anotaste/);
+  assert.match(trialEndingEmail(ends, 1, "https://x").html, /1 movimiento</);
 });

@@ -11,7 +11,7 @@ import { turnstileSiteKey } from "@/lib/security/turnstile";
 export const metadata: Metadata = {
   title: "Crear cuenta — Inverza",
   description:
-    "Crea tu cuenta en Inverza y prueba 3 días gratis.",
+    "Crea tu cuenta en Inverza y pruébala 7 días gratis, sin tarjeta.",
 };
 
 export default async function RegistroPage() {

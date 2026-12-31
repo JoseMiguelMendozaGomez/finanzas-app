@@ -19,6 +19,19 @@ export function billingEnabled(): boolean {
   return process.env.BILLING_ENABLED === "true";
 }
 
+/**
+ * FREE_TRIAL_SINCE (AAAA-MM-DD, variable pública de wrangler.jsonc): día en que se lanzó la prueba
+ * gratis sin tarjeta en ese entorno. Quien se registró antes cuenta su semana desde ese día.
+ * Sin la variable, la semana cuenta solo desde el registro.
+ */
+export function freeTrialSince(): Date | null {
+  const v = process.env.FREE_TRIAL_SINCE;
+  if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+  // Medianoche de Panamá (UTC−5) de ese día.
+  const d = new Date(`${v}T05:00:00Z`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 export type PaddleEnv = "sandbox" | "production";
 
 export function paddleEnv(): PaddleEnv {

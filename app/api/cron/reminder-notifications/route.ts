@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma/client";
 import { sendEmail } from "@/lib/email/send";
 import { logError } from "@/lib/monitoring/log-error";
 import { sendChargeNotices } from "@/features/billing/charge-notices";
+import { sendTrialEndingNotices } from "@/features/billing/trial-ending-notices";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -83,5 +84,19 @@ export async function GET(req: NextRequest) {
     return { sent: 0, failed: 1 };
   });
 
-  return NextResponse.json({ checked: dueReminders.length, sent, failed, chargesSent: charges.sent, chargesFailed: charges.failed });
+  // Aviso antes de que termine la prueba gratis sin tarjeta. Tampoco afecta a lo demás.
+  const trials = await sendTrialEndingNotices(now).catch(async (e) => {
+    await logError({ source: "server", message: `Avisos de fin de prueba: ${(e as Error).message}`, path: "cron/reminder-notifications" });
+    return { sent: 0, failed: 1 };
+  });
+
+  return NextResponse.json({
+    checked: dueReminders.length,
+    sent,
+    failed,
+    chargesSent: charges.sent,
+    chargesFailed: charges.failed,
+    trialEndingSent: trials.sent,
+    trialEndingFailed: trials.failed,
+  });
 }
