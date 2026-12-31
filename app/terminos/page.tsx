@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/legal/LegalPage";
 import { CONTACT_EMAIL, MIN_AGE, OPERATOR } from "@/lib/legal";
-import { ANNUAL_PRICE_LABEL, PLAN_PRICE_LABEL, TRIAL_DAYS } from "@/lib/billing/plan";
+import { ANNUAL_PRICE_LABEL, FREE_TRIAL_DAYS, PLAN_PRICE_LABEL, TRIAL_DAYS } from "@/lib/billing/plan";
 
 export const metadata: Metadata = {
   title: "Términos y condiciones — Inverza",
@@ -135,10 +135,12 @@ export default function TermsPage() {
               <p>
                 Inverza cuesta <strong>{PLAN_PRICE_LABEL} USD al mes</strong> o{" "}
                 <strong>{ANNUAL_PRICE_LABEL} USD al año</strong>, según el plan que elijas. Las cuentas nuevas tienen una{" "}
-                <strong>prueba gratis de {TRIAL_DAYS} días</strong>. Para empezarla debes registrar un medio de pago; si
-                no cancelas antes de que termine, al final de la prueba se cobra el primer mes o el primer año y luego{" "}
+                <strong>prueba gratis de {FREE_TRIAL_DAYS} días sin registrar ningún medio de pago</strong>. Al terminar
+                la prueba no se cobra nada: la cuenta pasa a modo lectura (puedes ver y descargar tus datos) hasta que
+                elijas un plan. Cuando eliges un plan, se cobra ese día el primer mes o el primer año y luego{" "}
                 <strong>se renueva y se cobra automáticamente cada mes o cada año</strong>, según tu plan, hasta que
-                canceles. En el plan anual te avisamos por correo antes del primer cobro y de cada renovación. Pueden aplicarse
+                canceles. Si empezaste antes una prueba de {TRIAL_DAYS} días con tarjeta, esa prueba sigue sus propias
+                condiciones: si no cancelas antes de que termine, al final se cobra el primer mes o el primer año. En el plan anual te avisamos por correo antes del primer cobro y de cada renovación. Pueden aplicarse
                 impuestos según tu país: verás el total antes de pagar.
               </p>
               <p>

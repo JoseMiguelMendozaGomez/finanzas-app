@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/legal/LegalPage";
 import { CONTACT_EMAIL } from "@/lib/legal";
-import { ANNUAL_PRICE_LABEL, PLAN_PRICE_LABEL, REFUND_DAYS, TRIAL_DAYS } from "@/lib/billing/plan";
+import { ANNUAL_PRICE_LABEL, FREE_TRIAL_DAYS, PLAN_PRICE_LABEL, REFUND_DAYS, TRIAL_DAYS } from "@/lib/billing/plan";
 
 export const metadata: Metadata = {
   title: "Política de reembolsos — Inverza",
@@ -17,7 +17,7 @@ export default function ReembolsosPage() {
       title="Política de reembolsos"
       intro={
         <p>
-          Inverza cuesta {PLAN_PRICE_LABEL} USD al mes o {ANNUAL_PRICE_LABEL} USD al año, con {TRIAL_DAYS} días de prueba gratis. Los pagos los procesa{" "}
+          Inverza cuesta {PLAN_PRICE_LABEL} USD al mes o {ANNUAL_PRICE_LABEL} USD al año, con {FREE_TRIAL_DAYS} días de prueba gratis sin tarjeta. Los pagos los procesa{" "}
           <strong>Paddle.com</strong>, nuestro revendedor oficial (Merchant of Record), que también emite los recibos y
           hace las devoluciones.
         </p>
@@ -28,8 +28,9 @@ export default function ReembolsosPage() {
           title: "Durante la prueba gratis",
           body: (
             <p>
-              En los {TRIAL_DAYS} días de prueba no se cobra nada. Si cancelas antes de que termine, desde Perfil →
-              Suscripción, nunca se te cobra.
+              La prueba de {FREE_TRIAL_DAYS} días no pide tarjeta, así que no se cobra nada: al terminar, tu cuenta pasa
+              a modo lectura hasta que elijas un plan. Si empezaste antes una prueba de {TRIAL_DAYS} días con tarjeta y
+              cancelas antes de que termine, desde Perfil → Suscripción, nunca se te cobra.
             </p>
           ),
         },

@@ -19,7 +19,7 @@ export default function PlanCheckout({
   env,
   email,
   userId,
-  returning,
+  mode,
   trialEnd,
 }: {
   token: string;
@@ -29,9 +29,14 @@ export default function PlanCheckout({
   env: "sandbox" | "production";
   email: string;
   userId: string;
-  returning: boolean;
+  /**
+   * trial: prueba con tarjeta (modelo anterior). returning: reactiva después de cancelar.
+   * subscribe: ya usó (o está usando) la prueba gratis sin tarjeta; se cobra hoy.
+   */
+  mode: "trial" | "returning" | "subscribe";
   trialEnd: string;
 }) {
+  const returning = mode !== "trial";
   // Empieza en mensual: el cobro grande se elige a propósito, no por no fijarse.
   const [plan, setPlan] = useState<PlanId>("monthly");
   const annual = plan === "annual" && annualPriceId !== null;
@@ -83,7 +88,11 @@ export default function PlanCheckout({
           env={env}
           email={email}
           userId={userId}
-          label={returning ? `Reactivar por ${price}/${annual ? "año" : "mes"}` : `Empezar ${TRIAL_DAYS} días gratis`}
+          label={
+            mode === "trial"
+              ? `Empezar ${TRIAL_DAYS} días gratis`
+              : `${mode === "returning" ? "Reactivar" : "Suscribirme"} por ${price}/${annual ? "año" : "mes"}`
+          }
         />
       </div>
       {/* Aviso que exigen Paddle y las marcas de tarjeta: claro y antes de pagar. */}

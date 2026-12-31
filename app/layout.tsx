@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.AUTH_URL ?? "https://inverza.dev"),
   title: "Inverza — Controla tus finanzas personales",
   description:
-    "Gestiona ingresos, gastos, metas de ahorro y recordatorios desde una sola plataforma. Prueba 3 días gratis.",
+    "Gestiona ingresos, gastos, metas de ahorro y recordatorios desde una sola plataforma. Prueba 7 días gratis, sin tarjeta.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
