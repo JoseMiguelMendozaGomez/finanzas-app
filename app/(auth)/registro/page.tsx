@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { detectInAppBrowser } from "@/lib/in-app-browser";
 import { auth, isGoogleEnabled } from "@/lib/auth/config";
 import GoogleSignIn from "@/components/auth/GoogleSignIn";
 import AuthLayout from "@/components/auth/AuthLayout";
@@ -15,13 +17,14 @@ export const metadata: Metadata = {
 export default async function RegistroPage() {
   // Con sesión iniciada no tiene sentido ver esta página (antes lo hacía proxy.ts).
   if ((await auth())?.user) redirect("/dashboard");
+  const inAppApp = detectInAppBrowser((await headers()).get("user-agent"));
 
   return (
     <AuthLayout
       title="Crea tu cuenta"
       subtitle="Empieza a controlar tus finanzas en minutos"
     >
-      {isGoogleEnabled() && <GoogleSignIn />}
+      {isGoogleEnabled() && <GoogleSignIn inAppApp={inAppApp} />}
       <RegisterForm turnstileSiteKey={turnstileSiteKey()} />
     </AuthLayout>
   );

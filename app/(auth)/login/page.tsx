@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { detectInAppBrowser } from "@/lib/in-app-browser";
 import { auth, isGoogleEnabled } from "@/lib/auth/config";
 import GoogleSignIn from "@/components/auth/GoogleSignIn";
 import AuthLayout from "@/components/auth/AuthLayout";
@@ -25,6 +27,7 @@ export default async function LoginPage({
         : null;
   // Con sesión iniciada no tiene sentido ver esta página (antes lo hacía proxy.ts).
   if ((await auth())?.user) redirect("/dashboard");
+  const inAppApp = detectInAppBrowser((await headers()).get("user-agent"));
 
   return (
     <AuthLayout
@@ -37,7 +40,7 @@ export default async function LoginPage({
           {notice}
         </p>
       )}
-      {isGoogleEnabled() && <GoogleSignIn error={error} />}
+      {isGoogleEnabled() && <GoogleSignIn error={error} inAppApp={inAppApp} />}
       <LoginForm />
     </AuthLayout>
   );

@@ -27,7 +27,7 @@ export default async function AdminPage() {
 
   const {
     dbOk, dbMs, users, users24h, users7d, tx24h, errors24h, errors7d, recent, groups,
-    active7, active30, signups30, activated30, sources, feedback, retention,
+    active7, active30, signups30, activated30, sources, feedback, retention, signupsByDay,
   } = await getAdminStats();
   const pct = (part: number, total: number) => (total ? `${Math.round((part / total) * 100)}%` : "—");
   const KIND_LABEL: Record<string, string> = { problema: "Problema", idea: "Idea", otro: "Otro" };
@@ -68,6 +68,44 @@ export default async function AdminPage() {
             Activos: anotaron algo en ese período. Activación: de los registrados en 30 días, cuántos anotaron al menos un
             movimiento. Vuelven: de los registrados hace 14 a 60 días, cuántos anotaron algo una semana o más después.
           </p>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-1">Registros por día (14 días)</h2>
+          <p className="text-sm text-slate-500 mb-3">
+            Cuentas creadas cada día (hora de Panamá), cuántas anotaron algo y de qué enlace llegaron. Compáralo con las
+            visitas del mismo día en Cloudflare para ver la conversión real.
+          </p>
+          {signupsByDay.length === 0 ? (
+            <p className="text-sm text-slate-500">Sin registros en 14 días.</p>
+          ) : (
+            <div className="overflow-x-auto rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <table className="w-full text-sm">
+                <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th className="p-3">Día</th>
+                    <th className="p-3 text-right">Registros</th>
+                    <th className="p-3 text-right">Anotaron algo</th>
+                    <th className="p-3">Origen</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+                  {signupsByDay.map((d) => (
+                    <tr key={d.day}>
+                      <td className="p-3 font-mono whitespace-nowrap text-slate-800 dark:text-slate-100">{d.day}</td>
+                      <td className="p-3 text-right font-semibold text-slate-900 dark:text-white">{d.total}</td>
+                      <td className="p-3 text-right text-slate-700 dark:text-slate-200">
+                        {d.activated} <span className="text-slate-400">({pct(d.activated, d.total)})</span>
+                      </td>
+                      <td className="p-3 text-slate-600 dark:text-slate-300">
+                        {d.sources.map((s) => `${s.source} ${s.count}`).join(" · ")}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
 
         <section className="grid md:grid-cols-2 gap-6">

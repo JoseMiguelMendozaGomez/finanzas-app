@@ -68,5 +68,38 @@ async function getProductStats(now: number) {
       WHERE u."createdAt" < now() - interval '14 days' AND u."createdAt" >= now() - interval '60 days'`,
   ]);
   const retention = retentionRows[0] ?? { total: 0, returned: 0 };
-  return { active7, active30, signups30, activated30, sources, feedback, retention };
+  const signupsByDay = await getSignupsByDay();
+  return { active7, active30, signups30, activated30, sources, feedback, retention, signupsByDay };
+}
+
+export interface SignupDay {
+  /** Día en hora de Panamá, AAAA-MM-DD. */
+  day: string;
+  total: number;
+  /** Cuántos de ese día anotaron al menos un movimiento. */
+  activated: number;
+  /** Origen (?ref=) → registros; "directo" sin enlace. */
+  sources: { source: string; count: number }[];
+}
+
+/** Registros de los últimos 14 días por día y origen (solo conteos, ningún dato personal). */
+async function getSignupsByDay(): Promise<SignupDay[]> {
+  const rows = await prisma.$queryRaw<{ day: string; source: string; n: number; activated: number }[]>`
+    SELECT to_char((u."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'America/Panama', 'YYYY-MM-DD') AS day,
+           COALESCE(u."signupSource", 'directo') AS source,
+           COUNT(*)::int AS n,
+           COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM "Transaction" t WHERE t."userId" = u.id))::int AS activated
+    FROM "User" u
+    WHERE u."createdAt" >= now() - interval '14 days'
+    GROUP BY 1, 2
+    ORDER BY 1 DESC, 3 DESC`;
+  const byDay = new Map<string, SignupDay>();
+  for (const r of rows) {
+    const entry = byDay.get(r.day) ?? { day: r.day, total: 0, activated: 0, sources: [] };
+    entry.total += r.n;
+    entry.activated += r.activated;
+    entry.sources.push({ source: r.source, count: r.n });
+    byDay.set(r.day, entry);
+  }
+  return [...byDay.values()];
 }

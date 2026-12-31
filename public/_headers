@@ -1,0 +1,10 @@
+# Cloudflare (Workers Static Assets): caché del navegador para imágenes que no cambian de nombre.
+# Si se reemplaza una imagen, se le cambia el nombre. sw.js y las páginas NO van aquí.
+/landing/*
+  Cache-Control: public, max-age=604800
+/icons/*
+  Cache-Control: public, max-age=604800
+/icon.svg
+  Cache-Control: public, max-age=86400
+/brand/*
+  Cache-Control: public, max-age=604800

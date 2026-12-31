@@ -5,8 +5,9 @@ import { ThemeProvider } from "next-themes";
 import { HIDE_MONEY_SCRIPT } from "@/lib/hide-money";
 import { INSTALL_PROMPT_SCRIPT } from "@/lib/install-prompt";
 import { TIME_ZONE_SCRIPT } from "@/lib/utils/timezone";
-import { CF_ANALYTICS_TOKEN, REF_SCRIPT } from "@/lib/analytics";
+import { CF_BEACON_SCRIPT, REF_SCRIPT, STALE_ASSET_SCRIPT } from "@/lib/analytics";
 import ServiceWorkerRegistration from "@/components/pwa/ServiceWorkerRegistration";
+import InAppBrowserNotice from "@/components/pwa/InAppBrowserNotice";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -51,19 +52,18 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <script dangerouslySetInnerHTML={{ __html: HIDE_MONEY_SCRIPT + INSTALL_PROMPT_SCRIPT + TIME_ZONE_SCRIPT + REF_SCRIPT }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: STALE_ASSET_SCRIPT + HIDE_MONEY_SCRIPT + INSTALL_PROMPT_SCRIPT + TIME_ZONE_SCRIPT + REF_SCRIPT,
+          }}
+        />
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <ServiceWorkerRegistration />
           {children}
+          <InAppBrowserNotice />
         </ThemeProvider>
-        {/* Cloudflare Web Analytics: solo en producción, para no contar las pruebas locales. */}
-        {process.env.NODE_ENV === "production" && (
-          <script
-            defer
-            src="https://static.cloudflareinsights.com/beacon.min.js"
-            data-cf-beacon={JSON.stringify({ token: CF_ANALYTICS_TOKEN })}
-          />
-        )}
+        {/* Cloudflare Web Analytics: solo en inverza.dev (no en el Worker de prueba ni en local) y nunca en /offline. */}
+        {process.env.NODE_ENV === "production" && <script dangerouslySetInnerHTML={{ __html: CF_BEACON_SCRIPT }} />}
       </body>
     </html>
   );
