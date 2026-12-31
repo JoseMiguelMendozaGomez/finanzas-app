@@ -4,6 +4,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": "custom-worker.ts",
   "name": "finanzas-app",
+  // El servidor corre junto a la base (Supabase, us-east-1). Para volver atrás: quitar "placement" y publicar.
+  "placement": { "region": "aws:us-east-1" },
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   // Sin esto, el bundler añade __name(...) a las funciones; el script de next-themes se
