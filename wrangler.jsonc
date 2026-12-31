@@ -64,6 +64,9 @@
   "env": {
     "staging": {
       "name": "finanzas-app-staging",
+      // El servidor corre junto a la base (Supabase, us-east-1). Desde Panamá, cada consulta cruzaba
+      // hasta Virginia varias veces. Los archivos estáticos se siguen sirviendo desde el borde más cercano.
+      "placement": { "region": "aws:us-east-1" },
       "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "inverza-fotos-prueba" }],
       "ratelimits": [
         { "name": "AUTH_LIMITER", "namespace_id": "2001", "simple": { "limit": 10, "period": 60 } },
