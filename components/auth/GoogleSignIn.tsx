@@ -6,9 +6,24 @@ const ERROR_MESSAGES: Record<string, string> = {
   AccessDenied: "Cancelaste el inicio con Google.",
 };
 
-/** Botón "Continuar con Google" + separador. Solo se muestra si Google está configurado. */
-export default function GoogleSignIn({ error }: { error?: string }) {
+/**
+ * Botón "Continuar con Google" + separador. Solo se muestra si Google está configurado.
+ * En el navegador interno de TikTok, Instagram o Facebook, Google bloquea el inicio de sesión
+ * (error 403 disallowed_useragent): ahí se explica y se ofrece el correo.
+ */
+export default function GoogleSignIn({ error, inAppApp }: { error?: string; inAppApp?: string | null }) {
   const message = error ? (ERROR_MESSAGES[error] ?? "No pudimos entrar con Google. Intenta de nuevo.") : null;
+  if (inAppApp) {
+    return (
+      <p
+        role="note"
+        className="mb-5 rounded-xl border px-4 py-3 text-sm bg-amber-50 border-amber-100 text-amber-900 dark:bg-amber-500/10 dark:border-amber-500/20 dark:text-amber-200"
+      >
+        Google no deja iniciar sesión dentro de {inAppApp}. Usa tu correo aquí abajo, o abre Inverza en Chrome o
+        Safari para entrar con Google.
+      </p>
+    );
+  }
   return (
     <div className="mb-5">
       <form action={googleSignInAction}>

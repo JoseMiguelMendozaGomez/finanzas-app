@@ -8,6 +8,22 @@
 /** Token público (va visible en la página, no es un secreto). */
 export const CF_ANALYTICS_TOKEN = "5bbbf2231750415689c4fb6a386a44e5";
 
+/** Hosts donde se cuentan visitas: el Worker de prueba y localhost no ensucian las cifras. */
+export const ANALYTICS_HOSTS = ["inverza.dev", "www.inverza.dev"];
+
+/**
+ * Carga el beacon de Cloudflare solo en producción real y nunca en /offline (esa página la
+ * descarga el service worker para tenerla guardada; no es una visita). `spa: true` cuenta
+ * también los cambios de página sin recarga (ej. del inicio a /registro con los botones).
+ */
+export const CF_BEACON_SCRIPT = `(function(){try{if(${JSON.stringify(ANALYTICS_HOSTS)}.indexOf(location.hostname)<0||location.pathname==="/offline")return;var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",${JSON.stringify(JSON.stringify({ token: CF_ANALYTICS_TOKEN, spa: true }))});document.body.appendChild(s)}catch(e){}})();`;
+
+/**
+ * Después de publicar una versión nueva, una página guardada puede pedir CSS o JS que ya no
+ * existen (404) y verse sin estilos. Si pasa, se recarga una sola vez desde la red.
+ */
+export const STALE_ASSET_SCRIPT = `window.addEventListener("error",function(e){var t=e.target;if(!t||(t.tagName!=="LINK"&&t.tagName!=="SCRIPT"))return;var u=t.href||t.src||"";if(u.indexOf("/_next/static/")<0)return;try{if(sessionStorage.getItem("inverza-stale-reload"))return;sessionStorage.setItem("inverza-stale-reload","1")}catch(x){return}location.reload()},true);`;
+
 export const REF_COOKIE = "inverza-ref";
 
 /** Solo letras, números, guiones y guion bajo; hasta 40 caracteres. */

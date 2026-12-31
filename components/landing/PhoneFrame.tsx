@@ -15,7 +15,7 @@ export default function PhoneFrame({
       className={`relative rounded-[2.6rem] bg-slate-900 p-2.5 shadow-2xl shadow-blue-900/25 ring-1 ring-slate-900/10 dark:ring-white/15 ${className}`}
     >
       <div className="absolute top-4 left-1/2 -translate-x-1/2 h-5 w-20 rounded-full bg-slate-900 z-10" aria-hidden="true" />
-      {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática ya optimizada (jpg 780×1688) */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática ya optimizada (webp 640×1385) */}
       <img
         src={src}
         alt={alt}

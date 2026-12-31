@@ -47,7 +47,7 @@ export default function HeroV2() {
         </div>
 
         <div className="relative mx-auto w-full max-w-[250px] sm:max-w-[290px] lg:max-w-[320px]">
-          <PhoneFrame src="/landing/inicio.jpg" alt="Pantalla de inicio de Inverza con el balance del mes" priority />
+          <PhoneFrame src="/landing/inicio.webp" alt="Pantalla de inicio de Inverza con el balance del mes" priority />
           <div className="absolute -left-6 sm:-left-20 top-16 rounded-2xl bg-white dark:bg-slate-800 shadow-xl px-4 py-3 text-left -rotate-3">
             <p className="text-xs text-slate-500 dark:text-slate-400">Delivery este mes</p>
             <p className="text-base font-bold text-red-600 dark:text-red-400">$86.40 ↑ 32%</p>
