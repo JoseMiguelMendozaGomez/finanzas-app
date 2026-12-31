@@ -7,6 +7,7 @@ import GoogleSignIn from "@/components/auth/GoogleSignIn";
 import AuthLayout from "@/components/auth/AuthLayout";
 import RegisterForm from "@/components/auth/RegisterForm";
 import { turnstileSiteKey } from "@/lib/security/turnstile";
+import { FREE_TRIAL_DAYS } from "@/lib/billing/plan";
 
 export const metadata: Metadata = {
   title: "Crear cuenta — Inverza",
@@ -21,8 +22,9 @@ export default async function RegistroPage() {
 
   return (
     <AuthLayout
+      badge={`${FREE_TRIAL_DAYS} DÍAS GRATIS · SIN TARJETA`}
       title="Crea tu cuenta"
-      subtitle="Empieza a controlar tus finanzas en minutos"
+      subtitle="En 30 segundos estás anotando tu primer gasto."
     >
       {isGoogleEnabled() && <GoogleSignIn inAppApp={inAppApp} />}
       <RegisterForm turnstileSiteKey={turnstileSiteKey()} />
