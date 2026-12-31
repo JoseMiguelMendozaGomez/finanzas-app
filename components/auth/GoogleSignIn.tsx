@@ -42,7 +42,7 @@ export default function GoogleSignIn({ error, inAppApp }: { error?: string; inAp
         </button>
       </form>
       <p className="mt-2 text-xs text-center text-slate-400 dark:text-slate-500">
-        Al continuar con Google aceptas los{" "}
+        Al continuar con Google confirmas que tienes 18 años o más y aceptas los{" "}
         <a href="/terminos" className="underline">Términos</a> y la{" "}
         <a href="/privacidad" className="underline">Política de privacidad</a>.
       </p>
