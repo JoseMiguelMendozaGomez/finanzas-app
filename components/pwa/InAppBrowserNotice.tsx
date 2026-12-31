@@ -73,7 +73,7 @@ export default function InAppBrowserNotice() {
       </button>
       <p className="pr-8 text-sm font-semibold">Estás en el navegador de {app}</p>
       <p className="mt-1 pr-2 text-sm text-slate-300 leading-snug">
-        Ábrela en {android ? "Chrome" : "Safari"} para instalar la app y no perder tu sesión al cerrarla.
+        Ábrela en {android ? "Chrome" : "Safari"} para entrar con Google, instalar la app y no perder tu sesión al cerrarla.
       </p>
       <div className="mt-3 flex gap-2">
         {intent ? (
