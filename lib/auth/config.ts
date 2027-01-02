@@ -42,6 +42,9 @@ const nextAuth = NextAuth(() => ({
     ...(isGoogleEnabled()
       ? [
           Google({
+            // Que Google pregunte siempre con qué cuenta entrar. Sin esto, si el navegador tiene una
+            // sola cuenta de Google, entra con ella sin preguntar y no hay forma de cambiarla.
+            authorization: { params: { prompt: "select_account" } },
             // Si ya existe una cuenta con ese correo (creada con contraseña), se une a
             // ella en vez de dar error. Es seguro con Google porque Google confirma
             // que el correo es de quien entra.
